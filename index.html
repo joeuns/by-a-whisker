@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>털끝 하나 차이</title>
-<meta name="claude:search" content="A one-finger bullet-dodging arcade game in Korean. The player moves a deadpan low-poly black ninja cat around a dojo and dodges shuriken, kunai, boomerangs and exploding fish, earning a climbing score multiplier by grazing them as closely as possible, with slow motion on near misses. Grazing also charges a sword attack that slices everything on screen. Chunky PlayStation 1 style 3D with big pixels, dithering and CRT scanlines. Also known as a graze game, bullet hell or danmaku.">
+<meta name="claude:search" content="A one-finger bullet-dodging arcade game in Korean. The player moves a deadpan low-poly black ninja cat around a dojo and dodges shuriken, kunai, boomerangs and exploding fish, earning a climbing score multiplier by grazing them as closely as possible, with slow motion on near misses. Grazing also charges a sword attack that slices everything on screen. The cat's fur, clothes and accessories can be customised. Chunky PlayStation 1 style 3D with big pixels, dithering and CRT scanlines. Also known as a graze game, bullet hell or danmaku.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.1/dist/galmuri.css">
 <style>
@@ -45,7 +45,26 @@ h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
 .talk b{display:block;font:700 clamp(27px,6.4vmin,40px)/1.3 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#ffe15a;margin-bottom:2px}
 .talk small{font-size:13px;color:#cfd2ff}
 .talk{margin:16px 0 0;padding:9px 16px;max-width:36em;word-break:keep-all}
-#start button{margin-top:auto}
+#start .row{margin-top:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
+.sheet .sub{border-color:#fff}
+/* 꾸미기 */
+#dress{padding:0 12px 12px;justify-content:flex-end}
+#dress .sheet{pointer-events:auto;width:min(430px,100%);max-height:62%;overflow-y:auto;padding:12px 14px;text-align:left}
+.opt{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
+.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.sw button,.sw input{width:100%;height:38px;min-height:0;padding:0;margin:0;border:3px solid var(--ink);border-radius:0;box-shadow:none;cursor:pointer}
+.sw label{position:relative;display:block;height:38px}
+.sw label::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:#fff;text-shadow:1px 1px 2px #000,-1px -1px 2px #000;pointer-events:none}
+.sw input{appearance:none;-webkit-appearance:none;background:none}
+.sw input::-webkit-color-swatch-wrapper{padding:0}.sw input::-webkit-color-swatch{border:0}.sw input::-moz-color-swatch{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{font-size:14px;min-height:38px;padding:0 9px;background:#3b40c9;color:#fff;box-shadow:none}
+#dress .on{border-color:#fff;outline:3px solid #ffe15a;outline-offset:-1px}
+.chips .on{background:#ffe15a!important;color:var(--ink)!important}
+#dress .row{margin-top:12px}#dress .row button{min-height:48px;font-size:18px}
+@media(orientation:landscape){#dress{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#dress .sheet{max-height:100%}}
 #over,#pause{justify-content:center;padding-block:20px}
 .sheet{padding:24px 20px 26px;width:min(390px,100%)}
 h2{font-size:24px;margin:0;line-height:1.25;word-break:keep-all}
@@ -66,8 +85,9 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 <section class="screen" id="start">
   <h1>털끝 하나 차이</h1>
   <p class="talk" id="help"><b>피하지 말고, 스쳐라!</b>표창이 가까이 스칠수록 점수가 폭등해요.<br><small>이동: 마우스, 드래그, 방향키 / 필살기: 클릭</small></p>
-  <button id="go">시작하기</button>
+  <div class="row"><button id="go">시작하기</button><button id="dressBtn" class="sub">꾸미기</button></div>
 </section>
+<section class="screen" id="dress" hidden aria-label="고양이 꾸미기"><div class="sheet"><div id="opts"></div><div class="row"><button id="shuffle" class="sub">랜덤</button><button id="dressed">완료</button></div></div></section>
 <button id="test">테스트: 기술 충전 (T)</button>
 <section class="screen" id="pause" hidden><div class="sheet"><h2>잠깐 멈췄어요</h2><br><button id="resume">계속하기</button></div></section>
 <section class="screen" id="over" hidden>
@@ -76,7 +96,7 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
     <div id="final">0</div>
     <div id="gapline"></div>
     <dl><div><dt>최고 배율</dt><dd id="rMult"></dd></div><div><dt>털끝 하나</dt><dd id="rThin"></dd></div><div><dt>버틴 시간</dt><dd id="rTime"></dd></div></dl>
-    <button id="again">다시 하기</button>
+    <div class="row"><button id="again">다시 하기</button><button id="dressBtn2" class="sub">꾸미기</button></div>
   </div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -315,7 +335,7 @@ function paperThin(b){
 }
 
 // ---- 흐름 ----
-const show=id=>{for(const i of ['start','pause','over'])$(i).hidden=i!==id;$('test').hidden=mode==='pause'||mode==='dead';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
+const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
   audio();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
@@ -357,9 +377,9 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'&&mode==='play'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)strike();return}
   if(e.repeat)return;
   if(e.code==='KeyT')testCharge();
-  if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')pause();else if(mode==='pause')resume()}
+  if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='dress')closeDress()}
   if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){
-    if(mode==='start'||mode==='over'){e.preventDefault();begin()}else if(mode==='pause'){e.preventDefault();resume()}
+    if((mode==='start'||mode==='over')&&e.target.tagName!=='INPUT'){e.preventDefault();begin()}else if(mode==='pause'){e.preventDefault();resume()}
   }
 });
 addEventListener('keyup',e=>held.delete(e.code));
@@ -513,7 +533,9 @@ for(const s of [room,stage]){
 // ---- 닌자 고양이 (빨간 판정점은 배 가운데) ----
 const cat=new T3.Group(),C={};stage.add(cat);
 {
-  const FUR='#3b3650',SUIT='#e6e0ee',DARK='#cfc7dc',RED='#dc3a30',EYE=flat('#17131f'),WHITE=flat('#fff');
+  // 색을 한 번에 바꿀 수 있게 재질을 공유해요 (분신도 같은 재질을 써요)
+  const K=C.paint={fur:mat('#fff'),lid:mat('#fff'),suit:mat('#fff'),pants:mat('#fff'),band:mat('#fff'),band2:mat('#fff'),line:flat('#fff'),blush:flat('#fff')};
+  const FUR=K.fur,SUIT=K.suit,DARK=K.pants,RED=K.band,EYE=flat('#17131f'),WHITE=flat('#fff');
   C.lids=[];const head=C.head=new T3.Group();head.position.y=.12;cat.add(head);
   ball(head,FUR,0,.78,0,1.08,.86,.86,10,7);
   for(const s of [-1,1]){
@@ -522,21 +544,34 @@ const cat=new T3.Group(),C={};stage.add(cat);
     const eye=new T3.Group();eye.position.set(s*.42,.68,.8);eye.rotation.y=s*.38;head.add(eye);
     ball(eye,flat('#ffd84d'),0,0,0,.31,.33,.1);ball(eye,flat('#17131f'),-s*.03,-.07,.07,.15,.17,.1);
     const lid=new T3.Group();eye.add(lid);C.lids.push(lid);           // 반쯤 감긴 눈꺼풀 = 죽은 눈
-    mesh(lid,new T3.SphereGeometry(1,8,4,0,TAU,0,Math.PI/2),'#4c4664',0,.01,0,.345,.36,.22);
+    mesh(lid,new T3.SphereGeometry(1,8,4,0,TAU,0,Math.PI/2),K.lid,0,.01,0,.345,.36,.22);
     box(lid,EYE,0,.005,.1,.64,.05,.26);
     C[s<0?'eyeL':'eyeR']=eye;
-    ball(head,flat('#8f4b66'),s*.7,.4,.66,.14,.08,.06,6,4);
+    ball(head,K.blush,s*.7,.4,.66,.14,.08,.06,6,4);
   }
   mesh(head,new T3.ConeGeometry(.1,.11,3),flat('#f08a9c'),0,.47,.9).rotation.z=Math.PI;
-  box(head,flat('#a79fc0'),0,.33,.86,.24,.045,.06); // 무표정한 입
-  for(const s of [-1,1])for(const i of [0,1])box(head,flat('#a79fc0'),s*.98,.5-i*.15,.5,.5,.03,.03).rotation.z=s*(.12-i*.24);
-  mesh(head,new T3.CylinderGeometry(1.03,1.13,.25,10),RED,0,1.1,0,1,1,.86);   // 머리띠
-  box(head,'#c9d0de',0,1.1,.92,.56,.26,.09);box(head,'#5b6478',0,1.1,.98,.16,.16,.04);
-  const knot=C.knot=new T3.Group();knot.position.set(.95,1.1,-.45);head.add(knot);
-  box(knot,RED,.4,.05,0,.8,.17,.05).rotation.z=.2;box(knot,'#b32a27',.36,-.18,-.05,.7,.16,.05).rotation.z=-.3;
+  box(head,K.line,0,.33,.86,.24,.045,.06); // 무표정한 입
+  for(const s of [-1,1])for(const i of [0,1])box(head,K.line,s*.98,.5-i*.15,.5,.5,.03,.03).rotation.z=s*(.12-i*.24);
+  const wear=(on,name)=>{const w=new T3.Group();w.name='wear:'+name;on.add(w);return w};
+  const band=wear(head,'head:band');
+  mesh(band,new T3.CylinderGeometry(1.03,1.13,.25,10),RED,0,1.1,0,1,1,.86);   // 머리띠
+  box(band,'#c9d0de',0,1.1,.92,.56,.26,.09);box(band,'#5b6478',0,1.1,.98,.16,.16,.04);
+  const knot=C.knot=new T3.Group();knot.position.set(.95,1.1,-.45);band.add(knot);
+  box(knot,RED,.4,.05,0,.8,.17,.05).rotation.z=.2;box(knot,K.band2,.36,-.18,-.05,.7,.16,.05).rotation.z=-.3;
   const body=C.body=new T3.Group();cat.add(body);
   tube(body,SUIT,0,-.52,0,.36,.52,.95);tube(body,RED,0,-.72,0,.5,.53,.17);
-  mesh(body,new T3.CylinderGeometry(.44,.5,.24,8),RED,0,-.04,0);              // 목도리
+  mesh(wear(body,'neck:scarf'),new T3.CylinderGeometry(.44,.5,.24,8),RED,0,-.04,0);
+  const GOLD3='#f2c230';
+  {const w=wear(body,'neck:bell');mesh(w,new T3.CylinderGeometry(.42,.45,.12,8),RED,0,-.06,0);ball(w,GOLD3,0,-.2,.5,.19,.19,.19,7,5);box(w,EYE,0,-.24,.67,.2,.04,.04)}
+  {const w=wear(body,'neck:cape');mesh(w,new T3.CylinderGeometry(.46,.54,.18,8),RED,0,-.05,0);const c=mesh(w,new T3.CylinderGeometry(.5,1,1.25,8,1,true,Math.PI*.55,Math.PI*.9),K.band2,0,-.68,-.12);c.material=mat('#fff',{side:T3.DoubleSide});K.cape=c.material}
+  {const w=wear(head,'head:hat');mesh(w,new T3.ConeGeometry(1.6,.85,10),'#d9b36a',0,1.72,-.05);mesh(w,new T3.CylinderGeometry(.62,.8,.12,10),RED,0,1.83,-.05);ball(w,'#b98d45',0,2.14,-.05,.1,.1,.1,5,4)}
+  {const w=wear(head,'head:crown');tube(w,GOLD3,0,1.74,0,.52,.46,.28,8);for(let i=0;i<6;i++){const a=i/6*TAU+TAU/4;mesh(w,new T3.ConeGeometry(.15,.32,4),GOLD3,Math.cos(a)*.42,2,Math.sin(a)*.42);ball(w,RED,Math.cos(a)*.5,1.74,Math.sin(a)*.5,.08,.08,.08,5,4)}}
+  {const w=wear(head,'head:bow');w.position.set(.62,1.5,.42);w.rotation.z=-.35;for(const q of [-1,1])mesh(w,new T3.ConeGeometry(.3,.52,4),RED,q*.3,0,0,1,1,.55).rotation.z=q*Math.PI/2;ball(w,K.band2,0,0,.05,.15,.15,.13,6,5)}
+  {const w=wear(head,'head:fish');w.position.set(0,1.86,.05);w.rotation.z=.12;ball(w,'#6fa3c9',0,0,0,.72,.3,.3,8,5);mesh(w,new T3.ConeGeometry(.32,.42,4),'#6fa3c9',-.8,0,0,1,1,.35).rotation.z=-Math.PI/2;ball(w,flat('#fff'),.42,.08,.22,.11,.11,.06,6,4);ball(w,flat('#17131f'),.43,.08,.27,.05,.05,.04,5,4)}
+  {const w=wear(head,'face:shades');for(const q of [-1,1]){const l=box(w,EYE,q*.43,.7,.95,.66,.4,.12);l.rotation.y=q*.3;box(w,flat('#8fb4ff'),q*.5,.8,1.02,.2,.07,.04).rotation.y=q*.3}box(w,EYE,0,.8,1,.3,.09,.08)}
+  {const w=wear(head,'face:round');for(const q of [-1,1])mesh(w,new T3.TorusGeometry(.37,.05,4,10),GOLD3,q*.43,.67,.97).rotation.y=q*.36;box(w,GOLD3,0,.72,1.05,.2,.07,.06)}
+  {const w=wear(head,'face:patch');const l=mesh(w,new T3.CylinderGeometry(1.02,1.05,.09,10),EYE,0,.9,0,1.05,1,.86);l.rotation.z=.18;ball(w,EYE,.43,.68,.9,.37,.37,.14,7,5).rotation.y=.38}
+  {const w=wear(head,'face:mask');mesh(w,new T3.SphereGeometry(1,10,4,0,TAU,Math.PI*.59,Math.PI*.41),RED,0,.78,0,1.13,.92,.95)}
   const kat=new T3.Group();kat.position.set(.1,-.3,-.45);kat.rotation.z=-.75;body.add(kat);
   box(kat,DARK,0,0,0,.13,1.9,.1);box(kat,'#e0b040',0,.75,0,.32,.08,.2);box(kat,RED,0,1.02,0,.13,.5,.12);
   C.kat=kat;kat.name='kat';
@@ -644,6 +679,42 @@ moon.renderOrder=-1.5;under.add(moon);
 // 분신: 진짜와 똑같이 생긴 복제본
 for(const n of ['armL','armR','legL','legR','head','sword'])C[n].name=n;
 const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=false;o.j={};for(const n of ['armL','armR','legL','legR','head','sword','kat'])o.j[n]=o.getObjectByName(n);stage.add(o);return o});
+// ---- 꾸미기 ----
+const LOOKS={
+  fur:['털 색',['#3b3650','#8d8a9c','#ece8f2','#e79a45','#8a5a3c','#f0a3bd','#8fc4e8']],
+  suit:['옷 색',['#e6e0ee','#39428f','#2b2733','#3f8a5a','#7a4fc0','#efc04a','#e8794a']],
+  band:['띠 색',['#dc3a30','#2f6fe0','#2fa565','#f2c230','#f26fa6','#2b2733','#f4f0fa']],
+  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',none:'없음'}],
+  face:['얼굴',{none:'없음',shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면'}],
+  neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',none:'없음'}]};
+const HEX=/^#[0-9a-f]{6}$/i,look={fur:'#3b3650',suit:'#e6e0ee',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
+try{const o=JSON.parse(localStorage.getItem('paperthin-look'))||{};for(const k in look)if(Array.isArray(LOOKS[k][1])?HEX.test(o[k]):Object.hasOwn(LOOKS[k][1],o[k]))look[k]=o[k]}catch{}
+function wearLook(){
+  const K=C.paint,c=(m,v,to,k=0)=>{m.color.set(v);if(to)m.color.lerp(DIMC.set(to),k)};
+  c(K.fur,look.fur);c(K.lid,look.fur,'#ffffff',.12);c(K.blush,look.fur,'#f0607a',.42);
+  const light=K.fur.color.r*.3+K.fur.color.g*.59+K.fur.color.b*.11;if(light>.7)c(K.lid,look.fur,'#4a4060',.2); // 밝은 털이면 눈꺼풀, 수염, 입은 어둡게
+  c(K.line,light>.45?'#3a3048':'#a79fc0');
+  c(K.suit,look.suit);c(K.pants,look.suit,'#1a1526',.16);c(K.band,look.band);c(K.band2,look.band,'#1a1526',.22);K.cape.color.copy(K.band2.color);
+  for(const o of [cat,...ghosts])o.traverse(m=>{if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id}});
+}
+function dressUI(){
+  for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  for(const i of $('opts').querySelectorAll('input')){i.value=look[i.dataset.k];i.parentNode.classList.toggle('on',!LOOKS[i.dataset.k][1].includes(look[i.dataset.k]))}
+}
+function setLook(k,v){look[k]=v;wearLook();dressUI();try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}}
+$('opts').innerHTML=Object.entries(LOOKS).map(([k,[name,o]])=>`<div class="opt" role="group" aria-label="${name}"><span>${name}</span>`+(Array.isArray(o)
+  ?`<div class="sw">${o.map((v,i)=>`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${name} ${i+1}"></button>`).join('')}<label title="직접 고르기"><input type="color" id="pick-${k}" data-k="${k}" aria-label="${name} 직접 고르기"></label></div>`
+  :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`)+'</div>').join('');
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
+$('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
+function openDress(){mode='dress';B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0;show('dress')}
+function closeDress(){mode='start';show('start')}
+$('dressBtn').onclick=$('dressBtn2').onclick=openDress;$('dressed').onclick=closeDress;
+$('shuffle').onclick=()=>{const any=a=>a[Math.random()*a.length|0];for(const k in LOOKS){const o=LOOKS[k][1];look[k]=any(Array.isArray(o)?o:Object.keys(o))}setLook('fur',look.fur);audio();[0,4,7].forEach((k,i)=>setTimeout(()=>tone(520*2**(k/12),.1,.08,'square'),i*50))};
+// 꾸미기 화면에서 고양이가 설 자리: 가로 화면은 왼쪽, 세로 화면은 설정 창 위
+const dressSpot=()=>W>H?{x:W*.27,y:H*.62,z:Math.min(H*.15,W*.1)}:{x:W/2,y:H*.255,z:Math.min(H*.07,W*.2)};
+wearLook();dressUI();
+
 function poseGhosts(){
   ghosts.forEach(o=>o.visible=false);if(!ult||ult.lv!==3)return;
   const u=ult,l=lineup(),R=Math.hypot(W,H);let n=0;
@@ -684,7 +755,7 @@ function drawDemo(){
 }
 let view=0,blink=2; // view: 0 = 시작 화면 시점, 1 = 플레이 시점
 function moveCam(){
-  const to=mode==='start'?0:1;view=calm.matches?to:view+(to-view)*.09;
+  const to=mode==='start'||mode==='dress'?0:1;view=calm.matches?to:view+(to-view)*.09;
   const v=view,lean=(P.x/W-.5)*(calm.matches?0:.5)*v;
   roomCam.position.set(lean,2.7+7.3*v,4.6+2.7*v);roomCam.rotation.set(-(.06+.778*v),0,0);
 }
@@ -699,6 +770,8 @@ function poseCat(){
   const sx=W/2,sy=homeY();
   cat.position.set(sx+(P.x-sx)*view,-(sy+(P.y-s*.6-sy)*view),0);cat.scale.setScalar(s);C.air=0;
   cat.rotation.set(.12+.3*view,(1-view)*Math.sin(q*.9)*.3,-P.a*.12);
+  C.dress=(C.dress||0)+((mode==='dress'?1:0)-(C.dress||0))*(calm.matches?1:ease(9));
+  if(C.dress>.002&&mode!=='play'){const d=dressSpot(),k=C.dress;cat.position.x+=(d.x-cat.position.x)*k;cat.position.y+=(-d.y-cat.position.y)*k;cat.scale.setScalar(s+(d.z-s)*k);cat.rotation.y+=Math.sin(q*1.1)*.55*k}
   runner.rotation.set(lean,C.yaw,Math.sin(q*27)*go*.05);runner.position.y=-.6+Math.abs(Math.sin(q*27))*go*.16;
   C.head.rotation.z=Math.sin(q*2.2)*.05;C.head.position.y=.12+Math.sin(q*3.4)*.03;
   const flap=Math.sin(q*40)*.07*go; // 두 팔은 뒤로 쭉
@@ -737,9 +810,9 @@ function text(s,x,y,z,c,fix){
   g.fillStyle=c;g.fillText(s,x,y,w);g.restore();
 }
 function draw(){
-  const start=mode==='start',alive=mode==='play'||mode==='pause',jolt=!calm.matches&&shake>.3;
+  const start=mode==='start',dress=mode==='dress',alive=mode==='play'||mode==='pause',jolt=!calm.matches&&shake>.3;
   const jx=jolt?rnd(-shake,shake)*.5:0,jy=jolt?rnd(-shake,shake)*.5:0;
-  const goal=PAL[start?0:Math.min(storm,4)];pal=pal.map((v,i)=>v+(goal[i]-v)*.07);post.uniforms.tint.value.set(...pal);
+  const goal=PAL[start||dress?0:Math.min(storm,4)];pal=pal.map((v,i)=>v+(goal[i]-v)*.07);post.uniforms.tint.value.set(...pal);
   if(start)playDemo();
   lens();moveCam();poseCat();poseGhosts();cam.position.set(W/2+jx,-H/2+jy,FAR);cam.quaternion.set(0,0,0,1);swingAll();
   {const on=ult&&ult.lv===2,e=on?1-(1-clamp(ult.t/.6,0,1))**3:1,z=Math.min(W*.95,H*.62);moon.material.opacity+=((on?1:0)-moon.material.opacity)*.22;moon.visible=moon.material.opacity>.02;
@@ -768,7 +841,7 @@ function draw(){
   booms.count=nb;stars.count=ns;if(ult&&ult.lv>1)nd=0; // 달 위에는 그림자를 그리지 않음
  kunai.count=nk;shade.count=nd;
   for(const m of [stars,kunai,shade,bits,booms])m.instanceMatrix.needsUpdate=true;
-  cat.visible=start||alive;log.visible=!cat.visible;
+  cat.visible=start||dress||alive;log.visible=!cat.visible;
   if(log.visible){const u=clock-deadAt;log.position.set(P.x,-P.y+Math.max(0,Math.sin(Math.min(u*5,Math.PI)))*26,0);log.scale.setScalar(25);log.rotation.set(.45,.3,calm.matches?.2:Math.min(u*7,TAU+.25))}
   mice.forEach((m,i)=>{const w=wells[i];m.visible=!!w&&w.t>.12;if(m.visible){m.position.set(w.x,-w.y,-20);m.scale.setScalar(19*Math.min(1,w.t/.3));m.rotation.set(.35,w.spin&&w.t>.9?w.t*12:Math.sin(w.t*18)*.25,0)}});
   big.visible=mult>1&&!start&&mode!=='over'&&!ult;if(big.visible)bigMult();
@@ -778,6 +851,7 @@ function draw(){
 
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,LW,LH);g.setTransform(L*zoom,0,0,L*zoom,(F.x*(1-zoom)-jx*zoom)*L,(F.y*(1-zoom)+jy*zoom)*L);
   if(start){drawDemo();return}
+  if(dress)return;
   if((zoom>1.03||fanIn()>0)&&alive&&(!ult||ult.t<ult.draw)){ // 만화 집중선
     const k=fanIn()||(zoom-1)/(ZOOM-1||1),R=Math.hypot(W,H),n=26,tick=Math.floor(clock*14);g.fillStyle=`rgba(255,255,255,${.5*k})`;
     for(let i=0;i<n;i++){const j=Math.abs(Math.sin(i*91.7+tick*13.1)),a=(i+j*.7)/n*TAU,q=.008+j*.02,o=Math.min(W,H)*(.36+j*.2);
@@ -828,7 +902,7 @@ function frame(n){
     if(mode==='dead'&&clock-deadAt>1)results();
   }
   draw();
-  $('score').textContent=mode==='start'?'':Math.floor(score).toLocaleString();
+  $('score').textContent=mode==='start'||mode==='dress'?'':Math.floor(score).toLocaleString();
   document.body.classList.toggle('cine',!!ult);
   const lv=Math.floor(gauge/100),u=$('ult');u.classList.toggle('on',lv>0);
   u.firstChild.style.transform=`scaleX(${lv>2?1:gauge%100/100})`;
