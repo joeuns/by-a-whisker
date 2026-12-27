@@ -14,8 +14,9 @@ function gameTaunt($,look,myName){
     const q=new URLSearchParams({s:mine,t:pick});if(myName())q.set('n',myName());
     q.set('l',Object.keys(CAT_LOOKS).map(k=>look[k].replace('#','')).join('-'));return location.origin+'/vs?'+q;
   }
+  const h=$('help'),intro=[...h.childNodes];
   if(vs){
-    const h=$('help'),b=document.createElement('b'),m=document.createElement('small');b.textContent=vs.name+'님의 도전장!';
+    const b=document.createElement('b'),m=document.createElement('small');b.textContent=vs.name+'님의 도전장!';
     m.textContent=num(vs.score)+'점을 넘으면 승리! 표창은 피하지 말고 아슬아슬하게 스치세요.';h.replaceChildren(b,'“'+vs.say+'”',document.createElement('br'),m);$('go').textContent='도전하기';
   }
   const draw=()=>{$('tauntSay').textContent='“'+TAUNTS[pick]+'”';$('tauntNote').textContent=''};
@@ -39,7 +40,7 @@ function gameTaunt($,look,myName){
       $('taunt').hidden=!ON||cheat||score<1;if(cheat)return'';
       mine=score;const v=vs;won=!!v&&score>v.score;
       $('tauntBtn').textContent=won?'복수장 보내기':'도발장 보내기';$('tauntBtn').hidden=false;$('tauntCard').hidden=true;pick=Math.random()*TAUNTS.length|0;draw();
-      if(won){vs=null;$('go').textContent='시작하기';try{history.replaceState(null,'','/')}catch{}} // 이겼으면 도전 끝
+      if(won){vs=null;$('go').textContent='시작하기';h.replaceChildren(...intro);try{history.replaceState(null,'','/')}catch{}} // 이겼으면 도전 끝
       return won?v.name+'님을 꺾었소이다!':v?v.name+'님까지 딱 '+num(v.score-score+1)+'점':'';
     }
   };

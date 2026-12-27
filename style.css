@@ -98,3 +98,4 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 #tauntSay{margin:0 0 10px;min-height:2.8em;display:grid;place-items:center;font:700 18px/1.4 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#f2d684;word-break:keep-all}
 #tauntNote{display:block;margin-top:8px;color:#f3ead3}#tauntNote:empty{display:none}
 #tauntNote input{width:100%;margin-top:6px;height:40px;font-size:16px;user-select:text;-webkit-user-select:text}
+#homeBtn svg{display:block}
