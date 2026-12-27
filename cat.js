@@ -16,7 +16,7 @@ const CAT_SHAPE={
 const CAT_SHAPE2={...CAT_SHAPE,face:2,headW:1.28,headH:.86,headD:.92,
   earX:.83,earH:1.62,earY:.2,earW:.66,
   eyeX:.76,eyeY:.52,eyeW:.205,eyeH:.205,lid:.25,lidTilt:.13,                     // lid: 0이면 동그란 눈, 클수록 위가 많이 잘려요
-  mouthY:.36,mouthW:.085,mouthH:1,mouthT:.024,whiskerY:.55,whiskerL:.5,whiskerGap:.2};
+  mouthY:.36,mouthW:.099,mouthH:1,mouthT:.03,whiskerY:.55,whiskerL:.52,whiskerGap:.2};
 // 꾸미기 선택지와 기본 차림
 const CAT_LOOKS={
   fur:['털 색',['#3b3650','#8d8a9c','#ece8f2','#e79a45','#8a5a3c','#f0a3bd','#8fc4e8']],
@@ -151,6 +151,9 @@ function face2({T3,flat,mesh},S,C,head,HY){
     const c=[.68*W,(.55+S.earH*.27)*H],v=[];
     o.forEach((a,i)=>{const b=o[(i+1)%o.length],A=[s*(a[0]-c[0]),a[1]-c[1],0],B=[s*(b[0]-c[0]),b[1]-c[1],0];if(s<0)v.push(...B,...A,0,0,.3,...A,...B,0,0,-.3);else v.push(...A,...B,0,0,.3,...B,...A,0,0,-.3)});
     mesh(head,geo(v),K.fur,s*c[0],HY+c[1],-.05);line(geo(v),s*c[0],HY+c[1],-.05,1.09);
+    // 귀 안쪽 분홍색: 귀 앞면에 살짝 띄워 붙여요
+    const k=.62,q=[];o.forEach((a,i)=>{const b=o[(i+1)%o.length],[A,B]=[a,b].map(e=>[s*(e[0]-c[0])*k,(e[1]-c[1])*k,.3*(1-k)+.02]);q.push(...(s<0?[...B,...A]:[...A,...B]),0,0,.32)});
+    mesh(head,geo(q),'#f08a9c',s*c[0],HY+c[1],-.05);
     // 눈: 평소에는 위가 비스듬히 잘린 반달, 놀라면 동그라미
     const x=s*S.eyeX,y=S.eyeY,eye=new T3.Group();eye.position.set(x,y,z(x,y));head.add(eye);C[s<0?'eyeL':'eyeR']=eye;
     const full=round(x,y,S.eyeW,S.eyeH,16),cut=full.map(([a,b])=>[a,Math.max(y-S.eyeH*.98,Math.min(b,y+S.eyeH*(1-S.lid*2)+(a-x)*s*S.lidTilt))]);
@@ -172,6 +175,6 @@ function paintCat(T3,C,roots,look){
   const light=K.fur.color.r*.3+K.fur.color.g*.59+K.fur.color.b*.11;if(light>.7)c(K.lid,look.fur,'#4a4060',.2); // 밝은 털이면 눈꺼풀, 수염, 입은 어둡게
   c(K.line,light>.45?'#3a3048':'#a79fc0');
   c(K.suit,look.suit);c(K.pants,look.suit,'#1a1526',.16);c(K.band,look.band);c(K.band2,look.band,'#1a1526',.22);K.cape.color.copy(K.band2.color);
-  if(K.eye)c(K.eye,look.eye||(light>.45?'#17131f':'#7463dc')); // 새 얼굴: 어두운 털이면 보라색 눈
+  if(K.eye)c(K.eye,look.eye||(light>.45?'#17131f':'#8f68ff')); // 새 얼굴: 어두운 털이면 보라색 눈
   for(const o of roots)o.traverse(m=>{if(m.name==='outline')m.visible=!!look.outline;if(m.name==='mouth')m.visible=look.face!=='mask';if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id}});
 }

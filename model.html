@@ -66,6 +66,7 @@ const ORIGIN={...BASE},shape={...BASE},look={...CAT_LOOK,...(NEW?{fur:'#ffffff',
 const load=(k,to,ok)=>{try{const o=JSON.parse(localStorage.getItem(k))||{};for(const n in to)if(ok(n,o[n]))to[n]=o[n]}catch{}};
 load(KEY,shape,(n,v)=>Number.isFinite(v));
 load(KEY+'-look',look,(n,v)=>n==='outline'?v===true:n==='eye'?/^#[0-9a-f]{6}$/i.test(v):Array.isArray(CAT_LOOKS[n][1])?/^#[0-9a-f]{6}$/i.test(v):Object.hasOwn(CAT_LOOKS[n][1],v));
+{const o={'#7463dc':'#8f68ff','#ffd84d':'#ffcf1f','#6fc48a':'#3fd07a','#5fa8e8':'#359dff','#e8604f':'#ff4b38'};if(NEW&&o[look.eye])look.eye=o[look.eye]} // 예전에 고른 눈 색을 선명한 색으로
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const changed=()=>Object.keys(ORIGIN).filter(k=>Math.abs(shape[k]-ORIGIN[k])>1e-6);
 
@@ -153,7 +154,7 @@ if(NEW){ // 그림에 있던 예시
   const d=document.createElement('details');d.open=true;d.innerHTML='<summary>그림 예시</summary><div class="look"></div><div class="look"><b>눈 색</b></div>';$('list').prepend(d);const [a,e]=d.querySelectorAll('div');
   marks.push([btn(a,'흰 고양이',()=>wearIt({fur:'#ffffff',eye:''})),()=>look.fur==='#ffffff'],[btn(a,'검은 고양이',()=>wearIt({fur:'#3d3a3e',eye:''})),()=>look.fur==='#3d3a3e'],[btn(a,'외곽선',()=>wearIt({outline:!look.outline})),()=>look.outline]);
   marks.push([btn(e,'자동',()=>wearIt({eye:''})),()=>!look.eye]);
-  for(const v of ['#17131f','#7463dc','#ffd84d','#6fc48a','#5fa8e8','#e8604f']){const b=btn(e,'',()=>wearIt({eye:v}));b.className='c';b.style.background=v;b.setAttribute('aria-label','눈 색 '+v);marks.push([b,()=>look.eye===v])}
+  for(const v of ['#17131f','#8f68ff','#ffcf1f','#3fd07a','#359dff','#ff4b38']){const b=btn(e,'',()=>wearIt({eye:v}));b.className='c';b.style.background=v;b.setAttribute('aria-label','눈 색 '+v);marks.push([b,()=>look.eye===v])}
 }
 { // 색과 액세서리는 보기용이에요
   const d=document.createElement('details');d.innerHTML='<summary>입혀 보기</summary>';$('list').append(d);
