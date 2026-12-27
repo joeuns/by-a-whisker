@@ -25,7 +25,7 @@ function gameSettings($,show,sound,rank,where){ // where(): 지금 어느 화면
     b.disabled=true;n.textContent='보내는 중…';
     try{
       await rank.call('report',{text,info:[where(),innerWidth+'x'+innerHeight+' @'+devicePixelRatio,navigator.userAgent,...RECENT].join('\n').slice(0,900)});
-      $('reportText').value='';n.textContent='보냈어요. 알려줘서 고마워요!';
+      $('reportText').value='';n.textContent='꾹! 보냈어요. 알려줘서 고마워요!';
     }catch(err){n.textContent=WHY[err.code]||'보내지 못했어요. 적은 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.'}
     b.disabled=false;
   };

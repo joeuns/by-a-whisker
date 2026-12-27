@@ -40,10 +40,10 @@
     <label class="vol"><span>배경음악</span><input type="range" id="volBgm" min="0" max="100" step="10"><b id="volBgmNow"></b></label>
     <label class="vol"><span>효과음</span><input type="range" id="volSfx" min="0" max="100" step="10"><b id="volSfxNow"></b></label>
     <form id="report">
-      <label for="reportText">개발자에게 오류 문의</label>
+      <label for="reportText">개발 닌자에게 오류 문의</label>
       <textarea id="reportText" rows="3" maxlength="500" placeholder="어떤 화면에서 무슨 일이 있었는지 적어주세요."></textarea>
-      <small>기기 종류, 화면 크기, 최근 오류 내용이 함께 전달돼요. 답장은 드릴 수 없으니 개인정보는 적지 마세요.</small>
-      <button id="reportSend" class="sub">보내기</button><small id="reportNote" role="status"></small>
+      <div class="send"><small>기기 종류, 화면 크기, 최근 오류 내용이 함께 전달돼요.</small><button id="reportSend" aria-label="보내기" title="보내기"><svg viewBox="0 0 15 12" width="45" height="36" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 0h2v1h-2zM9 0h2v1h-2zM3 1h4v1h-4zM8 1h4v1h-4zM3 2h4v1h-4zM8 2h4v1h-4zM0 3h2v1h-2zM3 3h4v1h-4zM8 3h4v1h-4zM13 3h2v1h-2zM0 4h3v1h-3zM4 4h2v1h-2zM9 4h2v1h-2zM12 4h3v1h-3zM0 5h3v1h-3zM6 5h3v1h-3zM12 5h3v1h-3zM1 6h1v1h-1zM4 6h7v1h-7zM13 6h1v1h-1zM3 7h9v1h-9zM2 8h11v1h-11zM2 9h11v1h-11zM2 10h11v1h-11zM3 11h3v1h-3zM9 11h3v1h-3z"/></svg></button></div>
+      <small id="reportNote" role="status"></small>
     </form>
     <div class="row"><button id="settingsClose">닫기</button></div>
   </div>
@@ -798,8 +798,8 @@ function frame(n){
   const lv=Math.floor(gauge/100),u=$('ult');u.classList.toggle('on',lv>0);u.classList.toggle('max',lv>2);
   if(lv!==ready){if(lv>ready&&mode==='play'&&!calm.matches)u.animate([{scale:1},{scale:1.4,offset:.35},{scale:.98,offset:.7},{scale:1.1}],{duration:420});ready=lv} // 한 단계 찰 때마다 통!
   skillTip(lv);
-  u.firstChild.style.transform=`scaleX(${lv>2?1:gauge%100/100})`;
-  const onHunt=mode==='play'&&hunt>0&&!ult,pc=Math.floor(gauge%100)+'%';u.classList.toggle('hunt',onHunt);if(onHunt)u.firstChild.style.transform=`scaleX(${hunt/HUNT})`;
+  u.children[0].style.transform=`scaleX(${lv>2?1:gauge%100/100})`;
+  const onHunt=mode==='play'&&hunt>0&&!ult,pc=Math.floor(gauge%100)+'%';u.classList.toggle('hunt',onHunt);if(onHunt)u.children[0].style.transform=`scaleX(${hunt/HUNT})`;
   u.children[1].textContent=onHunt?'사냥 시간! '+huntN+'개':lv?SKILL[lv]+(lv>2?' 최대!':' 발동!'):SKILL[1]+' '+pc;
   u.children[2].textContent=onHunt?'':['','참으면 '+SKILL[2]+' ×3 · '+pc,'참으면 '+SKILL[3]+' ×6 + 사냥 · '+pc,'점수 ×6 + 사냥 시간'][lv]; // 더 모으면 뭘 얻는지
   if(mode==='play'&&!cheat&&taunt.pass(score)){say(taunt.vs.name+'님 추월!',W/2,H*.3,34,GOLD);rings.push({x:P.x,y:P.y,r:10,v:600,l:.5,w:10});[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*2**(k/12),.2,.11,'square'),i*70))}
