@@ -22,7 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
 #test{position:fixed;left:16px;bottom:112px;min-height:44px;padding:0 10px;font-size:13px;background:#a04a3c;color:#f3ead3}
 /* 일섬 게이지 */
-#ult{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(280px,64vw);min-height:46px;padding:0;font-size:18px;background:var(--ink);color:#fff;border-color:#fff;box-shadow:0 0 0 3px var(--ink);overflow:hidden;cursor:none;opacity:.85;touch-action:none}
+#ult{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));translate:-50%;width:min(280px,64vw);min-height:46px;padding:0;font-size:18px;background:var(--ink);color:#fff;border-color:#fff;box-shadow:0 0 0 3px var(--ink);overflow:hidden;cursor:none;opacity:.85;touch-action:none}
 /* 기술 연출 중에는 화면을 비워요 */
 .cine #tools,.cine #ult,.cine #ultTip,.cine #test{visibility:hidden}
 #ult i{position:absolute;inset:0;background:#a84a3c;transform-origin:0 50%;transform:scaleX(0)}
