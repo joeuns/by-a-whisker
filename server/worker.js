@@ -1,5 +1,5 @@
 // 순위 서버 (Cloudflare Workers + D1). 게임 파일은 Cloudflare가 바로 보내고, /api/ 요청만 여기로 와요.
-// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의
+// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의, 날짜별 이용 숫자
 const HOUR=3600e3,TOP=50,MAXROWS=5000;
 const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
 const PER_SEC={mult:20,score:600};        // 조작 판별 기준. 테스트 봇의 최고치는 6.8과 189 (index.html의 점수 규칙을 바꾸면 같이 확인)
@@ -62,8 +62,20 @@ async function mail(env,text,info){
   catch(e){console.error('mail',e)}
 }
 
+// 이용 숫자 세기: 날짜별 횟수만 더하고 누구인지는 남기지 않아요. 실패해도 게임에는 영향이 없어요
+const FROM=['x','insta','threads','youtube','kakao','blog']; // 홍보 링크 표시: by-a-whisker.com/?x
+function count(env,ctx,now,keys){
+  const day=new Date(now+9*HOUR).toISOString().slice(0,10),q=env.DB.prepare('INSERT INTO stats VALUES(?,?,1) ON CONFLICT(day,k) DO UPDATE SET n=n+1');
+  ctx.waitUntil(env.DB.batch(keys.filter(Boolean).map(k=>q.bind(day,k))).catch(e=>console.error('stats',e)));
+}
+
 const api={
-  async start(env,b,now){return{run:now+'.'+await stamp(env,playerOf(b.player)+now)}},
+  // first: 이 브라우저의 오늘 첫 판, fresh: 태어나서 첫 판
+  async start(env,b,now,ctx){
+    const run=now+'.'+await stamp(env,playerOf(b.player)+now);
+    count(env,ctx,now,['play',b.first===true&&'people',b.fresh===true&&'new']);
+    return{run};
+  },
   // 이름 없이 보내면 저장하지 않고 몇 위가 될지만 알려줘요
   async score(env,b,now){
     const player=playerOf(b.player),r=await checkRun(env,player,b,now),week=weekOf(now),bd=await board(env,week,now);
@@ -94,7 +106,8 @@ const api={
     ctx.waitUntil(mail(env,text,info)); // 메일이 실패해도 문의는 이미 저장됐어요
     return{sent:true};
   },
-  async board(env,b,now){
+  async board(env,b,now,ctx){
+    if(b.visit===true)count(env,ctx,now,['visit',b.vs===true&&'duel',FROM.includes(b.from)&&'from-'+b.from]); // 게임을 열 때 한 번
     const week=b.tab==='all'?'all':weekOf(now),bd=await board(env,week,now),player=b.player?playerOf(b.player):null;
     if(player&&!bd.rows.some(r=>r.player===player)){const r=await mine(env,week,player);if(r)put(bd,r)}
     return{top:bd.rows.slice(0,TOP).map((r,i)=>pub(r,i,player)),total:bd.rows.length,me:player&&standing(bd,player)};

@@ -19,7 +19,11 @@ function gameRank($,look,show){
   }
 
   // ---- 게임 오버 화면 ----
-  function begin(){seq++;run=ON?call('start').then(r=>r.run).catch(()=>null):null}
+  function begin(){
+    seq++;if(!ON){run=null;return}
+    const day=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),last=LS.get('paperthin-day');LS.set('paperthin-day',day); // 마지막으로 논 한국 날짜: 하루에 몇 명이 하는지 세요
+    run=call('start',{first:last!==day,fresh:!last}).then(r=>r.run).catch(()=>null);
+  }
   const place=(...x)=>$('rank').replaceChildren(...x);
   async function finish(rec){ // rec: {score,mult,secs,thin}, 테스트 판이면 null
     const id=++seq,mine=()=>id===seq;$('rank').hidden=!ON||!rec;if(!ON||!rec)return;
@@ -77,6 +81,6 @@ function gameRank($,look,show){
   };
   for(const k of ['week','all'])$('tab-'+k).onclick=()=>load(k);
   $('boardClose').onclick=close;$('rankBtn').onclick=()=>open('start');$('rankBtn2').onclick=()=>open('over');
-  if(ON)call('board',{tab:'week'}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
+  if(ON)call('board',{tab:'week',visit:true,vs:!!new URLSearchParams(location.search).get('s'),from:location.search.slice(1).split(/[=&]/)[0]}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
   return{begin,finish,close,call,on:ON,get name(){return name}};
 }

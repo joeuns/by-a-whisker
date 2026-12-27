@@ -36,8 +36,27 @@ npx wrangler secret put REPORT_TO
 ## 규칙
 
 - 이번 주 순위는 한국 시간 월요일 0시에 새로 시작해요. 한 사람당 가장 높은 기록 하나만 남아요. 동점이면 먼저 세운 사람이 위예요.
-- 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의 (글과 기기 종류, 화면 크기, 최근 오류)
+- 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의 (글과 기기 종류, 화면 크기, 최근 오류), 날짜별 이용 숫자 (누구인지는 안 남아요)
 - 게임을 시작할 때 서버가 도장 찍힌 표를 줘요. 실제로 흐른 시간보다 오래 버텼거나, 시간과 배율에 비해 점수가 너무 높으면 거절해요. 점수를 브라우저에서 계산하기 때문에 **그럴듯하게 꾸민 가짜 점수까지는 못 막아요.**
+
+## 얼마나 이용하는지 보기
+
+```sh
+# 최근 14일 (한국 날짜)
+npx wrangler d1 execute by-a-whisker --remote --command "SELECT day,SUM(n*(k='visit')) visit,SUM(n*(k='people')) people,SUM(n*(k='new')) fresh,SUM(n*(k='play')) play,SUM(n*(k='duel')) duel,SUM(n*(k='from-x')) from_x FROM stats GROUP BY day ORDER BY day DESC LIMIT 14"
+```
+
+| 이름 | 뜻 |
+|---|---|
+| `visit` | 게임을 연 횟수 (새로고침 포함) |
+| `people` | 그날 한 판이라도 한 사람 수. 브라우저마다 한 명으로 세요 |
+| `new` (표에서는 `fresh`) | 그중 처음 해보는 사람 수 |
+| `play` | 시작한 판 수 |
+| `duel` | 도발장 링크로 연 횟수 |
+| `from-x` 등 | 홍보 링크로 연 횟수. `by-a-whisker.com/?x`처럼 주소 뒤에 표시를 붙여요. 쓸 수 있는 표시는 `worker.js`의 `FROM`에 있어요 |
+
+브라우저가 알려주는 값이라 정확한 통계보다는 흐름을 보는 용도예요.
+나라, 기기 종류, 들어온 사이트는 Cloudflare의 Web Analytics에서 봐요 (Add a site → by-a-whisker.com, 코드는 필요 없어요).
 
 ## 관리
 
