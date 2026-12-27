@@ -39,7 +39,7 @@ function gameTaunt($,look,myName){
     finish(score,cheat){
       $('taunt').hidden=!ON||cheat||score<1;if(cheat)return'';
       mine=score;const v=vs;won=!!v&&score>v.score;
-      $('tauntBtn').textContent=won?'복수장 보내기':'도발장 보내기';$('tauntBtn').hidden=false;$('tauntCard').hidden=true;pick=Math.random()*TAUNTS.length|0;draw();
+      $('tauntBtn').textContent='친구에게 '+(won?'복수장':'도발장')+' 보내기';$('tauntBtn').hidden=false;$('tauntCard').hidden=true;pick=Math.random()*TAUNTS.length|0;draw();
       if(won){vs=null;$('go').textContent='시작하기';h.replaceChildren(...intro);try{history.replaceState(null,'','/')}catch{}} // 이겼으면 도전 끝
       return won?v.name+'님을 꺾었소이다!':v?v.name+'님까지 딱 '+num(v.score-score+1)+'점':'';
     }

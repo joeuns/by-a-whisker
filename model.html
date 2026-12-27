@@ -66,7 +66,7 @@ const ORIGIN={...BASE},shape={...BASE},look={...CAT_LOOK,outline:false};
 const load=(k,to,ok)=>{try{const o=JSON.parse(localStorage.getItem(k))||{};for(const n in to)if(ok(n,o[n]))to[n]=o[n]}catch{}};
 load(KEY,shape,(n,v)=>Number.isFinite(v));
 load(KEY+'-look',look,(n,v)=>n==='outline'?v===true:n==='eye'?/^#[0-9a-f]{6}$/i.test(v):Array.isArray(CAT_LOOKS[n][1])?/^#[0-9a-f]{6}$/i.test(v):Object.hasOwn(CAT_LOOKS[n][1],v));
-{const o={'#7463dc':'#8f68ff','#ffd84d':'#ffcf1f','#6fc48a':'#3fd07a','#5fa8e8':'#359dff','#e8604f':'#ff4b38'};look.eye=o[look.eye]||look.eye} // 예전에 고른 눈 색을 선명한 색으로
+{const o={'#7463dc':'#8f68ff','#ffd84d':'#ffcf1f','#6fc48a':'#3fd07a','#5fa8e8':'#359dff','#e8604f':'#d8101c','#ff4b38':'#d8101c'};look.eye=o[look.eye]||look.eye} // 예전에 고른 눈 색을 선명한 색으로
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const changed=()=>Object.keys(ORIGIN).filter(k=>Math.abs(shape[k]-ORIGIN[k])>1e-6);
 

@@ -20,18 +20,18 @@ const CAT_SHAPE={...CAT_SHAPE1,face:2,headW:1.28,headH:.86,headD:.92,
 // 꾸미기 선택지와 기본 차림. 색은 흰색, 회색, 검정 다음에 무지개 순서로, '없음'은 맨 뒤에 둬요
 const CAT_LOOKS={
   fur:['털 색',['#ffffff','#8d8a9c','#3d3a3e','#8a5a3c','#e79a45','#8fc4e8','#f0a3bd']],
-  eye:['눈 색',['#f4f0fa','#17131f','#ff4b38','#ffcf1f','#3fd07a','#359dff','#8f68ff']],
+  eye:['눈 색',['#f4f0fa','#17131f','#d8101c','#ffcf1f','#3fd07a','#359dff','#8f68ff']],
   suit:['옷 색',['#e6e0ee','#2b2733','#e8794a','#efc04a','#3f8a5a','#39428f','#7a4fc0']],
   band:['띠 색',['#f4f0fa','#2b2733','#dc3a30','#f2c230','#2fa565','#2f6fe0','#f26fa6']],
   head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',none:'없음'}],
   face:['얼굴',{shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎',none:'없음'}],
   neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',beads:'염주',bundle:'보따리',none:'없음'}],
   weapon:['무기',{sword:'칼',leek:'대파',spatula:'뒤집개',rod:'낚싯대',brush:'붓'}]}; // 도발장 링크에 순서대로 들어가니 새 자리는 맨 뒤에만 추가해요
-const CAT_LOOK={fur:'#ffffff',eye:'#17131f',suit:'#39428f',band:'#dc3a30',head:'band',face:'none',neck:'scarf',weapon:'sword'};
+const CAT_LOOK={fur:'#ffffff',eye:'#d8101c',suit:'#39428f',band:'#2b2733',head:'band',face:'leaf',neck:'scarf',weapon:'sword'};
 // 저장된 차림 불러오기. 한 번도 안 바꾼 예전 기본 차림이면 새 기본 차림으로
 function catLook(saved){
   const o=saved&&typeof saved==='object'?{...saved}:{},look={...CAT_LOOK};
-  o.fur={'#3b3650':'#3d3a3e','#ece8f2':'#ffffff'}[o.fur]||o.fur;if(o.fur&&!o.eye)o.eye=o.fur==='#ffffff'?'#17131f':'#8f68ff';
+  o.fur={'#3b3650':'#3d3a3e','#ece8f2':'#ffffff'}[o.fur]||o.fur;if(o.fur&&!o.eye)o.eye=o.fur==='#ffffff'?'#17131f':'#8f68ff';if(o.eye==='#ff4b38')o.eye='#d8101c'; // 예전 빨간 눈은 진해진 빨강으로
   const was={fur:'#3d3a3e',eye:'#8f68ff',suit:'#e6e0ee',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
   if(!o.weapon&&Object.keys(was).every(k=>o[k]===was[k]))return look;
   for(const k in look){const v=CAT_LOOKS[k][1];if(Array.isArray(v)?/^#[0-9a-f]{6}$/i.test(o[k]):Object.hasOwn(v,o[k]))look[k]=o[k]}
