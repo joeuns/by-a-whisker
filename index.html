@@ -572,14 +572,15 @@ function dressUI(){
   for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   for(const i of $('opts').querySelectorAll('input')){i.value=look[i.dataset.k];i.parentNode.classList.toggle('on',!LOOKS[i.dataset.k][1].includes(look[i.dataset.k]))}
 }
-function setLook(k,v){look[k]=v;wearLook();dressUI();try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}}
+let picked=''; // 방금 고른 자리. 무기는 손에 들고, 보따리는 등을 돌려 보여줘요
+function setLook(k,v){look[k]=v;picked=k;wearLook();dressUI();try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}}
 $('opts').innerHTML=Object.entries(LOOKS).map(([k,[name,o]])=>`<div class="opt" role="group" aria-label="${name}"><span>${name}</span>`+(Array.isArray(o)
   ?`<div class="sw">${o.map((v,i)=>`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${name} ${i+1}"></button>`).join('')}<label title="직접 고르기"><input type="color" id="pick-${k}" data-k="${k}" aria-label="${name} 직접 고르기"></label></div>`
   :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`)+'</div>').join('');
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
 $('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
 const tidy=()=>{B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0}; // 지난 판의 흔적 치우기
-function openDress(){mode='dress';wearLook();tidy();show('dress')}
+function openDress(){mode='dress';picked='';wearLook();tidy();show('dress')}
 function goHome(){mode='start';wearLook(taunt.vs?.look);tidy();show('start')}
 function closeDress(){mode='start';show('start')}
 const rank=gameRank($,look,show); // 순위판: rank.js
@@ -647,7 +648,7 @@ function poseCat(){
   cat.position.set(sx+(P.x-sx)*view,-(sy+(P.y-s*.6-sy)*view),0);cat.scale.setScalar(s);C.air=0;
   cat.rotation.set(.12+.3*view,(1-view)*Math.sin(q*.9)*.3,-P.a*.12);
   C.dress=(C.dress||0)+((mode==='dress'?1:0)-(C.dress||0))*(calm.matches?1:ease(9));
-  if(C.dress>.002&&mode!=='play'){const d=dressSpot(),k=C.dress;cat.position.x+=(d.x-cat.position.x)*k;cat.position.y+=(-d.y-cat.position.y)*k;cat.scale.setScalar(s+(d.z-s)*k);cat.rotation.y+=Math.sin(q*1.1)*.55*k}
+  if(C.dress>.002&&mode!=='play'){const d=dressSpot(),k=C.dress;cat.position.x+=(d.x-cat.position.x)*k;cat.position.y+=(-d.y-cat.position.y)*k;cat.scale.setScalar(s+(d.z-s)*k);const back=mode==='dress'&&picked==='neck'&&look.neck==='bundle'?2.5:0;C.spin=(C.spin||0)+(back-(C.spin||0))*(calm.matches?1:ease(8));cat.rotation.y+=(Math.sin(q*1.1)*.55+C.spin)*k}
   runner.rotation.set(lean,C.yaw,Math.sin(q*27)*go*.05);runner.position.y=-.6+Math.abs(Math.sin(q*27))*go*.16;
   C.head.rotation.z=Math.sin(q*2.2)*.05;C.head.position.y=C.headY+Math.sin(q*3.4)*.03;
   const flap=Math.sin(q*40)*.07*go; // 두 팔은 뒤로 쭉
@@ -655,6 +656,7 @@ function poseCat(){
   C.armL.rotation.set(go*1.45+flap,0,-.45+go*.12);C.armR.rotation.set(go*1.45-flap,0,.45-go*.12);
   C.legL.rotation.x=-lean*.8-st;C.legR.rotation.x=-lean*.8+st;
   const hunting=mode==='play'&&hunt>0&&!ult;C.sword.visible=!!ult||hunting;C.kat.visible=!C.sword.visible;
+  if(mode==='dress'&&picked==='weapon'){C.sword.visible=true;C.kat.visible=false;C.armR.rotation.set(-1.3,0,.9)}
   if(hunting){ // 칼을 뽑아 들고, 벨 때마다 휙 돌아요
     const k=clamp(cutT/.16,0,1);cat.scale.multiplyScalar(1.25+.15*k);C.armR.rotation.set(-1.4,0,.5+k);if(!calm.matches)cat.rotation.y=k*TAU*(huntN%2?1:-1);
   }

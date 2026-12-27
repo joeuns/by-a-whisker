@@ -23,16 +23,17 @@ const CAT_LOOKS={
   eye:['눈 색',['#8f68ff','#ffcf1f','#3fd07a','#359dff','#ff4b38','#17131f','#f4f0fa']],
   suit:['옷 색',['#e6e0ee','#39428f','#2b2733','#3f8a5a','#7a4fc0','#efc04a','#e8794a']],
   band:['띠 색',['#dc3a30','#2f6fe0','#2fa565','#f2c230','#f26fa6','#2b2733','#f4f0fa']],
-  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',none:'없음'}],
-  face:['얼굴',{none:'없음',shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면'}],
-  neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',none:'없음'}]};
-const CAT_LOOK={fur:'#ffffff',eye:'#17131f',suit:'#39428f',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
+  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',none:'없음'}],
+  face:['얼굴',{none:'없음',shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎'}],
+  neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',beads:'염주',bundle:'보따리',none:'없음'}],
+  weapon:['무기',{sword:'칼',leek:'대파',spatula:'뒤집개',rod:'낚싯대',brush:'붓'}]}; // 도발장 링크에 순서대로 들어가니 새 자리는 맨 뒤에만 추가해요
+const CAT_LOOK={fur:'#ffffff',eye:'#17131f',suit:'#39428f',band:'#dc3a30',head:'band',face:'none',neck:'scarf',weapon:'sword'};
 // 저장된 차림 불러오기. 한 번도 안 바꾼 예전 기본 차림이면 새 기본 차림으로
 function catLook(saved){
   const o=saved&&typeof saved==='object'?{...saved}:{},look={...CAT_LOOK};
   o.fur={'#3b3650':'#3d3a3e','#ece8f2':'#ffffff'}[o.fur]||o.fur;if(o.fur&&!o.eye)o.eye=o.fur==='#ffffff'?'#17131f':'#8f68ff';
   const was={fur:'#3d3a3e',eye:'#8f68ff',suit:'#e6e0ee',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
-  if(Object.keys(was).every(k=>o[k]===was[k]))return look;
+  if(!o.weapon&&Object.keys(was).every(k=>o[k]===was[k]))return look;
   for(const k in look){const v=CAT_LOOKS[k][1];if(Array.isArray(v)?/^#[0-9a-f]{6}$/i.test(o[k]):Object.hasOwn(v,o[k]))look[k]=o[k]}
   return look;
 }
@@ -142,14 +143,15 @@ function buildCat(kit,S=CAT_SHAPE){
   {const w=wear(body,'neck:bell');mesh(w,new T3.CylinderGeometry(.42,.45,.12,8),RED,0,-.06,0);ball(w,GOLD3,0,-.2,.5,.19,.19,.19,7,5);box(w,EYE,0,-.24,.67,.2,.04,.04)}
   {const w=wear(body,'neck:cape');mesh(w,new T3.CylinderGeometry(.46,.54,.18,8),RED,0,-.05,0);const c=mesh(w,new T3.CylinderGeometry(.5,1,1.25,8,1,true,Math.PI*.55,Math.PI*.9),K.band2,0,-.68,-.12);c.material=mat('#fff',{side:T3.DoubleSide});K.cape=c.material}
   const kat=C.kat=new T3.Group();kat.position.set(.1,-.3,-.45);kat.rotation.z=-.75;body.add(kat); // 등에 멘 칼
-  box(kat,DARK,0,0,0,.13,1.9,.1);box(kat,'#e0b040',0,.75,0,.32,.08,.2);box(kat,RED,0,1.02,0,.13,.5,.12);
+  {const w=wear(kat,'weapon:sword');box(w,DARK,0,0,0,.13,1.9,.1);box(w,'#e0b040',0,.75,0,.32,.08,.2);box(w,RED,0,1.02,0,.13,.5,.12)}
   const limb=(x,y,c,l,w)=>{const p=new T3.Group();p.position.set(x,y,0);cat.add(p);tube(p,c,0,-l/2,0,w,w*.85,l,6);return p};
   for(const s of [-1,1]){
     const a=C[s<0?'armL':'armR']=limb(s*S.armX,-.2,SUIT,S.armL,S.armW);ball(a,FUR,0,-S.armL-.08,.02,.18*S.paw,.17*S.paw,.18*S.paw,6,5);
     const l=C[s<0?'legL':'legR']=limb(s*S.legX,-.9-drop,DARK,S.legL,S.legW);ball(l,FUR,0,-S.legL-.04,.08,.2*S.foot,.13*S.foot,.27*S.foot,6,4);
   }
   const sw=C.sword=new T3.Group();sw.position.set(0,-S.armL-.1,.1);sw.rotation.x=Math.PI/2;C.armR.add(sw); // 손에 쥔 칼
-  box(sw,RED,0,.05,0,.13,.5,.13);box(sw,'#e0b040',0,.32,0,.36,.08,.24);box(sw,flat('#fff'),0,1.35,0,.15,2,.07);box(sw,flat('#9fd8ff'),.09,1.3,0,.06,1.9,.08);
+  {const w=wear(sw,'weapon:sword');box(w,RED,0,.05,0,.13,.5,.13);box(w,'#e0b040',0,.32,0,.36,.08,.24);box(w,flat('#fff'),0,1.35,0,.15,2,.07);box(w,flat('#9fd8ff'),.09,1.3,0,.06,1.9,.08)}
+  catItems(kit,S,C,HY,{wear,onHead,head,body,kat,sw});
   let p=body;C.tail=[];
   for(let i=0;i<4;i++){const q=new T3.Group();q.position.set(0,i?S.tailL-.06:-.8-drop,i?0:-.42);p.add(q);tube(q,i>2?'#e6e0ee':FUR,0,S.tailL/2-.03,0,S.tailW*.846,S.tailW,S.tailL,5);C.tail.push(q);p=q}
   for(const n of ['armL','armR','legL','legR','head','sword','kat'])C[n].name=n; // 분신에서 관절을 찾을 때 쓰는 이름
@@ -215,6 +217,53 @@ function wear2({T3,flat,mesh,box},S,C,head,HY,wear,EYE){
     const o=mesh(w,new T3.CylinderGeometry(.29,.31,.07,9),EYE,...spot(1,1.05));o.rotation.set(PI/2,turn,0,'YXZ')}
   {const w=wear(head,'face:mask'),low=ey-S.eyeH/H-.03;ce=Math.cos(ea);shell(w,RED,()=>-1,a=>low+Math.max(0,Math.min(1,(Math.abs(Math.abs(Math.cos(a))-ce)-.17)/.13))*.4,{k:1.04,rows:5,n:64})}
 }
+// 나중에 추가한 꾸미기 아이템
+function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,body,kat,sw}){
+  const K=C.paint,PI=Math.PI,TAU=PI*2,INK=flat('#17131f'),P=S.face===2?2.35:2;
+  const skin=(x,y)=>S.headD*Math.max(.02,1-Math.abs(x/S.headW)**P-Math.abs((y-HY)/S.headH)**P)**(1/P); // 얼굴 표면의 앞뒤 위치
+  const group=(on,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T3.Group();o.position.set(x,y,z);o.rotation.set(rx,ry,rz);on.add(o);return o};
+  const plate=(on,m,pts,d,x=0,y=0,z=0)=>mesh(on,new T3.ExtrudeGeometry(new T3.Shape(pts.map(p=>new T3.Vector2(...p))),{depth:d,bevelEnabled:false}).translate(0,0,-d/2),m,x,y,z); // 납작한 판
+  // ---- 머리
+  {const w=onHead('head:onigiri');w.position.set(0,1.58,.05);w.rotation.z=.08;
+    plate(w,'#f7f3e8',[[-.5,0],[.5,0],[.62,.1],[.6,.27],[.16,.93],[0,1],[-.16,.93],[-.6,.27],[-.62,.1]],.5);box(w,'#26352f',0,.2,0,.44,.44,.56)}
+  {const w=onHead('head:sakura');w.position.set(.74,1.32,.5);w.rotation.set(0,.35,-.5);
+    box(w,'#6b4a35',.05,.12,-.05,.08,1.15,.08);box(w,'#6b4a35',.2,.3,-.05,.42,.07,.07).rotation.z=.7;
+    for(const [x,y,r,t] of [[-.02,.0,.34,0],[.36,.42,.27,.5],[-.1,.62,.24,1]]){
+      const pts=[...Array(30)].map((_,i)=>{const a=i/30*TAU,q=r*(.5+.5*Math.abs(Math.sin(a*2.5))**.6);return[Math.cos(a+t)*q,Math.sin(a+t)*q]});
+      plate(w,'#f59cbb',pts,.12,x,y,.06);ball(w,'#ffe08a',x,y,.13,r*.24,r*.24,.05,6,4)}}
+  {const w=onHead('head:chick');w.position.set(0,1.92,.05);const Y='#ffd23e';
+    ball(w,Y,0,0,-.05,.46,.4,.46,8,6);ball(w,Y,0,.42,.1,.33,.31,.32,8,6);
+    mesh(w,new T3.ConeGeometry(.12,.24,4),'#f0802e',0,.38,.48).rotation.x=PI/2;
+    for(const q of [-1,1]){ball(w,INK,q*.15,.48,.37,.055,.065,.04,6,4);ball(w,'#f2b51f',q*.43,.02,-.05,.1,.22,.28,6,4)}
+    mesh(w,new T3.ConeGeometry(.15,.3,4),'#f2b51f',0,.12,-.52).rotation.x=-1;box(w,Y,0,.78,.08,.06,.16,.06).rotation.z=.3}
+  // ---- 얼굴
+  {const x=-.8*S.headW,y=1.3,w=group(wear(head,'face:fox'),x,y,skin(x,y)+.2,-.2,-.62,.34),W='#fbf6ea',R='#d8362c';
+    plate(w,W,[[0,-.55],[.2,-.42],[.46,-.02],[.5,.2],[.48,.72],[.17,.4],[-.17,.4],[-.48,.72],[-.5,.2],[-.46,-.02],[-.2,-.42]],.14);
+    mesh(w,new T3.ConeGeometry(.17,.3,4),W,0,-.27,.16).rotation.x=PI/2;ball(w,INK,0,-.27,.32,.055,.045,.04,5,4);
+    for(const q of [-1,1]){plate(w,R,[[q*.43,.58],[q*.43,.3],[q*.26,.38]],.04,0,0,.08);box(w,INK,q*.24,.08,.08,.24,.06,.04).rotation.z=q*.35;box(w,R,q*.33,-.1,.08,.18,.05,.04).rotation.z=q*.3}
+    ball(w,R,0,.22,.08,.07,.1,.03,6,4)}
+  {const x=-.47,y=.17,w=group(wear(head,'face:bandage'),x,y,skin(x,y)+.09,.3,-.2,0);
+    for(const q of [-1,1]){const o=group(w,0,0,q*.012,0,0,q*.7);box(o,'#c97b45',0,0,0,.6,.17,.06)}box(w,'#f6e3c8',0,0,.05,.17,.17,.06)}
+  {const x=.13,y=S.mouthY-.05,w=group(wear(head,'face:leaf'),x,y,skin(x,y),0,-.5,-1.12),G='#4f9a45';
+    box(w,G,0,.4,.05,.055,.85,.055);plate(w,G,[[0,0],[.15,.2],[.13,.42],[0,.66],[-.13,.42],[-.15,.2]],.05,0,.68,.05);plate(w,'#7cc05c',[[0,0],[.2,.1],[.3,.32],[.08,.2]],.05,0,.42,.05)}
+  // ---- 목
+  {const w=wear(body,'neck:beads'),n=11;for(let i=0;i<n;i++){const a=i/n*TAU+PI/2,f=Math.sin(a);r=i?.17:.2;ball(w,i?i%2?'#a8683c':'#7a4526':'#d8362c',Math.cos(a)*.56,-.13-.14*Math.max(0,f),f*.56,r,r,r,6,5)}
+    box(w,'#d8362c',0,-.55,.62,.12,.28,.08)}
+  {const w=wear(body,'neck:bundle'),cloth=mat('#fff',{map:tex(48,24,q=>{q.fillStyle='#3f8a55';q.fillRect(0,0,48,24);q.strokeStyle='#e9f0d2';q.lineWidth=1.6; // 당초무늬
+      for(const [x,y,d] of [[8,7,0],[24,16,1],[40,7,0],[8,20,1],[40,20,1]]){q.beginPath();for(let i=0;i<=22;i++){const a=i*.42+d*3,r=.6+i*.21;q.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}q.stroke()}},2,1)}),G='#3f8a55';
+    ball(w,cloth,0,-.42,-.86,.74,.6,.5,10,7);for(const q of [-1,1])mesh(w,new T3.ConeGeometry(.17,.42,4),G,q*.2,.12,-.92).rotation.z=-q*.75;
+    mesh(w,new T3.CylinderGeometry(.44,.5,.17,8),G,0,-.06,0);for(const q of [-1,1])box(w,G,q*.17,-.24,.5,.13,.32,.07).rotation.z=q*.55;ball(w,'#357548',0,-.11,.52,.13,.11,.1,6,4)}
+  // ---- 무기: 손잡이가 y=0, 끝이 위쪽. 손에 쥔 것과 등에 멘 것(거꾸로)을 같은 모양으로 두 번 만들어요
+  const WEAPON={
+    leek(w){tube(w,'#f4f2df',0,.45,0,.13,.15,1.3,7);ball(w,'#d9cfae',0,-.24,0,.17,.1,.17,6,4);tube(w,'#a9cf78',0,1.3,0,.14,.13,.5,7);
+      for(const [a,l,z,c] of [[.3,.72,.03,'#3f8a45'],[-.26,.8,-.03,'#4f9e4e'],[.02,.95,0,'#357a40']]){const o=group(w,0,1.45,z,0,0,-a);box(o,c,0,l/2,0,.2,l,.09);const t=group(o,0,l-.04,0,0,0,-a*2.2);box(t,c,0,.14,0,.17,.32,.08)}},
+    spatula(w){box(w,'#8a5230',0,.1,0,.17,.75,.15);box(w,'#c9d0de',0,.95,0,.08,1.1,.07);
+      const m=flat('#dfe5ef');plate(w,m,[[-.24,0],[.24,0],[.38,.2],[.42,.95],[-.42,.95],[-.38,.2]],.08,0,1.4,0);for(const x of [-.2,0,.2])box(w,'#4a5266',x,1.92,0,.075,.5,.1)},
+    rod(w){box(w,'#3a2a22',0,.05,0,.15,.6,.14);tube(w,'#c08a4a',0,1.35,0,.035,.075,2.1,5);ball(w,'#d8362c',.12,.4,0,.13,.13,.1,7,5);
+      const l=group(w,0,2.38,0,0,0,.5);box(l,flat('#f4f0fa'),0,-.5,0,.03,1,.03);const f=group(l,0,-1.2,0,0,0,PI/2);ball(f,'#5fa0d0',0,0,0,.34,.17,.13,7,5);mesh(f,new T3.ConeGeometry(.19,.26,4),'#5fa0d0',-.38,0,0,1,1,.4).rotation.z=-PI/2;ball(f,INK,.18,.05,.11,.035,.035,.03,5,4)},
+    brush(w){tube(w,'#c9a05a',0,.65,0,.09,.09,1.7,6);tube(w,'#dc3a30',0,1.5,0,.17,.12,.18,7);ball(w,'#f1e6cc',0,1.78,0,.24,.3,.24,7,5);mesh(w,new T3.ConeGeometry(.235,.62,7),INK,0,2.16,0);ball(w,'#dc3a30',0,-.24,0,.06,.09,.06,5,4)}};
+  for(const n in WEAPON){const h=wear(sw,'weapon:'+n),w=wear(kat,'weapon:'+n);h.rotation.y=-.9;WEAPON[n](h);w.rotation.z=PI;w.position.y=1.05;WEAPON[n](w)} // 손에 들면 넓은 면이 앞을 보게 돌려요
+}
 // 표정: 놀람(wide)과 깜빡임. 게임과 편집기가 함께 써요
 function catFace(C,look,wide,shut){
   for(const l of C.lids)l.visible=!wide;for(const l of C.wide)l.visible=wide&&(l!==C.yawn||look.face!=='mask');
@@ -222,7 +271,7 @@ function catFace(C,look,wide,shut){
 }
 const CAT_BASE=Object.freeze({headW:1.08,headH:.86,headD:.86,eyeX:.475,eyeY:.68,mouthW:.115,mouthY:.47,blushX:.7,blushY:.4,whiskerL:.5,bodyH:.95,bodyBottom:.52,legL:.4}); // 액세서리를 만들 때의 기준 치수 (고치지 마세요)
 
-// 색과 액세서리 입히기. roots: 고양이와 분신들
+// 색과 액세서리 입히기. roots: 고양이와 분신들. 안 쓰는 액세서리는 위치 계산도 건너뛰어요
 function paintCat(T3,C,roots,look){
   const K=C.paint,mix=new T3.Color(),c=(m,v,to,k=0)=>{m.color.set(v);if(to)m.color.lerp(mix.set(to),k)};
   c(K.fur,look.fur);c(K.lid,look.fur,'#ffffff',.12);c(K.blush,look.fur,'#f0607a',.42);
@@ -232,5 +281,5 @@ function paintCat(T3,C,roots,look){
   for(const n of ['fur','lid','suit','pants','band','band2','cape'])K[n].color.offsetHSL(0,K[n].color.getHSL({}).s*.3,0); // 화면 전체 채도를 낮춘 만큼 고양이만 진하게
 
   if(K.eye){c(K.eye,look.eye);const e=K.eye.color,l=e.r*.3+e.g*.59+e.b*.11;if(Math.abs(l-light)<.1)e.lerp(mix.set(light>.7?'#17131f':'#ffffff'),.55)} // 눈이 털에 묻히면 구분되게
-  for(const o of roots)o.traverse(m=>{if(m.name==='outline')m.visible=!!look.outline;if(m.name==='mouth')m.visible=look.face!=='mask';if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id}});
+  for(const o of roots)o.traverse(m=>{if(m.name==='outline')m.visible=!!look.outline;if(m.name==='mouth')m.visible=look.face!=='mask';if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id;m.updateMatrixWorld=m.visible?T3.Object3D.prototype.updateMatrixWorld:()=>{}}});
 }
