@@ -45,6 +45,7 @@
 if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const DEV=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$|claude/.test(location.hostname);
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const INK='#1a1526',GOLD='#f2d684',FONT='Galmuri11,"Apple SD Gothic Neo",sans-serif';
 
@@ -266,7 +267,7 @@ function paperThin(b){
 }
 
 // ---- 흐름 ----
-const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
+const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=!DEV||mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
   nextSong();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
@@ -318,8 +319,9 @@ addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();sleep(document.hidden)});
 $('go').onclick=$('again').onclick=begin;$('resume').onclick=resume;$('pauseBtn').onclick=pause;
 $('ult').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
-// 테스트 버튼: 누를 때마다 일섬 1단계씩 충전. 이 판은 최고 기록에 남지 않아요
+// 테스트 버튼: 내 컴퓨터와 클로드 미리보기에서만 보여요. 누를 때마다 일섬 1단계씩 충전. 이 판은 최고 기록에 남지 않아요
 function testCharge(){
+  if(!DEV)return;
   if(mode==='start'||mode==='over')begin();
   if(mode!=='play'||ult)return;
   cheat=true;charge(100-gauge%100);document.activeElement?.blur();
@@ -693,11 +695,13 @@ function draw(){
   g.globalAlpha=1;
 }
 let last=performance.now();
+const LAG=.1; // 한 프레임에 흘려보낼 최대 시간. 이보다 더 끊기면(초당 10장 미만) 그만큼은 멈춘 걸로 쳐요
 function frame(n){
-  const dt=clamp((n-last)/1000,.001,.034);last=n;
+  const dt=clamp((n-last)/1000,.001,LAG);last=n;
   if(mode!=='pause'){
     clock+=dt;
-    if(mode==='play')step(dt);
+    // 느린 기기도 게임 속도는 같게: 긴 프레임은 1/60초 이하로 나눠서 계산해요
+    for(let i=0,k=Math.ceil(dt*60-.2);i<k&&mode==='play';i++)step(dt/k);
     orbit(dt);const zt=mode!=='play'||calm.matches?1:ult?ultZoom():focus>0?ZOOM:1;zoom+=(zt-zoom)*(1-Math.exp(-dt*(zt>1?15:8)));
     fx(dt*(mode==='play'?Math.max(ts,.35):mode==='dead'?.35:1));
     if(mode==='dead'&&clock-deadAt>1)results();
