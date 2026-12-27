@@ -1,0 +1,102 @@
+// 순위 서버 (Cloudflare Workers + D1). 게임 파일은 Cloudflare가 바로 보내고, /api/ 요청만 여기로 와요.
+// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호
+const HOUR=3600e3,TOP=50,MAXROWS=5000;
+const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
+const PER_SEC={mult:10,score:300};        // 조작 판별 기준. 테스트 봇의 최고치는 3.3과 75 (index.html의 점수 규칙을 바꾸면 같이 확인)
+const BAD=/시발|씨발|씨빨|시빨|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|좆|존나|개새|새끼|느금|니애미|니미|보지|자지|섹스|창녀|걸레년|한남충|김치녀|노무현|일베|fuck|shit|bitch|cunt|nigg|faggot|penis|vagina|porn|hitler/i;
+
+const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+class Bad extends Error{constructor(code,status=400){super(code);this.status=status}}
+// 한국 시간 월요일 0시에 새 주가 시작돼요
+export function weekOf(now){const d=new Date(now+9*HOUR);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
+export function cleanName(v){
+  const s=String(v??'').normalize('NFC').replace(/\s+/g,' ').trim(),n=[...s].length;
+  if(n<2||n>10||!/^[\p{L}\p{N} _.\-]+$/u.test(s))throw new Bad('name');
+  if(BAD.test(s.replace(/[ _.\-\d]/g,'')))throw new Bad('badname');
+  return s;
+}
+const playerOf=v=>{if(!/^[0-9a-f]{32}$/.test(v))throw new Bad('player');return v};
+const color=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
+
+// 시작 표: 누가 언제 시작했는지에 서버만 만들 수 있는 도장을 찍어서 줘요
+let key;
+async function stamp(env,text){
+  key??=await crypto.subtle.importKey('raw',new TextEncoder().encode(await env.DB.prepare("SELECT v FROM meta WHERE k='secret'").first('v')),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return[...new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function checkRun(env,player,b,now){
+  const [at,sign]=String(b.run).split('.');
+  if(sign!==await stamp(env,player+at))throw new Bad('run');
+  const secs=+b.secs,mult=+b.mult,score=+b.score,thin=+b.thin,gone=now-at;
+  if(gone>RUN_LIFE)throw new Bad('old');
+  if(![score,mult,thin].every(v=>Number.isSafeInteger(v)&&v>=0)||!(secs>=0)||secs>gone/1000+2)throw new Bad('score');
+  if(mult<1||mult-1>PER_SEC.mult*(secs+5)||score>PER_SEC.score*mult*(secs+5))throw new Bad('score');
+  return{score,mult,secs:Math.round(secs*10)/10,thin};
+}
+
+// 순위표는 잠깐 외워두고 써요. 사람이 많을수록 오래 외워서 무료 한도(하루 500만 줄 읽기)를 아껴요
+const boards=new Map();
+async function board(env,week,now){
+  let b=boards.get(week);
+  if(!b||now>b.until){
+    const {results}=await env.DB.prepare('SELECT player,name,fur,band,score,at FROM scores WHERE week=? ORDER BY score DESC,at LIMIT ?').bind(week,MAXROWS).all();
+    for(const k of boards.keys())if(k!=='all'&&k!==week)boards.delete(k);
+    boards.set(week,b={rows:results,until:now+Math.max(15e3,results.length*100)});
+  }
+  return b;
+}
+const order=(a,b)=>b.score-a.score||a.at-b.at;
+function put(b,row){if(b.rows.some(r=>r.player===row.player&&r.score>=row.score))return;b.rows=b.rows.filter(r=>r.player!==row.player);b.rows.push(row);b.rows.sort(order)} // 방금 올린 내 기록은 바로 보이게
+const pub=(r,i,player)=>({rank:i+1,name:r.name,fur:r.fur,band:r.band,score:r.score,...(r.player===player&&{me:true})});
+const mine=(env,week,player)=>env.DB.prepare('SELECT player,name,fur,band,score,at FROM scores WHERE week=? AND player=?').bind(week,player).first();
+function standing(b,player){
+  const i=b.rows.findIndex(r=>r.player===player);if(i<0)return null;
+  const from=Math.max(0,Math.min(i-2,b.rows.length-4));
+  return{rank:i+1,total:b.rows.length,score:b.rows[i].score,around:b.rows.slice(from,Math.max(i+2,from+4)).map((r,k)=>pub(r,from+k,player))};
+}
+
+const api={
+  async start(env,b,now){return{run:now+'.'+await stamp(env,playerOf(b.player)+now)}},
+  // 이름 없이 보내면 저장하지 않고 몇 위가 될지만 알려줘요
+  async score(env,b,now){
+    const player=playerOf(b.player),r=await checkRun(env,player,b,now),week=weekOf(now),bd=await board(env,week,now);
+    if(b.name==null)return{saved:false,rank:bd.rows.filter(x=>x.player!==player&&x.score>=r.score).length+1};
+    const row={player,name:cleanName(b.name),fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),score:r.score,at:now};
+    const old=await mine(env,week,player);
+    if(!old||r.score>old.score){
+      const q=env.DB.prepare(`INSERT INTO scores VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(week,player) DO UPDATE SET name=excluded.name,fur=excluded.fur,band=excluded.band,
+        score=excluded.score,mult=excluded.mult,secs=excluded.secs,thin=excluded.thin,at=excluded.at WHERE excluded.score>scores.score`);
+      await env.DB.batch([week,'all'].map(w=>q.bind(w,player,row.name,row.fur,row.band,r.score,r.mult,r.secs,r.thin,now)));
+      for(const w of [week,'all'])if(boards.has(w))put(boards.get(w),row);
+    }else put(bd,old);
+    return{saved:true,better:!old||r.score>old.score,...standing(bd,player)};
+  },
+  async name(env,b,now){
+    const player=playerOf(b.player),name=cleanName(b.name);
+    await env.DB.prepare('UPDATE scores SET name=? WHERE player=?').bind(name,player).run();
+    for(const x of boards.values())for(const r of x.rows)if(r.player===player)r.name=name;
+    return{name};
+  },
+  async board(env,b,now){
+    const week=b.tab==='all'?'all':weekOf(now),bd=await board(env,week,now),player=b.player?playerOf(b.player):null;
+    if(player&&!bd.rows.some(r=>r.player===player)){const r=await mine(env,week,player);if(r)put(bd,r)}
+    return{top:bd.rows.slice(0,TOP).map((r,i)=>pub(r,i,player)),total:bd.rows.length,me:player&&standing(bd,player)};
+  }
+};
+export default{
+  async fetch(req,env){
+    const url=new URL(req.url),run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
+    if(!run)return json({error:'none'},404);
+    if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'method'},405);
+    try{
+      if(env.LIMIT&&!(await env.LIMIT.limit({key:req.headers.get('cf-connecting-ip')||'local'})).success)throw new Bad('busy',429);
+      const text=await req.text();if(text.length>1000)throw new Bad('big',413);
+      let b;try{b=JSON.parse(text)}catch{throw new Bad('json')}
+      if(!b||typeof b!=='object')throw new Bad('json');
+      return json(await run(env,b,Date.now()));
+    }catch(e){
+      if(e instanceof Bad)return json({error:e.message},e.status);
+      console.error(e);return json({error:'server'},500);
+    }
+  }
+};

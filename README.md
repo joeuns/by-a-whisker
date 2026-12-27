@@ -23,6 +23,8 @@
 
 설치나 빌드가 필요 없어요. `index.html`을 브라우저로 열면 돼요. 라이브러리와 글꼴을 CDN에서 받아서 인터넷 연결은 필요해요.
 
+순위판까지 보려면 서버를 같이 켜야 해요. [server/README.md](server/README.md)를 봐주세요. 서버가 없으면 순위판만 숨고 게임은 그대로 돼요.
+
 ## 파일
 
 | 파일 | 내용 |
@@ -31,6 +33,8 @@
 | `style.css` | 화면 디자인 |
 | `dojo.js` | 도장 배경 |
 | `audio.js` | 효과음과 음악 재생 |
+| `rank.js` | 순위판 화면 |
+| `server/` | 순위 서버. 실행과 배포 방법은 [server/README.md](server/README.md) |
 | `cat.js` | 고양이 모델. 생김새는 `CAT_SHAPE` 숫자로 조절 |
 | `bgm.js` | 배경음악. 코드로 연주하는 8비트 곡이고, 악보는 `BGM_SONGS` |
 | `bgm.html` | 배경음악 들어보기 |

@@ -1,0 +1,83 @@
+// 순위판: 서버(server/worker.js)와 주고받고 화면에 보여줘요.
+// 서버가 없거나(파일로 바로 열었을 때) 멈추면 순위 화면만 숨고 게임은 그대로 돼요
+function gameRank($,look,show){
+  const LS={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+  const ON=location.protocol.startsWith('http')&&!/claude/.test(location.hostname);
+  let player=LS.get('paperthin-player'),name=LS.get('paperthin-name')||'',run=null,pending=null,seq=0,tab='week',back='start',boardSeq=0;
+  if(!/^[0-9a-f]{32}$/.test(player||'')){player=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');LS.set('paperthin-player',player)}
+  const WHY={name:'이름은 2~10자, 글자와 숫자로 지어주세요.',badname:'이 이름은 쓸 수 없어요. 다른 이름으로 해주세요.',busy:'요청이 너무 많아요. 잠시 뒤에 다시 해주세요.',score:'이 기록은 순위에 올릴 수 없어요.',run:'이 기록은 순위에 올릴 수 없어요.',old:'너무 오래된 판이라 순위에 올릴 수 없어요.'};
+  async function call(path,o={}){
+    const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({player,...o}),signal:AbortSignal.timeout(6000)});
+    const b=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(b.error),{code:b.error});return b;
+  }
+  const why=e=>WHY[e.code]||'순위 서버에 연결하지 못했어요. 게임은 계속할 수 있어요.',num=n=>n.toLocaleString();
+  // 다른 사람이 지은 이름이 들어가니까 항상 textContent로만 넣어요
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  function line(r){
+    const li=el('li',r.me?'me':''),face=el('i','face');face.style.setProperty('--fur',r.fur);face.style.setProperty('--band',r.band);
+    li.append(el('b','',r.rank),face,el('span','',r.name),el('em','',num(r.score)));return li;
+  }
+
+  // ---- 게임 오버 화면 ----
+  function begin(){seq++;run=ON?call('start').then(r=>r.run).catch(()=>null):null}
+  const place=(...x)=>$('rank').replaceChildren(...x);
+  async function finish(rec){ // rec: {score,mult,secs,thin}, 테스트 판이면 null
+    const id=++seq,mine=()=>id===seq;$('rank').hidden=!ON||!rec;if(!ON||!rec)return;
+    place(el('p','','순위 확인 중…'));
+    const ticket=await run;if(!mine())return;
+    if(ticket&&(!pending||rec.score>pending.score))pending={...rec,run:ticket}; // 아직 못 올린 기록 중 가장 좋은 것
+    if(!pending)return place(el('p','',why({})));
+    if(!name)return ask(mine);
+    await send(name,mine);
+  }
+  async function send(as,mine){
+    const sent=pending;
+    try{
+      const r=await call('score',{...sent,name:as,fur:look.fur,band:look.band});
+      if(pending===sent)pending=null;name=as;LS.set('paperthin-name',as);
+      if(mine())result(r);return'';
+    }catch(e){
+      if(['score','run','old'].includes(e.code)&&pending===sent)pending=null; // 다시 보내도 안 되는 기록은 버려요
+      if(mine()&&!(e.code==='name'||e.code==='badname'))place(el('p','',why(e)));return why(e);
+    }
+  }
+  async function ask(mine){ // 첫 기록: 몇 위인지 먼저 보여주고 이름을 물어봐요
+    let r;const p=pending;try{r=await call('score',p)}catch(e){if(['score','run','old'].includes(e.code)&&pending===p)pending=null;if(mine())place(el('p','',why(e)));return}
+    if(!mine())return;
+    const f=nameForm('올리기','',v=>send(v,mine));place(el('strong','','이번 주 '+num(r.rank)+'위 기록이에요!'),el('p','',num(p.score)+'점을 순위판에 남길 이름을 지어주세요.'),f);
+  }
+  function nameForm(label,value,go){
+    const f=el('form','name'),i=el('input'),b=el('button','sub',label),m=el('small');i.id='nameIn';i.value=value;i.maxLength=10;i.placeholder='이름 (2~10자)';i.autocomplete='off';i.setAttribute('aria-label','순위판에 남길 이름');m.setAttribute('role','alert');
+    f.append(i,b,m);f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;m.textContent=await go(i.value.trim())||'';b.disabled=false};return f;
+  }
+  function result(r){
+    const i=r.around.findIndex(x=>x.me),up=r.around[i-1],pct=Math.max(1,Math.ceil(r.rank/r.total*100));
+    const ul=el('ol');ul.append(...r.around.map(line));
+    place(el('strong','',r.rank===1?'이번 주 1위예요!':'이번 주 '+num(r.rank)+'위'+(r.total>=20?' (상위 '+pct+'%)':'')),
+      el('p','',up?'바로 위 ‘'+up.name+'’ 기록까지 딱 '+num(up.score-r.score+1)+'점!':'이 자리를 지켜보세요.'),
+      ...(r.better?[]:[el('small','','이번 주 내 최고 '+num(r.score)+'점 기준')]),ul);
+  }
+
+  // ---- 순위판 화면 ----
+  function open(from){back=from;show('board');load(tab)}
+  async function load(t){
+    const id=++boardSeq;tab=t;for(const k of ['week','all']){$('tab-'+k).setAttribute('aria-pressed',k===t);$('tab-'+k).classList.toggle('on',k===t)}
+    const list=$('boardList'),me=$('boardMe');list.replaceChildren(el('p','','불러오는 중…'));me.replaceChildren();
+    $('boardNote').textContent=t==='week'?'매주 월요일 0시에 새로 시작해요.':'지금까지의 모든 기록이에요.';
+    try{
+      const r=await call('board',{tab:t});if(id!==boardSeq)return;
+      list.replaceChildren(...(r.top.length?r.top.map(line):[el('p','','아직 기록이 없어요. 첫 번째 주인공이 되어보세요!')]));list.scrollTop=0;
+      if(r.me&&!r.top.some(x=>x.me))me.append(line(r.me.around.find(x=>x.me)));
+      $('rename').hidden=!name;
+    }catch(e){if(id===boardSeq)list.replaceChildren(el('p','',why(e)))}
+  }
+  function close(){boardSeq++;$('renameBox').replaceChildren();show(back)}
+  $('rename').onclick=()=>{
+    const box=$('renameBox');if(box.firstChild)return box.replaceChildren();
+    box.append(nameForm('바꾸기',name,async v=>{try{name=(await call('name',{name:v})).name;LS.set('paperthin-name',name);box.replaceChildren();load(tab)}catch(e){return why(e)}}));$('nameIn')?.focus();
+  };
+  for(const k of ['week','all'])$('tab-'+k).onclick=()=>load(k);
+  $('boardClose').onclick=close;$('rankBtn').onclick=()=>open('start');$('rankBtn2').onclick=()=>open('over');
+  if(ON)call('board',{tab:'week'}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
+  return{begin,finish,close};
+}

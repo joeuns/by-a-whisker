@@ -21,7 +21,7 @@
 <section class="screen" id="start">
   <h1>털끝 하나 차이</h1>
   <p class="talk" id="help"><b>피하지 말고, 스쳐라!</b>표창이 가까이 스칠수록 점수가 폭등해요.<br><small>이동: 마우스, 드래그, 방향키 / 필살기: 클릭</small></p>
-  <div class="row"><button id="go">시작하기</button><button id="dressBtn" class="sub">꾸미기</button></div>
+  <div class="row"><button id="go">시작하기</button><button id="dressBtn" class="sub">꾸미기</button><button id="rankBtn" class="sub" hidden>순위판</button></div>
 </section>
 <section class="screen" id="dress" hidden aria-label="고양이 꾸미기"><div class="sheet"><div id="opts"></div><div class="row"><button id="shuffle" class="sub">랜덤</button><button id="dressed">완료</button></div></div></section>
 <button id="test">테스트: 기술 충전 (T)</button>
@@ -32,7 +32,18 @@
     <div id="final">0</div>
     <div id="gapline"></div>
     <dl><div><dt>최고 배율</dt><dd id="rMult"></dd></div><div><dt>털끝 하나</dt><dd id="rThin"></dd></div><div><dt>버틴 시간</dt><dd id="rTime"></dd></div></dl>
-    <div class="row"><button id="again">다시 하기</button><button id="dressBtn2" class="sub">꾸미기</button></div>
+    <div id="rank" aria-live="polite" hidden></div>
+    <div class="row"><button id="again">다시 하기</button><button id="dressBtn2" class="sub">꾸미기</button><button id="rankBtn2" class="sub" hidden>순위판</button></div>
+  </div>
+</section>
+<section class="screen" id="board" hidden aria-label="순위판">
+  <div class="sheet">
+    <h2>순위판</h2>
+    <div class="chips"><button id="tab-week">이번 주</button><button id="tab-all">전체</button></div>
+    <small id="boardNote"></small>
+    <ol id="boardList" tabindex="0" aria-label="순위"></ol><ol id="boardMe" aria-label="내 순위"></ol>
+    <div id="renameBox"></div>
+    <div class="row"><button id="boardClose">닫기</button><button id="rename" class="sub" hidden>이름 바꾸기</button></div>
   </div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -40,6 +51,7 @@
 <script src="dojo.js"></script>
 <script src="bgm.js"></script>
 <script src="audio.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
@@ -267,12 +279,12 @@ function paperThin(b){
 }
 
 // ---- 흐름 ----
-const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=!DEV||mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
+const show=id=>{for(const i of ['start','pause','over','dress','board'])$(i).hidden=i!==id;$('test').hidden=!DEV||id==='board'||mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
   nextSong();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
   P.x=P.tx=W/2;P.y=P.ty=H*.68;
-  mode='play';show();document.activeElement?.blur();
+  mode='play';show();document.activeElement?.blur();rank.begin();
   tone(300,.25,.1,'triangle',900);
 }
 function pause(){if(mode==='play'){mode='pause';held.clear();show('pause')}}
@@ -290,7 +302,7 @@ function results(){
   $('final').textContent=s.toLocaleString();
   $('gapline').textContent=thin?'가장 아슬아슬했던 틈 '+Math.max(.01,closest*.1).toFixed(2)+'mm':'더 가까이 스쳐야 점수가 터져요';
   $('rMult').textContent='×'+maxM;$('rThin').textContent=thin+'번';$('rTime').textContent=t.toFixed(1)+'초';
-  show('over');
+  show('over');rank.finish(cheat?null:{score:s,mult:maxM,secs:t,thin});
 }
 
 // ---- 입력 ----
@@ -307,7 +319,8 @@ for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(touch?.id
 addEventListener('keydown',e=>{
   if(DIR[e.code]&&mode==='play'){held.add(e.code);e.preventDefault()}
   if(e.code==='Space'&&mode==='play'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)strike();return}
-  if(e.repeat)return;
+  if(e.repeat||e.target.id==='nameIn')return; // 이름 쓰는 중에는 단축키를 꺼요
+  if(!$('board').hidden){if(e.code==='Escape')rank.close();return}
   if(e.code==='KeyT')testCharge();
   if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='dress')closeDress()}
   if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){
@@ -513,6 +526,7 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
 function openDress(){mode='dress';B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0;show('dress')}
 function closeDress(){mode='start';show('start')}
+const rank=gameRank($,look,show); // 순위판: rank.js
 $('dressBtn').onclick=$('dressBtn2').onclick=openDress;$('dressed').onclick=closeDress;
 $('shuffle').onclick=()=>{const any=a=>a[Math.random()*a.length|0];for(const k in LOOKS){const o=LOOKS[k][1];look[k]=any(Array.isArray(o)?o:Object.keys(o))}setLook('fur',look.fur);audio();[0,4,7].forEach((k,i)=>setTimeout(()=>tone(520*2**(k/12),.1,.08,'square'),i*50))};
 // 꾸미기 화면에서 고양이가 설 자리: 가로 화면은 왼쪽, 세로 화면은 설정 창 위
