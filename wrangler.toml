@@ -2,7 +2,8 @@
 name = "by-a-whisker"
 main = "server/worker.js"
 compatibility_date = "2026-12-01"
-workers_dev = true     # 무료 주소 (○○.workers.dev)
+workers_dev = false    # 무료 주소(○○.workers.dev)는 닫고 아래 도메인만 써요
+routes = [{ pattern = "by-a-whisker.com", custom_domain = true }]
 preview_urls = false   # 버전마다 따로 생기는 주소는 끄기
 
 # 공개할 게임 파일은 .assetsignore에서 골라요
