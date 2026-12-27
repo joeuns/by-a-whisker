@@ -17,6 +17,10 @@ database_name = "by-a-whisker"
 database_id = "54f0efbb-baac-44c5-9e48-fa1082cfbd65"
 migrations_dir = "server/migrations"
 
+# 오류 문의를 메일로 보내기. 받을 주소는 공개되지 않게 비밀 값(REPORT_TO)으로 넣어요
+[[send_email]]
+name = "MAIL"
+
 # 같은 인터넷 주소에서 1분에 120번까지
 [[ratelimits]]
 name = "LIMIT"

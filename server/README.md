@@ -23,6 +23,16 @@ npx wrangler deploy                                     # 고친 게임을 올�
 
 공개되는 파일은 `.assetsignore`에 적힌 게임 파일뿐이에요.
 
+## 오류 문의를 메일로 받기
+
+Cloudflare에서 도메인의 Email Routing을 켜고, 받을 주소를 등록한 뒤 온 메일에서 인증해요. 그다음 받을 주소를 비밀 값으로 넣어요. 주소는 코드나 `wrangler.toml`에 적지 마세요.
+
+```sh
+npx wrangler secret put REPORT_TO
+```
+
+안 해도 문의는 데이터베이스에 저장돼요.
+
 ## 규칙
 
 - 이번 주 순위는 한국 시간 월요일 0시에 새로 시작해요. 한 사람당 가장 높은 기록 하나만 남아요. 동점이면 먼저 세운 사람이 위예요.

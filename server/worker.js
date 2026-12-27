@@ -55,6 +55,13 @@ function standing(b,player){
   return{rank:i+1,total:b.rows.length,score:b.rows[i].score,around:b.rows.slice(from,Math.max(i+2,from+4)).map((r,k)=>pub(r,from+k,player))};
 }
 
+// 문의를 개발자 메일로도 보내요. 받을 주소는 비밀 값 REPORT_TO에 있고, 없으면 저장만 해요
+async function mail(env,text,info){
+  if(!env.MAIL||!env.REPORT_TO)return;
+  try{await env.MAIL.send({from:{email:'report@by-a-whisker.com',name:'털끝 하나 차이'},to:env.REPORT_TO,subject:'[오류 문의] '+text.replace(/\s+/g,' ').slice(0,40),text:text+'\n\n---- 함께 온 정보 ----\n'+info})}
+  catch(e){console.error('mail',e)}
+}
+
 const api={
   async start(env,b,now){return{run:now+'.'+await stamp(env,playerOf(b.player)+now)}},
   // 이름 없이 보내면 저장하지 않고 몇 위가 될지만 알려줘요
@@ -78,12 +85,13 @@ const api={
     return{name};
   },
   // 오류 문의: 한 사람은 하루 5개, 모두 합쳐 하루 300개까지
-  async report(env,b,now){
+  async report(env,b,now,ctx){
     const player=playerOf(b.player),text=String(b.text??'').trim(),info=String(b.info??'').slice(0,900);
     if(text.length<5||text.length>500)throw new Bad('text');
     const n=await env.DB.prepare('SELECT COUNT(*) total,COALESCE(SUM(player=?),0) mine FROM reports WHERE at>?').bind(player,now-24*HOUR).first();
     if(n.mine>=5||n.total>=300)throw new Bad('many',429);
     await env.DB.prepare('INSERT INTO reports(at,player,text,info) VALUES(?,?,?,?)').bind(now,player,text,info).run();
+    ctx.waitUntil(mail(env,text,info)); // 메일이 실패해도 문의는 이미 저장됐어요
     return{sent:true};
   },
   async board(env,b,now){
@@ -101,7 +109,7 @@ async function challenge(url,env){
   return new HTMLRewriter().on('meta[property="og:title"]',set(title)).on('meta[property="og:image"]',set(url.origin+'/share.jpg')).transform(page);
 }
 export default{
-  async fetch(req,env){
+  async fetch(req,env,ctx){
     const url=new URL(req.url);if(url.pathname==='/vs'&&(req.method==='GET'||req.method==='HEAD'))return challenge(url,env);
     const run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
     if(!run)return json({error:'none'},404);
@@ -111,7 +119,7 @@ export default{
       const text=await req.text();if(text.length>(url.pathname==='/api/report'?4000:1000))throw new Bad('big',413);
       let b;try{b=JSON.parse(text)}catch{throw new Bad('json')}
       if(!b||typeof b!=='object')throw new Bad('json');
-      return json(await run(env,b,Date.now()));
+      return json(await run(env,b,Date.now(),ctx));
     }catch(e){
       if(e instanceof Bad)return json({error:e.message},e.status);
       console.error(e);return json({error:'server'},500);
