@@ -657,6 +657,7 @@ const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=fals
 const LOOKS=CAT_LOOKS;
 const HEX=/^#[0-9a-f]{6}$/i,look={...CAT_LOOK};
 try{const o=JSON.parse(localStorage.getItem('paperthin-look'))||{};for(const k in look)if(Array.isArray(LOOKS[k][1])?HEX.test(o[k]):Object.hasOwn(LOOKS[k][1],o[k]))look[k]=o[k]}catch{}
+look.fur={'#3b3650':'#3d3a3e','#ece8f2':'#ffffff'}[look.fur]||look.fur; // 예전 기본 털색
 const wearLook=()=>paintCat(T3,C,[cat,...ghosts],look);
 function dressUI(){
   for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
@@ -759,8 +760,7 @@ function poseCat(){
   C.knot.rotation.z=Math.sin(q*7)*.25-P.a*.5;C.knot.rotation.y=.4+go*1.1+Math.sin(q*(5+go*12))*.2;
   if(clock>blink+.12)blink=clock+rnd(1.5,4);
   const wide=mode==='start'?demo.near>.35:shock>0&&run&&!ult; // 스치는 순간에만 눈이 번쩍
-  for(const l of C.lids)l.visible=!wide;
-  C.eyeL.scale.y=C.eyeR.scale.y=wide?1.25:clock>blink?.12:1;
+  catFace(C,look,wide,clock>blink);
 }
 // 2D 덧그림은 게임 좌표를 쓰되, 글자는 픽셀 폰트가 깨지지 않게 저해상도 좌표로 그려요
 function text(s,x,y,z,c,fix){

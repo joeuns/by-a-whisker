@@ -55,18 +55,18 @@ const PARTS={
   '입과 볼':{mouthY:['입 높이',.2,.62],mouthW:['입 너비',.05,.22],mouthH:['입 깊이',.3,2],mouthT:['입 굵기',.012,.06],blushX:['볼 간격',.4,.9],blushY:['볼 높이',.15,.7],blushS:['볼 크기',.3,2],whiskerY:['수염 높이',.25,.8],whiskerL:['수염 길이',.15,1],whiskerGap:['수염 간격',.05,.3]},
   '머리와 귀':{headW:['머리 너비',.8,1.4],headH:['머리 높이',.65,1.15],headD:['머리 앞뒤',.65,1.15],headY:['목 높이',-.1,.35],earX:['귀 간격',.35,.95],earY:['귀 높이',1.35,1.85],earW:['귀 너비',.2,.65],earH:['귀 길이',.4,1.4],earTilt:['귀 벌어짐',-.2,.9]},
   '몸과 꼬리':{bodyTop:['어깨 폭',.22,.55],bodyBottom:['밑단 폭',.3,.8],bodyH:['몸 길이',.65,1.5],armX:['팔 간격',.28,.65],armL:['팔 길이',.25,.9],armW:['팔 굵기',.07,.25],paw:['앞발 크기',.5,1.8],legX:['다리 간격',.12,.42],legL:['다리 길이',.2,.9],legW:['다리 굵기',.08,.28],foot:['뒷발 크기',.5,1.8],tailL:['꼬리 길이',.2,.75],tailW:['꼬리 굵기',.06,.25]}};
-const NEW=new URLSearchParams(location.search).get('face')!=='old',BASE=NEW?CAT_SHAPE2:CAT_SHAPE,KEY=NEW?'paperthin-model2':'paperthin-model'; // 새 얼굴 시안 / 게임에 있는 얼굴
+const NEW=new URLSearchParams(location.search).get('face')!=='old',BASE=NEW?CAT_SHAPE:CAT_SHAPE1,KEY=NEW?'paperthin-model2':'paperthin-model'; // 게임에 있는 얼굴 / 옛 얼굴
 if(NEW){
   Object.assign(PARTS['눈'],{eyeX:['눈 간격',.35,1],eyeY:['눈 높이',.25,.95],eyeW:['눈 너비',.08,.4],eyeH:['눈 세로',.08,.4],lid:['위쪽 잘림',0,.8],lidTilt:['눈매 기울기',-.6,.8]});
   for(const k of ['pupil','pupilIn','pupilY'])delete PARTS['눈'][k];for(const k of ['blushX','blushY','blushS'])delete PARTS['입과 볼'][k];
   PARTS['입과 수염']=PARTS['입과 볼'];delete PARTS['입과 볼'];Object.assign(PARTS['입과 수염'],{mouthY:['입 높이',.15,.6],mouthW:['입 너비',.04,.2]});
   Object.assign(PARTS['머리와 귀'],{headW:['머리 너비',.95,1.6],earX:['귀 끝 간격',.5,1.1],earH:['귀 길이',1.15,2.1],earY:['귀 바깥 뿌리',-.1,.6],earW:['귀 너비',.35,.9]});delete PARTS['머리와 귀'].earTilt;
 }
-const ORIGIN={...BASE},shape={...BASE},look={...CAT_LOOK,...(NEW?{fur:'#ffffff',head:'none',eye:'',outline:false}:{})};
+const ORIGIN={...BASE},shape={...BASE},look={...CAT_LOOK,outline:false};
 const load=(k,to,ok)=>{try{const o=JSON.parse(localStorage.getItem(k))||{};for(const n in to)if(ok(n,o[n]))to[n]=o[n]}catch{}};
 load(KEY,shape,(n,v)=>Number.isFinite(v));
 load(KEY+'-look',look,(n,v)=>n==='outline'?v===true:n==='eye'?/^#[0-9a-f]{6}$/i.test(v):Array.isArray(CAT_LOOKS[n][1])?/^#[0-9a-f]{6}$/i.test(v):Object.hasOwn(CAT_LOOKS[n][1],v));
-{const o={'#7463dc':'#8f68ff','#ffd84d':'#ffcf1f','#6fc48a':'#3fd07a','#5fa8e8':'#359dff','#e8604f':'#ff4b38'};if(NEW&&o[look.eye])look.eye=o[look.eye]} // 예전에 고른 눈 색을 선명한 색으로
+{const o={'#7463dc':'#8f68ff','#ffd84d':'#ffcf1f','#6fc48a':'#3fd07a','#5fa8e8':'#359dff','#e8604f':'#ff4b38'};look.eye=o[look.eye]||look.eye} // 예전에 고른 눈 색을 선명한 색으로
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const changed=()=>Object.keys(ORIGIN).filter(k=>Math.abs(shape[k]-ORIGIN[k])>1e-6);
 
@@ -97,7 +97,7 @@ function animate(q){
   C.legL.rotation.x=-lean*.8-st;C.legR.rotation.x=-lean*.8+st;C.sword.visible=sword;C.kat.visible=!sword;
   C.tail.forEach((t,i)=>{t.rotation.z=Math.sin(q*(3+go*9)-i*.7)*.28+(i?.12:.7)*(1-go);t.rotation.x=i?go*.12:-.5-go*1.2});
   C.knot.rotation.z=Math.sin(q*7)*.25;C.knot.rotation.y=.4+go*1.1;
-  for(const l of C.lids)l.visible=!wide;for(const l of C.wide)l.visible=wide&&(l.parent!==C.head||look.face!=='mask');C.eyeL.scale.y=C.eyeR.scale.y=wide&&!NEW?1.25:1;
+  catFace(C,look,wide,false);
 }
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function frame(ms){
@@ -113,7 +113,7 @@ function frame(ms){
 // ---- 위쪽 버튼 ----
 const btn=(on,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;on.append(b);return b};
 const marks=[];const mark=()=>{for(const [b,f] of marks)b.setAttribute('aria-pressed',f())};
-marks.push([btn($('bar'),'새 얼굴',()=>{location.search='?face=new'}),()=>NEW],[btn($('bar'),'기존 얼굴',()=>{location.search='?face=old'}),()=>!NEW]);$('bar').append(document.createElement('i'));
+marks.push([btn($('bar'),'지금 얼굴',()=>{location.search='?face=new'}),()=>NEW],[btn($('bar'),'옛 얼굴',()=>{location.search='?face=old'}),()=>!NEW]);$('bar').append(document.createElement('i'));
 const focusOn=p=>{part=p;[eye.dist,eye.y]=p==='얼굴'?[NEW?9.6:8.8,.95]:[13,.35];mark()};
 for(const n in VIEWS)marks.push([btn($('bar'),n,()=>{[eye.yaw,eye.pitch]=VIEWS[n];mark()}),()=>Math.abs(eye.yaw-VIEWS[n][0])+Math.abs(eye.pitch-VIEWS[n][1])<.01]);
 $('bar').append(document.createElement('i'));
@@ -151,14 +151,12 @@ for(const name in PARTS){
 }
 const wearIt=o=>{Object.assign(look,o);put(KEY+'-look',look);paintCat(T3,made.C,[made.cat],look);mark()};
 if(NEW){ // 그림에 있던 예시
-  const d=document.createElement('details');d.open=true;d.innerHTML='<summary>그림 예시</summary><div class="look"></div><div class="look"><b>눈 색</b></div>';$('list').prepend(d);const [a,e]=d.querySelectorAll('div');
-  marks.push([btn(a,'흰 고양이',()=>wearIt({fur:'#ffffff',eye:''})),()=>look.fur==='#ffffff'],[btn(a,'검은 고양이',()=>wearIt({fur:'#3d3a3e',eye:''})),()=>look.fur==='#3d3a3e'],[btn(a,'외곽선',()=>wearIt({outline:!look.outline})),()=>look.outline]);
-  marks.push([btn(e,'자동',()=>wearIt({eye:''})),()=>!look.eye]);
-  for(const v of ['#17131f','#8f68ff','#ffcf1f','#3fd07a','#359dff','#ff4b38']){const b=btn(e,'',()=>wearIt({eye:v}));b.className='c';b.style.background=v;b.setAttribute('aria-label','눈 색 '+v);marks.push([b,()=>look.eye===v])}
+  const d=document.createElement('details');d.open=true;d.innerHTML='<summary>그림 예시</summary><div class="look"></div>';$('list').prepend(d);const a=d.querySelector('div');
+  marks.push([btn(a,'흰 고양이',()=>wearIt({fur:'#ffffff',eye:'#17131f'})),()=>look.fur==='#ffffff'],[btn(a,'검은 고양이',()=>wearIt({fur:'#3d3a3e',eye:'#8f68ff'})),()=>look.fur==='#3d3a3e'],[btn(a,'외곽선',()=>wearIt({outline:!look.outline})),()=>look.outline]);
 }
 { // 색과 액세서리는 보기용이에요
   const d=document.createElement('details');d.innerHTML='<summary>입혀 보기</summary>';$('list').append(d);
-  for(const k in CAT_LOOKS){const [t,o]=CAT_LOOKS[k],w=document.createElement('div');w.className='look';w.innerHTML=`<b>${t}</b>`;d.append(w);
+  for(const k in CAT_LOOKS){if(k==='eye'&&!NEW)continue;const [t,o]=CAT_LOOKS[k],w=document.createElement('div');w.className='look';w.innerHTML=`<b>${t}</b>`;d.append(w);
     for(const v of Array.isArray(o)?o:Object.keys(o)){const c=Array.isArray(o),b=btn(w,c?'':o[v],()=>{look[k]=v;put(KEY+'-look',look);paintCat(T3,made.C,[made.cat],look);mark()});if(c){b.className='c';b.style.background=v;b.setAttribute('aria-label',t+' '+v)}marks.push([b,()=>look[k]===v])}}
 }
 $('undo').onclick=()=>{if(!past.length)return;Object.assign(shape,past.pop());before={...shape};put(KEY,Object.fromEntries(changed().map(k=>[k,shape[k]])));live()};
@@ -168,9 +166,9 @@ const peek=v=>{if(orig!==v){orig=v;build();$('cmp').setAttribute('aria-pressed',
 $('cmp').onpointerdown=()=>peek(true);$('cmp').onkeydown=e=>{if(e.code==='Space'||e.code==='Enter')peek(true)};
 for(const n of ['pointerup','pointercancel','keyup','blur'])addEventListener(n,()=>peek(false));
 $('copy').onclick=async()=>{
-  const t=(NEW?'CAT_SHAPE2 (새 얼굴) 변경: ':'CAT_SHAPE 변경: ')+changed().map(k=>`${k}:${shape[k]}`).join(', ');let ok=false;
+  const t=(NEW?'CAT_SHAPE 변경: ':'CAT_SHAPE1 (옛 얼굴) 변경: ')+changed().map(k=>`${k}:${shape[k]}`).join(', ');let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
-  say(ok?NEW?'복사했어요. Claude에게 붙여넣어 주세요.':'복사했어요. Claude에게 붙여넣으면 게임에 적용돼요.':t)};
+  say(ok?'복사했어요. Claude에게 붙여넣으면 게임에 적용돼요.':t)};
 build();focusOn('얼굴');show();new ResizeObserver(size).observe(V);size();requestAnimationFrame(frame);
 </script>
 </body>
