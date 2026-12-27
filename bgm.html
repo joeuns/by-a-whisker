@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>배경음악 들어보기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.1/dist/galmuri.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#3b3a31;color:#f3ead3;font:15px/1.6 Galmuri11,"Apple SD Gothic Neo",sans-serif;padding:32px 16px}
+main{max-width:640px;margin:auto}h1{font-size:26px;margin:0 0 4px}p{margin:0;word-break:keep-all}
+.song{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;width:100%;margin-top:14px;padding:16px;text-align:left;font:inherit;color:inherit;background:#3a446b;border:3px solid #231d22;cursor:pointer}
+.song:hover{filter:brightness(1.1)}.song:focus-visible{outline:3px solid #fff;outline-offset:2px}.song.on{border-color:#f2d684}
+.song b{font-size:19px}.song i{grid-row:span 2;font-style:normal;width:52px;height:52px;display:grid;place-items:center;background:#f0b23c;color:#231d22;font-size:20px}
+.song span{color:#d5d2c8}.bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.bar u{height:8px;background:#231d22;overflow:hidden}.bar u::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:#f2d684}
+label{display:flex;gap:12px;align-items:center;margin-top:20px}input{flex:1;accent-color:#f0b23c}
+</style>
+</head>
+<body><main>
+<h1>배경음악 들어보기</h1><p>눌러서 듣고, 다른 곡을 누르면 바로 바뀌어요. 약 45초마다 반복돼요.</p>
+<div id="list"></div><label for="vol">크기<input id="vol" type="range" min="0" max="1" step=".01" value=".5"></label>
+</main>
+<script src="bgm.js"></script>
+<script>
+const $=id=>document.getElementById(id),bufs={},cards={};let ac,gain,src,now='',began=0,want='';
+for(const k in BGM_SONGS){const s=BGM_SONGS[k],b=cards[k]=document.createElement('button');b.type='button';b.className='song';b.innerHTML=`<i>▶</i><b>${s.name}</b><span>${s.info}</span><div class="bar"><u></u><u></u><u></u><u></u></div>`;b.onclick=()=>play(k);$('list').append(b)}
+function stop(){src?.stop();src=null;now=''}
+async function play(k){
+  ac??=new (window.AudioContext||webkitAudioContext)();ac.resume();if(!gain){gain=ac.createGain();gain.connect(ac.destination);gain.gain.value=+$('vol').value}
+  const same=now===k;want=same?'':k;stop();mark();if(same)return;
+  bufs[k]??=renderBgm(BGM_SONGS[k]);const b=await bufs[k];if(want!==k)return;
+  src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(gain);src.start();began=ac.currentTime;now=k;mark();
+}
+function mark(){for(const k in cards){const on=want===k;cards[k].classList.toggle('on',on);cards[k].setAttribute('aria-pressed',on);cards[k].firstChild.textContent=on?'■':'▶'}}
+$('vol').oninput=e=>{if(gain)gain.gain.value=+e.target.value};
+(function tick(){const p=now?(ac.currentTime-began)%BGM_LEN/BGM_LEN*4:0;for(const k in cards)[...cards[k].querySelectorAll('u')].forEach((u,i)=>u.style.setProperty('--p',k===now?Math.min(1,Math.max(0,p-i)):0));requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>
