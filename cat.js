@@ -215,7 +215,7 @@ function wear2({T3,flat,mesh,box},S,C,head,HY,wear,EYE){
     shell(w,GOLD,lo,hi,{...g,a0:angle(S.eyeX-R,ey),a1:angle(R-S.eyeX,ey)})}
   {const w=wear(head,'face:patch'),y=a=>ey+.12+.3*(S.eyeX/W-Math.cos(a));shell(w,EYE,a=>y(a)-.035,a=>y(a)+.035,{k:1.04});
     const o=mesh(w,new T3.CylinderGeometry(.29,.31,.07,9),EYE,...spot(1,1.05));o.rotation.set(PI/2,turn,0,'YXZ')}
-  {const w=wear(head,'face:mask'),low=ey-S.eyeH/H-.03;ce=Math.cos(ea);shell(w,RED,()=>-1,a=>low+Math.max(0,Math.min(1,(Math.abs(Math.abs(Math.cos(a))-ce)-.17)/.13))*.4,{k:1.04,rows:5,n:64})}
+  {const w=wear(head,'face:mask');shell(w,RED,()=>-1,a=>fy(Math.max(.27,Math.sin(a)>0?.75-Math.abs(at(a,-.35,1)[0])*.61:0)),{k:1.06,rows:9,n:64})} // 콧등이 꼭짓점인 삼각형으로 덮고, 눈 아래를 지나 뒤로 둘러요
 }
 // 나중에 추가한 꾸미기 아이템
 function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,body,kat,sw}){
@@ -224,14 +224,14 @@ function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,
   const group=(on,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T3.Group();o.position.set(x,y,z);o.rotation.set(rx,ry,rz);on.add(o);return o};
   const plate=(on,m,pts,d,x=0,y=0,z=0)=>mesh(on,new T3.ExtrudeGeometry(new T3.Shape(pts.map(p=>new T3.Vector2(...p))),{depth:d,bevelEnabled:false}).translate(0,0,-d/2),m,x,y,z); // 납작한 판
   // ---- 머리
-  {const w=onHead('head:onigiri');w.position.set(0,1.58,.05);w.rotation.z=.08;
+  {const w=onHead('head:onigiri');w.position.set(0,1.6,.05);w.rotation.z=.08;w.scale.setScalar(.7);
     plate(w,'#f7f3e8',[[-.5,0],[.5,0],[.62,.1],[.6,.27],[.16,.93],[0,1],[-.16,.93],[-.6,.27],[-.62,.1]],.5);box(w,'#26352f',0,.2,0,.44,.44,.56)}
   {const w=onHead('head:sakura');w.position.set(.74,1.32,.5);w.rotation.set(0,.35,-.5);
     box(w,'#6b4a35',.05,.12,-.05,.08,1.15,.08);box(w,'#6b4a35',.2,.3,-.05,.42,.07,.07).rotation.z=.7;
     for(const [x,y,r,t] of [[-.02,.0,.34,0],[.36,.42,.27,.5],[-.1,.62,.24,1]]){
       const pts=[...Array(30)].map((_,i)=>{const a=i/30*TAU,q=r*(.5+.5*Math.abs(Math.sin(a*2.5))**.6);return[Math.cos(a+t)*q,Math.sin(a+t)*q]});
       plate(w,'#f59cbb',pts,.12,x,y,.06);ball(w,'#ffe08a',x,y,.13,r*.24,r*.24,.05,6,4)}}
-  {const w=onHead('head:chick');w.position.set(0,1.92,.05);const Y='#ffd23e';
+  {const w=onHead('head:chick');w.position.set(0,1.84,.05);w.scale.setScalar(.7);const Y='#ffd23e';
     ball(w,Y,0,0,-.05,.46,.4,.46,8,6);ball(w,Y,0,.42,.1,.33,.31,.32,8,6);
     mesh(w,new T3.ConeGeometry(.12,.24,4),'#f0802e',0,.38,.48).rotation.x=PI/2;
     for(const q of [-1,1]){ball(w,INK,q*.15,.48,.37,.055,.065,.04,6,4);ball(w,'#f2b51f',q*.43,.02,-.05,.1,.22,.28,6,4)}
@@ -242,9 +242,9 @@ function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,
     mesh(w,new T3.ConeGeometry(.17,.3,4),W,0,-.27,.16).rotation.x=PI/2;ball(w,INK,0,-.27,.32,.055,.045,.04,5,4);
     for(const q of [-1,1]){plate(w,R,[[q*.43,.58],[q*.43,.3],[q*.26,.38]],.04,0,0,.08);box(w,INK,q*.24,.08,.08,.24,.06,.04).rotation.z=q*.35;box(w,R,q*.33,-.1,.08,.18,.05,.04).rotation.z=q*.3}
     ball(w,R,0,.22,.08,.07,.1,.03,6,4)}
-  {const x=-.47,y=.17,w=group(wear(head,'face:bandage'),x,y,skin(x,y)+.09,.3,-.2,0);
-    for(const q of [-1,1]){const o=group(w,0,0,q*.012,0,0,q*.7);box(o,'#c97b45',0,0,0,.6,.17,.06)}box(w,'#f6e3c8',0,0,.05,.17,.17,.06)}
-  {const x=.13,y=S.mouthY-.05,w=group(wear(head,'face:leaf'),x,y,skin(x,y),0,-.5,-1.12),G='#4f9a45';
+  {const y=.86,w=group(wear(head,'face:bandage'),0,y,skin(0,y)+.05,-.08,0,0);
+    for(const q of [-1,1]){const o=group(w,0,0,q*.012,0,0,q*.7);box(o,'#c97b45',0,0,0,.54,.15,.06)}box(w,'#eab887',0,0,.05,.16,.16,.06)}
+  {const x=.13,y=S.mouthY-.05,w=group(wear(head,'face:leaf'),x,y,skin(x,y),0,-.5,-2.05),G='#4f9a45';
     box(w,G,0,.4,.05,.055,.85,.055);plate(w,G,[[0,0],[.15,.2],[.13,.42],[0,.66],[-.13,.42],[-.15,.2]],.05,0,.68,.05);plate(w,'#7cc05c',[[0,0],[.2,.1],[.3,.32],[.08,.2]],.05,0,.42,.05)}
   // ---- 목
   {const w=wear(body,'neck:beads'),n=11;for(let i=0;i<n;i++){const a=i/n*TAU+PI/2,f=Math.sin(a);r=i?.17:.2;ball(w,i?i%2?'#a8683c':'#7a4526':'#d8362c',Math.cos(a)*.56,-.13-.14*Math.max(0,f),f*.56,r,r,r,6,5)}
