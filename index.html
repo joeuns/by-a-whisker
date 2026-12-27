@@ -585,12 +585,13 @@ const cat=new T3.Group(),C={};stage.add(cat);
   // 색을 한 번에 바꿀 수 있게 재질을 공유해요 (분신도 같은 재질을 써요)
   const K=C.paint={fur:mat('#fff'),lid:mat('#fff'),suit:mat('#fff'),pants:mat('#fff'),band:mat('#fff'),band2:mat('#fff'),line:flat('#fff'),blush:flat('#fff')};
   const FUR=K.fur,SUIT=K.suit,DARK=K.pants,RED=K.band,EYE=flat('#17131f'),WHITE=flat('#fff');
+  const EYE_GAP=.475; // 가운데에서 눈까지의 거리
   C.lids=[];const head=C.head=new T3.Group();head.position.y=.12;cat.add(head);
   ball(head,FUR,0,.78,0,1.08,.86,.86,10,7);
   for(const s of [-1,1]){
     const e=mesh(head,new T3.ConeGeometry(.42,.85,4),FUR,s*.68,1.62,-.05);e.rotation.z=-s*.3;
     const i=mesh(head,new T3.ConeGeometry(.24,.55,4),'#f08a9c',s*.67,1.57,.17);i.rotation.z=-s*.3;
-    const eye=new T3.Group();eye.position.set(s*.42,.68,.8);eye.rotation.y=s*.38;head.add(eye);
+    const eye=new T3.Group();eye.position.set(s*EYE_GAP,.68,.785);eye.rotation.y=s*.42;head.add(eye);
     ball(eye,flat('#ffd84d'),0,0,0,.31,.33,.1);ball(eye,flat('#17131f'),-s*.03,-.07,.07,.15,.17,.1);
     const lid=new T3.Group();eye.add(lid);C.lids.push(lid);           // 반쯤 감긴 눈꺼풀 = 죽은 눈
     mesh(lid,new T3.SphereGeometry(1,8,4,0,TAU,0,Math.PI/2),K.lid,0,.01,0,.345,.36,.22);
@@ -598,8 +599,9 @@ const cat=new T3.Group(),C={};stage.add(cat);
     C[s<0?'eyeL':'eyeR']=eye;
     ball(head,K.blush,s*.7,.4,.66,.14,.08,.06,6,4);
   }
-  mesh(head,new T3.ConeGeometry(.1,.11,3),flat('#f08a9c'),0,.47,.9).rotation.z=Math.PI;
-  box(head,K.line,0,.33,.86,.24,.045,.06); // 무표정한 입
+  // 옆으로 누운 3자 입 (ω)
+  for(const s of [-1,1])mesh(head,new T3.TorusGeometry(.115,.03,4,7,Math.PI),K.line,s*.115,.47,.845).rotation.z=Math.PI;
+  for(const m of head.children.slice(-2))m.name='mouth';
   for(const s of [-1,1])for(const i of [0,1])box(head,K.line,s*.98,.5-i*.15,.5,.5,.03,.03).rotation.z=s*(.12-i*.24);
   const wear=(on,name)=>{const w=new T3.Group();w.name='wear:'+name;on.add(w);return w};
   const band=wear(head,'head:band');
@@ -617,9 +619,9 @@ const cat=new T3.Group(),C={};stage.add(cat);
   {const w=wear(head,'head:crown');tube(w,GOLD3,0,1.74,0,.52,.46,.28,8);for(let i=0;i<6;i++){const a=i/6*TAU+TAU/4;mesh(w,new T3.ConeGeometry(.15,.32,4),GOLD3,Math.cos(a)*.42,2,Math.sin(a)*.42);ball(w,RED,Math.cos(a)*.5,1.74,Math.sin(a)*.5,.08,.08,.08,5,4)}}
   {const w=wear(head,'head:bow');w.position.set(.62,1.5,.42);w.rotation.z=-.35;for(const q of [-1,1])mesh(w,new T3.ConeGeometry(.3,.52,4),RED,q*.3,0,0,1,1,.55).rotation.z=q*Math.PI/2;ball(w,K.band2,0,0,.05,.15,.15,.13,6,5)}
   {const w=wear(head,'head:fish');w.position.set(0,1.86,.05);w.rotation.z=.12;ball(w,'#6fa3c9',0,0,0,.72,.3,.3,8,5);mesh(w,new T3.ConeGeometry(.32,.42,4),'#6fa3c9',-.8,0,0,1,1,.35).rotation.z=-Math.PI/2;ball(w,flat('#fff'),.42,.08,.22,.11,.11,.06,6,4);ball(w,flat('#17131f'),.43,.08,.27,.05,.05,.04,5,4)}
-  {const w=wear(head,'face:shades');for(const q of [-1,1]){const l=box(w,EYE,q*.43,.7,.95,.66,.4,.12);l.rotation.y=q*.3;box(w,flat('#8fb4ff'),q*.5,.8,1.02,.2,.07,.04).rotation.y=q*.3}box(w,EYE,0,.8,1,.3,.09,.08)}
-  {const w=wear(head,'face:round');for(const q of [-1,1])mesh(w,new T3.TorusGeometry(.37,.05,4,10),GOLD3,q*.43,.67,.97).rotation.y=q*.36;box(w,GOLD3,0,.72,1.05,.2,.07,.06)}
-  {const w=wear(head,'face:patch');const l=mesh(w,new T3.CylinderGeometry(1.02,1.05,.09,10),EYE,0,.9,0,1.05,1,.86);l.rotation.z=.18;ball(w,EYE,.43,.68,.9,.37,.37,.14,7,5).rotation.y=.38}
+  {const w=wear(head,'face:shades');for(const q of [-1,1]){const l=box(w,EYE,q*.475,.7,.94,.68,.4,.12);l.rotation.y=q*.3;box(w,flat('#8fb4ff'),q*.5,.8,1.02,.2,.07,.04).rotation.y=q*.3}box(w,EYE,0,.8,1,.3,.09,.08)}
+  {const w=wear(head,'face:round');for(const q of [-1,1])mesh(w,new T3.TorusGeometry(.37,.05,4,10),GOLD3,q*.475,.67,.955).rotation.y=q*.4;box(w,GOLD3,0,.72,1.05,.2,.07,.06)}
+  {const w=wear(head,'face:patch');const l=mesh(w,new T3.CylinderGeometry(1.02,1.05,.09,10),EYE,0,.9,0,1.05,1,.86);l.rotation.z=.18;ball(w,EYE,.475,.68,.885,.37,.37,.14,7,5).rotation.y=.38}
   {const w=wear(head,'face:mask');mesh(w,new T3.SphereGeometry(1,10,4,0,TAU,Math.PI*.59,Math.PI*.41),RED,0,.78,0,1.13,.92,.95)}
   const kat=new T3.Group();kat.position.set(.1,-.3,-.45);kat.rotation.z=-.75;body.add(kat);
   box(kat,DARK,0,0,0,.13,1.9,.1);box(kat,'#e0b040',0,.75,0,.32,.08,.2);box(kat,RED,0,1.02,0,.13,.5,.12);
@@ -744,7 +746,7 @@ function wearLook(){
   const light=K.fur.color.r*.3+K.fur.color.g*.59+K.fur.color.b*.11;if(light>.7)c(K.lid,look.fur,'#4a4060',.2); // 밝은 털이면 눈꺼풀, 수염, 입은 어둡게
   c(K.line,light>.45?'#3a3048':'#a79fc0');
   c(K.suit,look.suit);c(K.pants,look.suit,'#1a1526',.16);c(K.band,look.band);c(K.band2,look.band,'#1a1526',.22);K.cape.color.copy(K.band2.color);
-  for(const o of [cat,...ghosts])o.traverse(m=>{if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id}});
+  for(const o of [cat,...ghosts])o.traverse(m=>{if(m.name==='mouth')m.visible=look.face!=='mask';if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id}});
 }
 function dressUI(){
   for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
