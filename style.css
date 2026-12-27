@@ -24,13 +24,20 @@ h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
 /* 일섬 게이지 */
 #ult{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(280px,64vw);min-height:46px;padding:0;font-size:18px;background:var(--ink);color:#fff;border-color:#fff;box-shadow:0 0 0 3px var(--ink);overflow:hidden;cursor:none;opacity:.85;touch-action:none}
 /* 기술 연출 중에는 화면을 비워요 */
-.cine #tools,.cine #ult,.cine #test{visibility:hidden}
+.cine #tools,.cine #ult,.cine #ultTip,.cine #test{visibility:hidden}
 #ult i{position:absolute;inset:0;background:#a84a3c;transform-origin:0 50%;transform:scaleX(0)}
 #ult span{position:relative;text-shadow:2px 2px var(--ink)}
-#ult.on{opacity:1;animation:zap .3s steps(2) infinite}
-#ult.on i{background:#c08a3a}
-@keyframes zap{50%{border-color:#f2d684;filter:brightness(1.35)}}
-@media(prefers-reduced-motion:reduce){#ult.on{animation:none}}
+/* 쓸 수 있을 때: 커지고, 금빛 테두리가 퍼지고, 빛이 훑고 지나가요 */
+#ult.on{opacity:1;scale:1.1;background:#a4601f;transform-origin:50% 100%;border-color:#f2d684;animation:ready .8s steps(8) infinite}
+#ult.on i{background:#dd9a2e} /* 바탕이 금색이면 쓸 수 있다는 뜻, 그 위로 다음 단계가 차올라요 */
+#ult.on::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#fff9 47% 53%,#fff0 60%);animation:shine 1.6s steps(16) infinite}
+#ult.max{animation-duration:.5s}#ult.max i{background:#d0452f}
+@keyframes ready{from{box-shadow:0 0 0 3px var(--ink),0 0 0 4px #f2d684}to{box-shadow:0 0 0 3px var(--ink),0 0 0 20px #f2d68400}}
+@keyframes shine{from{translate:-100%}50%,to{translate:100%}}
+#ultTip{z-index:1;position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 72px);translate:-50%;padding:5px 12px;white-space:nowrap;pointer-events:none;background:#f2d684;color:var(--ink);border:3px solid var(--ink);font:700 16px/1.4 Galmuri11,"Apple SD Gothic Neo",sans-serif;animation:hop .6s steps(4) infinite alternate}
+#ultTip::after{content:"";position:absolute;left:50%;top:100%;translate:-50%;width:24px;height:14px;background:#f2d684;clip-path:polygon(0 0,100% 0,100% 25%,80% 25%,80% 50%,65% 50%,65% 100%,35% 100%,35% 50%,20% 50%,20% 25%,0 25%)}
+@keyframes hop{to{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){#ult.on,#ult.on::after,#ultTip{animation:none}#ult.on{box-shadow:0 0 0 3px var(--ink),0 0 0 7px #f2d684}#ult.on::after{display:none}}
 /* 옛날 게임 대화창 */
 .talk,.sheet{background:#3a446b;border:3px solid #e9dcbc;box-shadow:0 0 0 3px var(--ink),7px 8px 0 3px #1a152666}
 .talk b{display:block;font:700 clamp(27px,6.4vmin,40px)/1.3 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#f2d684;margin-bottom:2px}

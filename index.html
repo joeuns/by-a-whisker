@@ -25,6 +25,7 @@
   <div id="tools"><button id="mute" aria-pressed="false">소리 켜짐</button><button id="pauseBtn" hidden>멈춤</button></div>
 </div>
 <button id="ult" tabindex="-1" hidden><i></i><span></span></button>
+<div id="ultTip" role="status" hidden></div>
 <section class="screen" id="start">
   <h1>털끝 하나 차이</h1>
   <p class="talk" id="help"><b>피하지 말고, 스쳐라!</b>표창이 가까이 스칠수록 점수가 폭등해요.<br><small>이동: 마우스, 드래그, 방향키 / 필살기: 클릭</small></p>
@@ -226,9 +227,11 @@ function cutsFor(lv){
   all.sort((a,b)=>a.t-b.t);
   return[...all,line(l,.7,d+.95,28),line(l,-.7,d+1.01,28)];               // 마지막은 X자
 }
+let strikes=0;try{strikes=+localStorage.getItem('paperthin-strikes')||0}catch{} // 지금까지 필살기를 쓴 횟수
 function strike(){
   if(mode!=='play'||ult||gauge<100)return;
   const lv=Math.floor(gauge/100);gauge=0;
+  try{localStorage.setItem('paperthin-strikes',++strikes)}catch{}
   ult={t:0,lv,hit:0,pop:0,cuts:cutsFor(lv),draw:DRAW[lv],end:END[lv],flash:0};
   texts=[];say(SKILL[lv]+'!',W/2,H*(lv===3?.17:.27),38,'#fff');texts[0].l=END[lv]*.85;texts[0].fix=1;
   slow=focus=0;ts=1;tone(1900,.5,.09,'sine',3200);tone(90,.35,.2,'triangle',50);
@@ -725,6 +728,12 @@ function draw(){
   g.globalAlpha=1;
 }
 let last=performance.now();
+// 필살기를 쓸 수 있다는 말풍선: 익숙해질 때까지(3번), 그리고 최대로 찼을 때
+let ready=0,tipText='';
+function skillTip(lv){
+  const on=mode==='play'&&!ult&&(lv>2||lv>0&&strikes<3),how=matchMedia('(pointer: coarse)').matches?'여기를 눌러 발동!':'클릭해서 발동!',text=on?(lv>2?'가득 찼어요! ':'')+how:'';
+  if(text!==tipText){tipText=text;$('ultTip').hidden=!on;$('ultTip').textContent=text}
+}
 const LAG=.1; // 한 프레임에 흘려보낼 최대 시간. 이보다 더 끊기면(초당 10장 미만) 그만큼은 멈춘 걸로 쳐요
 function frame(n){
   const dt=clamp((n-last)/1000,.001,LAG);last=n;
@@ -739,7 +748,9 @@ function frame(n){
   draw();mixMusic();
   $('score').textContent=mode==='start'||mode==='dress'?'':Math.floor(score).toLocaleString();
   document.body.classList.toggle('cine',!!ult);
-  const lv=Math.floor(gauge/100),u=$('ult');u.classList.toggle('on',lv>0);
+  const lv=Math.floor(gauge/100),u=$('ult');u.classList.toggle('on',lv>0);u.classList.toggle('max',lv>2);
+  if(lv!==ready){if(lv>ready&&mode==='play'&&!calm.matches)u.animate([{scale:1},{scale:1.4,offset:.35},{scale:.98,offset:.7},{scale:1.1}],{duration:420});ready=lv} // 한 단계 찰 때마다 통!
+  skillTip(lv);
   u.firstChild.style.transform=`scaleX(${lv>2?1:gauge%100/100})`;
   u.lastChild.textContent=lv?SKILL[lv]+(lv>2?' 최대!':' 발동!'):SKILL[1]+' '+Math.floor(gauge)+'%';
   if(mode==='play'&&!cheat&&taunt.pass(score)){say(taunt.vs.name+'님 추월!',W/2,H*.3,34,GOLD);rings.push({x:P.x,y:P.y,r:10,v:600,l:.5,w:10});[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*2**(k/12),.2,.11,'square'),i*70))}
