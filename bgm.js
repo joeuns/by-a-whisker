@@ -2,7 +2,8 @@
 // bgm.html에서 들어볼 수 있어요.
 // 악보 읽는 법: ['화음','가락'] 한 묶음이 한 마디, 한 칸이 8분음표. '-' 앞 음 늘이기, '.' 쉼표
 // 곡 설정: bpm 빠르기, swing 뒷박 밀기(.5 = 정박), gate 음 길이(작을수록 통통), scale 고토가 훑고 올라가는 음계
-// 부분 설정: drum 장단, lead 가락 악기(sham 샤미센, flute 피리), pad 현악 화음 크기, brass 금관, duo 아래 화음, up 피리로 한 옥타브 위 겹치기, oom 쿵짝 베이스, gallop 말발굽 베이스, trem 샤미센 연타, key 조 올리기(반음 수, 마지막 마디는 원래 조로), build 뒤 네 마디에서 북이 점점 몰아치기, meow 마디마다 야옹이 나올 칸
+// 부분 설정: drum 장단, lead 가락 악기(sham 샤미센, flute 피리, meow 야옹), pad 현악 화음 크기, brass 금관, duo 아래 화음, up 피리로 한 옥타브 위 겹치기, oom 쿵짝 베이스, gallop 말발굽 베이스, trem 샤미센 연타, key 조 올리기(반음 수, 마지막 마디는 원래 조로), build 뒤 네 마디에서 북이 점점 몰아치기, meow 마디마다 야옹이 나올 칸, choir 야옹이 가락 따라 부르기
+// fx: 한 글자가 8분음표. M 야옹, p 높은 퐁, P 낮은 퐁 (쓰면 자동으로 들어가는 퐁은 빠져요)
 const BGM_BARS=40,bgmLen=song=>BGM_BARS*240/song.bpm; // 한 바퀴 길이(초)
 const BGM_SONGS={
   sneak:{name:'살금살금 냥',info:'첫 화면 곡. 까치발로 살금살금 걷다가, 큰북이 울리면 떼로 뛰어나가요',bpm:170,swing:.56,gate:.55,scale:'E F A B C',sections:[
@@ -36,7 +37,28 @@ const BGM_SONGS={
       ['F','C6 - - - A5 - C6 -'],['G','D6 - - - B5 - G5 -'],['A#','D6 - - - A#5 - D6 -'],['A','C#6 - - - E6 - . .']]},
     {drum:'duel',lead:'sham',gallop:1,trem:1,key:2,duo:1,up:1,pad:1,brass:1,koto:'xxxxxxxxxxxxxxxx',meow:[0,6,0,6,0,6,0,0],bars:[
       ['C','E6 . D6 C6 G5 . C6 .'],['G','D6 . C6 A5 G5 . D5 .'],['Am','C6 . A5 G5 E5 . A5 .'],['Em','G5 . E5 D5 B4 . E5 .'],
-      ['F','A5 . G5 A5 C6 . F5 .'],['C','G5 . E5 D5 C5 . G5 .'],['Dm','A5 . D6 C6 A5 . F5 .'],['G','G5 . B5 . D6 . B5 .']]}]}};
+      ['F','A5 . G5 A5 C6 . F5 .'],['C','G5 . E5 D5 C5 . G5 .'],['Dm','A5 . D6 C6 A5 . F5 .'],['G','G5 . B5 . D6 . B5 .']]}]},
+  meow:{name:'야옹 퐁퐁',info:'냥닌자 출동 3번째 부분이 주제예요. 야옹과 퐁퐁이 주고받다가 고양이들이 직접 노래해요',bpm:180,swing:.54,gate:.6,scale:'C D E G A',sections:[
+    {drum:'fest',lead:'sham',oom:1,trem:1,pad:.4,koto:'..x...x...x...x.',
+      fx:['.......p','.......p','.......p','.....M.p','.......p','.......p','.......p','.....p.P'],bars:[
+      ['Am','A4 . A4 C5 E5 . C5 .'],['Em','B4 . B4 D5 E5 . G5 .'],['F','A4 . C5 D5 A5 . C5 .'],['C','G5 . E5 D5 C5 . . .'],
+      ['Dm','D5 . D5 E5 A5 . D5 .'],['Em','E5 . E5 G5 B5 . G5 .'],['F','A5 . G5 A5 C6 . A5 .'],['G','D6 . B5 . G5 . . .']]},
+    {drum:'march',lead:'sham',oom:1,duo:1,pad:.6,koto:'..x...x...x...x.',
+      fx:['.....M..','.....p.P','.....M..','.....p.P','.....M..','.....p.P','.p.p.p.p','.....M.P'],bars:[
+      ['Am','A4 . C5 D5 E5 . . .'],['Em','B4 . D5 E5 G5 . . .'],['F','A4 . C5 D5 A5 . . .'],['C','G5 . E5 . C5 . . .'],
+      ['Dm','D5 . E5 . A5 . . .'],['Em','E5 . G5 . B5 . . .'],['F','C6 . A5 . C6 . A5 .'],['G','G5 . G5 . G5 . . .']]},
+    {drum:'tip',lead:'meow',build:1,oom:1,pad:.9,koto:'x.x.x.x.x.x.x.x.',
+      fx:['..p...P.','..p...P.','..p..pP.','..p..pP.','..p...P.','..p...P.','..p..pP.','.p.p.p.P'],bars:[
+      ['Am','A4 - C5 - E5 - C5 -'],['Em','B4 - D5 - E5 - G5 -'],['F','A5 - - - C5 - - -'],['C','G5 - E5 - C5 - - -'],
+      ['Dm','D5 - F5 - A5 - D5 -'],['Em','E5 - G5 - B5 - G5 -'],['F','A5 - C6 - A5 - - -'],['G','B5 - D6 - G5 - - -']]},
+    {drum:'dash',lead:'sham',gallop:1,trem:1,duo:1,pad:.8,brass:1,koto:'x.xx.x.xx.xx.x.x',
+      fx:['.......p','.......P','.......p','.....M.P','.......p','.......P','.......p','.....p.P'],bars:[
+      ['Am','A4 . A4 C5 E5 . C5 .'],['Em','B4 . B4 D5 E5 . G5 .'],['F','A4 . C5 D5 A5 . C5 .'],['C','G5 . E5 D5 C5 . . .'],
+      ['Dm','D5 . D5 E5 A5 . D5 .'],['Em','E5 . E5 G5 B5 . G5 .'],['F','A5 . G5 A5 C6 . A5 .'],['G','D6 . B5 . G5 . . .']]},
+    {drum:'duel',lead:'sham',gallop:1,trem:1,key:2,duo:1,up:1,choir:1,pad:1,brass:1,koto:'xxxxxxxxxxxxxxxx',
+      fx:['.p.....p','.p.....P','.p.....p','.....M.P','.p.....p','.p.....P','.p.....p','.....M.P'],bars:[
+      ['Am','A4 . A4 C5 E5 . C5 .'],['Em','B4 . B4 D5 E5 . G5 .'],['F','A4 . C5 D5 A5 . C5 .'],['C','G5 . E5 D5 C5 . . .'],
+      ['Dm','D5 . D5 E5 A5 . D5 .'],['Em','E5 . E5 G5 B5 . G5 .'],['F','A5 . G5 A5 C6 . A5 .'],['G','D6 . B5 . G5 . . .']]}]}};
 const BGM_CHORD={C:[48,'C E G'],Dm:[38,'D F A'],Em:[40,'E G B'],E:[40,'E G# B'],F:[41,'F A C'],G:[43,'G B D'],A:[45,'A C# E'],Am:[45,'A C E'],'A#':[46,'A# D F']}; // 베이스 음, 구성음
 // 장단: 16칸 = 한 마디. o 아주 큰북, t 큰북, m 작은북, k 킥, s 스네어, c 손뼉, w 나무토막, b 꽹과리, h 하이햇
 const BGM_BEAT={
@@ -82,6 +104,9 @@ async function renderBgm(song){
   const meow=(m,t,v)=>{let p=0,y=0,z=0;const f=hz(m),d=.3;add(t,d,-.25,.25,(i,s)=>{ // 야옹: 음이 올라갔다 내려오고 입이 벌어졌다 닫혀요
     const k=s/d,q=f*2**((k<.3?-4+k/.3*7:3-(k-.3)/.7*8)/12)/RATE;p+=q;if(p>=1)p--;const x=(p<.3?1:-1)+blep(p,q)-blep((p-.3+1)%1,q)+.4,a=1-Math.exp(-TAU*(500+2600*Math.sin(Math.PI*Math.min(1,k*1.15)))/RATE);
     y+=(x-y)*a;z+=(y-z)*a;return z*v*Math.min(1,s/.02)*Math.min(1,(d-s)/.09)})};
+  const sing=(m,t,d,v,pan=0)=>{let p=0,y=0,z=0;const f=hz(m);d=Math.max(d,.15);add(t,d,pan,.35,(i,s)=>{ // 노래하는 야옹: 음을 끌어올려 붙잡고 끝에서 살짝 떨어뜨려요
+    const k=s/d,q=f*2**((s<.06?-3*(1-s/.06):k>.75?-(k-.75)*8:.12*Math.sin(s*TAU*6))/12)/RATE;p+=q;if(p>=1)p--;const x=(p<.3?1:-1)+blep(p,q)-blep((p-.3+1)%1,q)+.4,a=1-Math.exp(-TAU*(700+2700*Math.sin(Math.PI*Math.min(1,k*1.1+.08)))/RATE);
+    y+=(x-y)*a;z+=(y-z)*a;return z*v*Math.min(1,s/.018)*Math.min(1,(d-s)/.05)})};
   // ---- 화음 악기 ----
   function saws(m,t,d,v,{pan=0,wet=.4,cut=1300,rise=.07,open=0}={}){ // 톱니파 두 줄을 살짝 어긋나게 겹친 현악, 금관
     const q1=hz(m)*1.004/RATE,q2=hz(m)*.996/RATE;let p1=.3,p2=.7,a=0,b=0;
@@ -98,7 +123,7 @@ async function renderBgm(song){
     c:t=>{for(const q of [0,.011,.024])hiss(900,4200,t+q,q?.09:.02,.17,.15,.2)},w:(t,v,i)=>voice(0,i%8?86:91,t,0,.13,{pan:.3,pluck:.045}),
     b:(t,v,i)=>{const d=i%4?.05:.16;add(t,d,-.4,.2,(j,s)=>(Math.sin(s*TAU*2150)+.7*Math.sin(s*TAU*3270)+.5*Math.sin(s*TAU*4810))*.042*v*Math.exp(-s*5/d))}, // 꽹과리: 챙, 치키
     h:(t,v,i)=>hiss(7000,15000,t,.04,.12*(i%4===2?1.3:.8),.2)};
-  const pon=t=>{let p=0;add(t,.3,.25,.5,(i,s)=>{p+=(230+190*Math.min(1,s/.09))/RATE;return Math.sin(p*TAU)*.42*Math.min(1,s/.002)*Math.exp(-s*14)})}; // 소고: 퐁!
+  const pon=(t,k=1)=>{let p=0;add(t,.3,.25,.5,(i,s)=>{p+=(230+190*Math.min(1,s/.09))*k/RATE;return Math.sin(p*TAU)*.42*Math.min(1,s/.002)*Math.exp(-s*14)})}; // 소고: 퐁!
   const crash=t=>hiss(3500,15000,t,1.1,.2,-.15,.3);
   // ---- 연주 ----
   for(let bar=0;bar<BGM_BARS;bar++){
@@ -113,8 +138,10 @@ async function renderBgm(song){
       if(steps[i]==='-'||steps[i]==='.')continue;let n=1;while(steps[i+n]==='-')n++;                       // 가락
       const m=midi(steps[i])+key,d=n>1?n*S8*.94:S8*gate;
       if(sec.lead==='flute'){flute(m,T,n*S8*.97,.15);voice(.25,m-12,T,d,.05,{wet:.3})}
+      else if(sec.lead==='meow'){sing(m,T,n*S8*.95,.24);bell(m+12,T,.08,.2)}
       else{sham(m,T,d,.4);voice(.5,m,T,d,.17,{pan:.05,wet:.2});if(sec.trem&&(n>1||steps[i+1]==='.'))for(const q of i%4?[1.5]:[1,1.5])sham(m,T+q*S8,S8*.4,.2);bell(m+12,T,.07,.2)}
       if(sec.up)flute(m+12>88?m:m+12,T,Math.max(d,.12),.075,-.3);
+      if(sec.choir&&i%2===0)sing(m,T,Math.max(d,S8*1.3),.12,-.3);
       if(sec.duo){let h=m-3;while(!inChord(h))h--;voice(.5,h,T,d,.07,{pan:-.35,wet:.15})}
     }
     const pool=chordFrom(57,6),UP=[0,2,4,3,1,3,5,3];
@@ -128,7 +155,8 @@ async function renderBgm(song){
     if(sec.meow?.[bi])meow(inChord(76)?76:inChord(74)?74:chordFrom(72,1)[0],at(sec.meow[bi]),.3);
     if(!bi&&si)crash(t0);if(big&&bi===4)crash(t0);
     if(last){const g=[];for(let m=57;g.length<14;m++)if(song.scale.split(' ').includes(KEY[m%12]))g.push(m);const n=si===3?14:8;g.slice(14-n).forEach((m,i)=>string(m,t0+S8*(8-(n-i)*.25),.4,.17,{pan:-.4+i/n*.8,wet:.4,hold:.993,soft:.5}))} // 고토로 훑어 올라가기
-    if(big&&last)pon(at(4)),pon(at(5));if(!big&&bi===3&&!sec.meow)pon(at(6));
+    if(sec.fx)[...sec.fx[bi]].forEach((c,i)=>{if(c==='M')meow(chordFrom(72,1)[0],at(i),.36);else if(c!=='.')pon(at(i),c==='p'?1.5:1.12)}); // 야옹과 퐁
+    else if(big&&last)pon(at(4)),pon(at(5));else if(!big&&bi===3&&!sec.meow)pon(at(6));
     if(bar%2)await rest();
   }
   // 울림: 고리를 두 바퀴 돌려서 끝의 울림이 처음에도 들리게
