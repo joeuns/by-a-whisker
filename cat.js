@@ -58,7 +58,11 @@ function catKit(T3,res){
   const box=(p,c,x,y,z,w,h,d)=>mesh(p,new T3.BoxGeometry(1,1,1),c,x,y,z,w,h,d);
   const ball=(p,c,x,y,z,sx,sy,sz,a=8,b=6)=>mesh(p,new T3.SphereGeometry(1,a,b),c,x,y,z,sx,sy,sz);
   const tube=(p,c,x,y,z,r1,r2,h,n=7)=>mesh(p,new T3.CylinderGeometry(r1,r2,h,n),c,x,y,z);
-  return{T3,mat,flat,mesh,box,ball,tube};
+  function tex(w,h,fn,rx=1,ry=1){
+    const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
+    const t=new T3.CanvasTexture(c);t.magFilter=t.minFilter=T3.NearestFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rx,ry);return t;
+  }
+  return{T3,mat,flat,mesh,box,ball,tube,tex};
 }
 function catLights(T3,scene,k=1){ // k: 밝기
   scene.add(new T3.AmbientLight('#b9b4d6',.72*k));

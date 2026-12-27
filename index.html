@@ -7,72 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.1/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
-<style>
-:root{color-scheme:dark;--ink:#231d22;--box:#33439a;--gold:#f0b23c}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:#5a6b5c;color:#f3ead3;font:15px/1.6 Galmuri14,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none}
-/* 브라운관 줄무늬 */
-#crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0a061c30 2px 3px),radial-gradient(#0000 58%,#1e140c70)}
-h1,h2,#score,button,#final,dd{font-family:Galmuri11,"Apple SD Gothic Neo",sans-serif;font-weight:700}
-#hud{position:fixed;inset:14px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-#score,#bestline,h1{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),3px 4px var(--ink)}
-#score{font-size:36px;line-height:1}
-#bestline{font-size:14px;margin-top:6px}
-#tools{display:flex;gap:8px;pointer-events:auto}
-#tools button{background:var(--box);color:#fff;font-size:14px;min-height:44px;padding:0 12px}
-button{border:3px solid var(--ink);cursor:pointer;font-size:24px;min-height:62px;padding:0 34px;background:var(--gold);color:var(--ink);box-shadow:inset 3px 3px 0 #ffffff45,inset -3px -3px 0 #00000038;touch-action:manipulation}
-button:hover{filter:brightness(1.12)}
-button:active{transform:translateY(3px);box-shadow:inset 3px 3px 0 #00000038}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:76px 16px 4vh;pointer-events:none}
-.screen button{pointer-events:auto}
-[hidden]{display:none!important}
-h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
-#test{position:fixed;left:16px;bottom:112px;min-height:44px;padding:0 10px;font-size:13px;background:#a04a3c;color:#f3ead3}
-/* 일섬 게이지 */
-#ult{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(280px,64vw);min-height:46px;padding:0;font-size:18px;background:var(--ink);color:#fff;border-color:#fff;box-shadow:0 0 0 3px var(--ink);overflow:hidden;cursor:none;opacity:.85;touch-action:none}
-/* 기술 연출 중에는 화면을 비워요 */
-.cine #tools,.cine #ult,.cine #test{visibility:hidden}
-#ult i{position:absolute;inset:0;background:#a84a3c;transform-origin:0 50%;transform:scaleX(0)}
-#ult span{position:relative;text-shadow:2px 2px var(--ink)}
-#ult.on{opacity:1;animation:zap .3s steps(2) infinite}
-#ult.on i{background:#c08a3a}
-@keyframes zap{50%{border-color:#f2d684;filter:brightness(1.35)}}
-@media(prefers-reduced-motion:reduce){#ult.on{animation:none}}
-/* 옛날 게임 대화창 */
-.talk,.sheet{background:#3a446b;border:3px solid #e9dcbc;box-shadow:0 0 0 3px var(--ink),7px 8px 0 3px #1a152666}
-.talk b{display:block;font:700 clamp(27px,6.4vmin,40px)/1.3 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#f2d684;margin-bottom:2px}
-.talk small{font-size:13px;color:#c5c6c4}
-.talk{margin:16px 0 0;padding:9px 16px;max-width:36em;word-break:keep-all}
-#start .row{margin-top:auto}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
-.sheet .sub{border-color:#fff}
-/* 꾸미기 */
-#dress{padding:0 12px 12px;justify-content:flex-end}
-#dress .sheet{pointer-events:auto;width:min(430px,100%);max-height:62%;overflow-y:auto;padding:12px 14px;text-align:left}
-.opt{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
-.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
-.sw button,.sw input{width:100%;height:38px;min-height:0;padding:0;margin:0;border:3px solid var(--ink);border-radius:0;box-shadow:none;cursor:pointer}
-.sw label{position:relative;display:block;height:38px}
-.sw label::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:#fff;text-shadow:1px 1px 2px #000,-1px -1px 2px #000;pointer-events:none}
-.sw input{appearance:none;-webkit-appearance:none;background:none}
-.sw input::-webkit-color-swatch-wrapper{padding:0}.sw input::-webkit-color-swatch{border:0}.sw input::-moz-color-swatch{border:0}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips button{font-size:14px;min-height:38px;padding:0 9px;background:#56618c;color:#f3ead3;box-shadow:none}
-#dress .on{border-color:#fff;outline:3px solid #f2d684;outline-offset:-1px}
-.chips .on{background:#f2d684!important;color:var(--ink)!important}
-#dress .row{margin-top:12px}#dress .row button{min-height:48px;font-size:18px}
-@media(orientation:landscape){#dress{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#dress .sheet{max-height:100%}}
-#over,#pause{justify-content:center;padding-block:20px}
-.sheet{padding:24px 20px 26px;width:min(390px,100%)}
-h2{font-size:24px;margin:0;line-height:1.25;word-break:keep-all}
-#final{font-size:60px;line-height:1.15;margin-top:8px;color:#f2d684}
-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 22px;gap:8px}
-dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -102,7 +37,9 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="cat.js"></script>
+<script src="dojo.js"></script>
 <script src="bgm.js"></script>
+<script src="audio.js"></script>
 <script>
 {
 if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
@@ -156,38 +93,9 @@ let gauge=0,ult=null,halves=[],bombs=[],met=0,dust=0,shock=0,cheat=false,focus=0
 let pal=PAL[0].slice();
 try{best=+localStorage.getItem('paperthin-best')||0}catch{}
 
-// ---- 소리 ----
-let ac,muted=false;
-try{muted=localStorage.getItem('paperthin-mute')==='1'}catch{}
-function audio(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()?.catch?.(()=>{});if(!music.src)playMusic()}catch{}}
-// 배경음악: 곡은 bgm.js. 상황마다 [크기, 고음 자르기(Hz), 빠르기]를 바꿔요
-const BGM_VOL=.34,MIX={mute:[0,2000,1],menu:[.75,6000,1],play:[1,15000,1],slow:[.85,650,.55],pause:[.35,380,1],dead:[.6,420,.4],over:[.45,800,1]};
-const FIGHT=['pop','meow'];let round=-1; // 플레이 곡: 한 판마다 번갈아 나와요
-const music={bufs:{},song:'',src:null,state:''},songNow=()=>mode==='start'||mode==='dress'?'sneak':FIGHT[round%FIGHT.length];
-(async()=>{for(const k of ['sneak',...FIGHT]){music.bufs[k]=await renderBgm(BGM_SONGS[k]);if(ac&&!music.src)playMusic()}})().catch(e=>console.warn('BGM을 만들지 못했어요',e));
-function playMusic(){
-  const k=songNow(),b=music.bufs[k];if(!ac||!b)return;
-  if(!music.vol){music.vol=ac.createGain();music.vol.gain.value=0;music.cut=ac.createBiquadFilter();music.cut.type='lowpass';music.cut.frequency.value=1500;music.cut.connect(music.vol).connect(ac.destination)}
-  const n=ac.currentTime;if(music.src){music.fade.gain.setTargetAtTime(0,n,.05);music.src.stop(n+.3)} // 앞 곡은 빠르게 사라지기
-  const s=music.src=ac.createBufferSource();music.fade=ac.createGain();s.buffer=b;s.loop=true;s.connect(music.fade).connect(music.cut);s.start();music.state='';music.song=k;
-}
-for(const n of ['pointerup','click','keydown'])addEventListener(n,()=>{if(!music.src||ac?.state!=='running')audio()}); // 처음 누르는 순간 음악 시작
-function mixMusic(){
-  if(music.src&&music.song!==songNow()&&music.bufs[songNow()])playMusic();
-  const st=muted?'mute':mode==='start'||mode==='dress'?'menu':mode==='play'?(ts<.6&&!ult?'slow':'play'):mode;
-  if(!music.src||st===music.state)return;music.state=st;
-  const [v,f,k]=MIX[st]||MIX.over,n=ac.currentTime,q=st==='slow'?.05:.12;
-  for(const [p,x,c] of [[music.vol.gain,v*BGM_VOL,q],[music.cut.frequency,Math.min(f,ac.sampleRate/2),q],[music.src.playbackRate,k,st==='dead'?.3:q]]){p.cancelScheduledValues(n);p.setTargetAtTime(x,n,c)}
-}
-function tone(f,d,v=.12,type='triangle',to=f){
-  if(!ac||muted)return;
-  const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;
-  o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);
-  a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);
-  o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d);
-}
-const SC=[0,2,4,7,9],note=k=>{k=Math.min(k,19);return 330*2**((SC[k%5]+12*Math.floor(k/5))/12)};
-function muteLabel(){$('mute').textContent=muted?'소리 꺼짐':'소리 켜짐';$('mute').setAttribute('aria-pressed',muted)}
+// ---- 소리: audio.js ----
+const {audio,tone,note,mixMusic,nextSong,toggleMute,sleep,isMuted,music}=gameAudio(()=>({mode,slow:ts<.6&&!ult}));
+function muteLabel(){$('mute').textContent=isMuted()?'소리 꺼짐':'소리 켜짐';$('mute').setAttribute('aria-pressed',isMuted())}
 
 // ---- 탄 만들기 ----
 function shot(x,y,a,v,r=7,len=0){B.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a,r,len,min:99,near:0,done:0,age:0})}
@@ -360,7 +268,7 @@ function paperThin(b){
 // ---- 흐름 ----
 const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
-  audio();round++;music.song='';B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
+  nextSong();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
   P.x=P.tx=W/2;P.y=P.ty=H*.68;
   mode='play';show();document.activeElement?.blur();
@@ -407,7 +315,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>held.delete(e.code));
 addEventListener('blur',pause);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else ac?.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();sleep(document.hidden)});
 $('go').onclick=$('again').onclick=begin;$('resume').onclick=resume;$('pauseBtn').onclick=pause;
 $('ult').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 // 테스트 버튼: 누를 때마다 일섬 1단계씩 충전. 이 판은 최고 기록에 남지 않아요
@@ -417,7 +325,7 @@ function testCharge(){
   cheat=true;charge(100-gauge%100);document.activeElement?.blur();
 }
 $('test').onclick=testCharge;
-$('mute').onclick=()=>{muted=!muted;muteLabel();audio();tone(660,.12);try{localStorage.setItem('paperthin-mute',muted?1:0)}catch{}};
+$('mute').onclick=()=>{toggleMute();muteLabel()};
 
 // ---- 업데이트 ----
 function gapTo(b){
@@ -489,96 +397,9 @@ const rt=new T3.WebGLRenderTarget(4,4,{minFilter:T3.NearestFilter,magFilter:T3.N
 const post=catPost(T3,rt.texture,SATURATION);
 const postScene=new T3.Scene(),postCam=new T3.Camera();
 {const q=new T3.Mesh(new T3.PlaneGeometry(2,2),post);q.frustumCulled=false;postScene.add(q)}
-const kit=catKit(T3,res),{mat,flat,mesh,box,ball,tube}=kit; // 로우폴리 도구는 cat.js에 있어요
-function tex(w,h,fn,rx=1,ry=1){
-  const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
-  const t=new T3.CanvasTexture(c);t.magFilter=t.minFilter=T3.NearestFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rx,ry);return t;
-}
-const speck=(q,w,h,n,a)=>{for(let i=0;i<n;i++){q.fillStyle=Math.random()<.5?`rgba(255,255,255,${a})`:`rgba(20,10,30,${a})`;q.fillRect(rnd(0,w)|0,rnd(0,h)|0,rnd(1,4)|0,1)}};
+const kit=catKit(T3,res),{mat,flat,mesh,box,ball,tube,tex}=kit; // 로우폴리 도구는 cat.js에 있어요
 catLights(T3,room,.84);catLights(T3,stage,1.04); // 배경은 가라앉히고 고양이와 표창은 또렷하게
-
-// ---- 도장 방: 다다미, 붓글씨, 무기 거치대, 수련 흔적 ----
-{
-  const pick=a=>a[Math.random()*a.length|0];
-  const slash=(q,w,h,n,c)=>{for(let i=0;i<n;i++){const x=rnd(0,w),y=rnd(0,h),a=rnd(-.9,.9),l=rnd(8,26);q.fillStyle=c;for(let k=0;k<l;k++)q.fillRect(x+Math.cos(a)*k|0,y+Math.sin(a)*k|0,k>l*.2&&k<l*.8?2:1,1)}};
-  const stain=(q,w,h,n,a)=>{for(let i=0;i<n;i++){const x=rnd(0,w),y=rnd(0,h),r=rnd(8,34),k=q.createRadialGradient(x,y,1,x,y,r);k.addColorStop(0,`rgba(44,34,18,${a})`);k.addColorStop(1,'rgba(44,34,18,0)');q.fillStyle=k;q.fillRect(x-r,y-r,r*2,r*2)}};
-  // 다다미: 표창이 잘 보이게 어둡게 바랜 색. 1칸 = 16픽셀, 한 장 = 4x2칸
-  const floor=tex(512,384,(q,w,h)=>{
-    for(let by=0;by<h;by+=64)for(let bx=0;bx<w;bx+=64)for(let i=0;i<2;i++){
-      const across=(bx/64+by/64)%2===0,x=bx+(across?0:i*32),y=by+(across?i*32:0),mw=across?64:32,mh=across?32:64;
-      q.fillStyle=pick(across?['#7d7a50','#77754c','#827c54']:['#6b6c47','#666843','#706e4a']);q.fillRect(x,y,mw,mh);
-      q.fillStyle='rgba(30,28,12,.13)';if(across)for(let k=1;k<mw;k+=2)q.fillRect(x+k,y,1,mh);else for(let k=1;k<mh;k+=2)q.fillRect(x,y+k,mw,1); // 골풀 결
-      q.fillStyle='#2f3b34';if(across){q.fillRect(x,y,mw,2);q.fillRect(x,y+mh-2,mw,2)}else{q.fillRect(x,y,2,mh);q.fillRect(x+mw-2,y,2,mh)}  // 천 테두리
-      q.fillStyle='#24271b';if(across)q.fillRect(x,y,1,mh);else q.fillRect(x,y,mw,1);
-    }
-    speck(q,w,h,700,.07);stain(q,w,h,34,.26);slash(q,w,h,26,'rgba(30,24,12,.5)')});
-  const f=mesh(room,new T3.PlaneGeometry(32,24),mat('#fff',{map:floor}),0,0,5);f.rotation.x=-Math.PI/2;
-  // 금 가고 얼룩진 흙벽
-  const plaster=tex(512,128,(q,w,h)=>{q.fillStyle='#b9b0a0';q.fillRect(0,0,w,h);speck(q,w,h,900,.07);stain(q,w,h,26,.2);slash(q,w,h,12,'rgba(60,46,34,.55)');
-    for(let i=0;i<9;i++){let x=rnd(0,w),y=rnd(0,h*.6);q.fillStyle='#7f766a';for(let k=0;k<26;k++){q.fillRect(x|0,y|0,1,1);x+=rnd(-1.4,1.4);y+=rnd(.3,1.4)}}});
-  mesh(room,new T3.PlaneGeometry(32,8),mat('#fff',{map:plaster}),0,4,-7);
-  box(room,'#a8452f',0,.13,-6.9,32,.26,.25);                      // 걸레받이
-  box(room,'#5b3328',0,6.6,-6.8,32,.45,.5);                       // 들보
-  for(const x of [-10.6,-4.6,4.6,10.6])box(room,'#5b3328',x,3.6,-6.8,.36,7.2,.36);
-  // 장지문
-  const shoji=(x,w)=>{
-    box(room,flat('#f3d98c'),x,2.1,-6.95,w,4,.05);
-    for(let i=0;i<=4;i++)box(room,'#2f5a48',x-w/2+w*i/4,2.1,-6.85,i%2?.08:.17,4.1,.14);
-    for(let i=0;i<=5;i++)box(room,'#2f5a48',x,.12+i*.8,-6.84,w+.15,i%5?.08:.2,.14);
-  };
-  shoji(1.9,3.3);shoji(-7.6,3.6);shoji(12.6,3);
-  // 빨간 서랍장과 브라운관 TV
-  const chest=x=>{box(room,'#c2493d',x,.62,-6.1,2.7,1.24,1.3);box(room,'#e06a55',x,1.27,-6.1,2.85,.12,1.42);
-    for(const y of [.36,.88]){box(room,'#e8a06a',x,y,-5.44,2.4,.42,.06);box(room,'#33222c',x,y,-5.38,.3,.12,.08)}};
-  chest(-2.5);
-  const tv=new T3.Group();tv.position.set(-2.5,1.33,-6.05);tv.rotation.y=.28;room.add(tv);
-  box(tv,'#26232e',0,.68,0,1.7,1.3,.9);box(tv,'#1b1922',0,.68,-.5,1.2,.95,.5);
-  mesh(tv,new T3.PlaneGeometry(1.4,1),flat('#fff',{map:tex(56,40,(q,w,h)=>{ // 화면 속 닌자 게임
-    q.fillStyle='#58b6d8';q.fillRect(0,0,w,h);q.fillStyle='#f6d65c';q.fillRect(38,5,9,9);q.fillStyle='#3f8a58';q.fillRect(0,20,w,8);
-    q.fillStyle='#2a2438';q.fillRect(21,11,13,10);q.fillRect(21,8,3,3);q.fillRect(31,8,3,3);q.fillStyle='#d6322c';q.fillRect(21,12,13,2);q.fillStyle='#ffd84d';q.fillRect(24,16,2,3);q.fillRect(29,16,2,3);
-    q.fillStyle='#2025b8';q.fillRect(0,28,w,12);q.fillStyle='#fff';q.fillRect(4,31,28,2);q.fillRect(4,35,18,2)})}),0,.72,.46);
-  box(tv,'#e0a23c',.62,.12,.47,.1,.08,.04);
-  // 족자, 선반, 액자, 항아리, 등불, 대나무
-  mesh(room,new T3.PlaneGeometry(1.2,2.7),mat('#fff',{map:tex(24,54,(q,w,h)=>{q.fillStyle='#efe2c0';q.fillRect(0,0,w,h);q.fillStyle='#b23a2e';q.fillRect(0,0,w,4);q.fillRect(0,50,w,4);q.fillStyle='#2a2333';
-    q.fillRect(6,16,12,9);q.fillRect(6,13,3,3);q.fillRect(15,13,3,3);q.fillRect(8,25,9,12);q.fillRect(17,30,3,2);q.fillRect(19,24,2,7);q.fillStyle='#efe2c0';q.fillRect(8,19,2,2);q.fillRect(14,19,2,2);q.fillStyle='#c93a2c';q.fillRect(16,43,4,4)})}),-.72,4.1,-6.85);
-  // 박혀 있는 표창
-  const stuck=(on,x,y,z,k=.2,ry=0)=>{const o=new T3.Group();o.position.set(x,y,z);o.rotation.set(rnd(-.3,.3),ry+rnd(-.3,.3),rnd(0,1.5));on.add(o);for(let i=0;i<4;i++){const c=mesh(o,new T3.ConeGeometry(.42,1.5,3),i%2?'#b9bccb':'#8b90a6',0,0,0,k,k,k*.4),a=i*TAU/4;c.position.set(Math.cos(a)*k*.75,Math.sin(a)*k*.75,0);c.rotation.z=a-TAU/4}box(o,'#3a3340',0,0,k*.12,k*.5,k*.5,k*.3)};
-  // 붓글씨: 폰트를 받은 뒤 한 번 더 그려요
-  const brush=(w,h,lines,px,paperC)=>{
-    const t=tex(w,h,()=>{}),ink=()=>{const q=t.image.getContext('2d');q.fillStyle=paperC;q.fillRect(0,0,w,h);speck(q,w,h,w*h/60,.06);stain(q,w,h,4,.2);q.fillStyle='#1d1716';q.font=px+'px "Yuji Boku","Hiragino Mincho ProN","Yu Mincho",serif';q.textAlign='center';q.textBaseline='middle';
-      q.strokeStyle='#1d1716';q.lineWidth=px*.035;lines.forEach((c,i)=>{const y=h*(i+.5)/lines.length+px*.02;q.fillText(c,w/2,y);q.strokeText(c,w/2,y)});q.fillStyle='#a8352a';q.fillRect(w-13,h-13,8,8);t.needsUpdate=true};
-    ink();document.fonts?.load(px+'px "Yuji Boku"',lines.join('')).then(ink).catch(()=>{});return t};
-  // 間一髪(간일발) = 털끝 하나 차이, 一閃 = 일섬
-  // 정면 액자와, 플레이 중에도 보이는 낮은 현판
-  box(room,'#3b241c',-3.2,3.5,-6.9,2.2,1.25,.12);mesh(room,new T3.PlaneGeometry(1.95,1),mat('#fff',{map:brush(156,80,['間一髪'],48,'#e2d5b4')}),-3.2,3.5,-6.82);
-  {const o=new T3.Group();o.position.set(-.45,1.22,-6.55);o.rotation.x=-.12;room.add(o);box(o,'#4a2d20',0,0,0,1.02,2.4,.12);box(o,'#8a6239',0,0,.05,.88,2.24,.06);mesh(o,new T3.PlaneGeometry(.8,2.1),mat('#fff',{map:brush(64,168,['一','閃'],58,'#b98f58')}),0,0,.09)}
-  // 무기 거치대: 창, 목검, 칼집에 든 칼, 위에는 표창 진열판
-  {const o=new T3.Group();o.position.set(6.75,0,-6.3);room.add(o);
-    for(const x of [-1.25,1.25]){box(o,'#5b3328',x,1.5,0,.18,3,.22);box(o,'#5b3328',x,.08,.1,.3,.16,.9);for(const y of [.8,1.5,2.2,2.85])box(o,'#3b241c',x,y-.1,.2,.14,.1,.36)}
-    const rod=(y,l,w,c)=>box(o,c,0,y,.24,l,w,w);
-    rod(2.85,3.5,.09,'#8a6239');mesh(o,new T3.ConeGeometry(.13,.55,4),'#b9bccb',2,2.85,.24).rotation.z=-TAU/4;box(o,'#a8352a',1.66,2.78,.24,.12,.28,.12);       // 창
-    rod(2.2,2.9,.13,'#a9794a');box(o,'#7a5230',-1.1,2.2,.24,.75,.16,.16);                                                             // 목검
-    rod(1.5,2.3,.14,'#8f2f28');box(o,'#d2a843',-.95,1.5,.24,.08,.3,.3);box(o,'#2b2733',-1.35,1.5,.24,.75,.15,.15);                    // 칼
-    rod(.8,2.8,.13,'#94683e');
-    box(o,'#4a2d20',0,4.25,-.55,2.9,1.05,.1);for(const x of [-.95,0,.95])stuck(o,x,4.25,-.42,.27)}
-  // 과녁: 표창이 빗나간 자국까지
-  const target=(x,y,k)=>{for(const [c,q,z] of [['#6a4630',1,0],['#c9b58c',.84,.05],['#9c3b2e',.6,.09],['#c9b58c',.36,.13],['#9c3b2e',.15,.17]]){const d=mesh(room,new T3.CylinderGeometry(k*q,k*q,.1,10),c,x,y,-6.85+z);d.rotation.x=TAU/4}stuck(room,x+k*.12,y+k*.08,-6.55,.17);stuck(room,x-k*.55,y+k*.4,-6.6,.17);stuck(room,x+k*.9,y-k*.95,-6.85,.17)};
-  target(-5.35,3.75,.62);target(9.4,3.6,.95);target(-11.9,3.4,.9);
-  // 짚 허수아비: 생쥐 귀를 달아 놓은 연습 상대
-  const dummy=(x,z,ry)=>{const o=new T3.Group();o.position.set(x,0,z);o.rotation.set(0,ry,.05);room.add(o);const ST='#b3924f',RO='#5e4326';
-    box(o,'#5b3328',0,.08,0,.95,.16,.95);box(o,'#6a4630',0,1.1,0,.17,2.1,.17);tube(o,ST,0,1.2,0,.36,.45,1.15,8);for(const y of [.85,1.5])tube(o,RO,0,y,0,.43,.45,.1,8);
-    const a=tube(o,'#a08044',0,1.5,0,.13,.13,1.7,6);a.rotation.z=TAU/4;for(const q of [-1,1]){tube(o,RO,q*.62,1.5,0,.16,.16,.1,6).rotation.z=TAU/4;ball(o,'#7a5c6c',q*.32,2.48,-.02,.2,.2,.07,7,4)}
-    ball(o,ST,0,2.13,0,.37,.36,.34,8,6);for(const q of [-1,1])for(const k of [-1,1])box(o,'#2a1f1a',q*.14,2.17,.34,.17,.035,.03).rotation.z=k*.8;box(o,'#2a1f1a',0,1.98,.33,.18,.035,.03);
-    stuck(o,.15,1.3,.44,.18);stuck(o,-.2,1.02,.46,.16);for(const [y,k] of [[1.2,.5],[1.02,-.4]])box(o,'#5a4020',.05,y,.44,.55,.035,.03).rotation.z=k};
-  dummy(2.75,-5.3,-.25);dummy(-8.3,-5.1,.4);
-  // 기둥과 서랍장의 칼자국, 빗나간 표창
-  for(const x of [-4.6,4.6])for(let i=0;i<6;i++){const m=box(room,'#c39a68',x+rnd(-.05,.05),rnd(.8,4.6),-6.61,.32,.045,.02);m.rotation.z=rnd(-.7,.7)}
-  stuck(room,-4.6,2.5,-6.5,.18);stuck(room,4.62,1.7,-6.5,.18);stuck(room,-1.45,1,-5.36,.17);stuck(room,-1.25,3.1,-6.9,.17);
-  const pot=(x,c,s)=>{tube(room,c,x,.5*s,-6,.36*s,.24*s,1*s);tube(room,'#4b2c26',x,1.02*s,-6,.24*s,.34*s,.1*s)};
-  pot(-4,'#d3853d',1);pot(4,'#4f7f9c',.8);
-  for(const x of [-5.5,9.4,-10.4]){box(room,'#33222c',x,.1,-5.9,.8,.2,.8);box(room,flat('#ffcf6b'),x,.75,-5.9,.62,1.1,.62);box(room,'#33222c',x,1.36,-5.9,.8,.14,.8);
-    for(const i of [-.33,.33])for(const j of [-.33,.33])box(room,'#33222c',x+i,.75,-5.9+j,.08,1.2,.08)}
-}
+buildDojo(kit,room); // 도장 배경: dojo.js
 
 // ---- 닌자 고양이: 모델은 cat.js, 치수는 CAT_SHAPE ----
 const {cat,C,runner}=buildCat(kit);stage.add(cat);

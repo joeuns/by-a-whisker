@@ -27,7 +27,10 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 게임 |
+| `index.html` | 게임 규칙과 그리기 |
+| `style.css` | 화면 디자인 |
+| `dojo.js` | 도장 배경 |
+| `audio.js` | 효과음과 음악 재생 |
 | `cat.js` | 고양이 모델. 생김새는 `CAT_SHAPE` 숫자로 조절 |
 | `bgm.js` | 배경음악. 코드로 연주하는 8비트 곡이고, 악보는 `BGM_SONGS` |
 | `bgm.html` | 배경음악 들어보기 |
