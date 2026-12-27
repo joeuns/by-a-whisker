@@ -15,7 +15,7 @@ function gameRank($,look,show){
   // 다른 사람이 지은 이름이 들어가니까 항상 textContent로만 넣어요
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   function line(r){
-    const li=el('li',r.me?'me':''),face=el('i','face');face.style.setProperty('--fur',r.fur);face.style.setProperty('--band',r.band);
+    const li=el('li',(r.me?'me':'')+(r.rank<4?' top r'+r.rank:'')),face=el('i','face');face.style.setProperty('--fur',r.fur);face.style.setProperty('--band',r.band);
     li.append(el('b','',r.rank),face,el('span','',r.name),el('em','',num(r.score)));return li;
   }
   // 순위판에서는 줄을 누르면 그 판의 자세한 기록이 펼쳐져요. 한 번에 하나만 열려요
