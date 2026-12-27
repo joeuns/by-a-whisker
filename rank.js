@@ -79,5 +79,5 @@ function gameRank($,look,show){
   for(const k of ['week','all'])$('tab-'+k).onclick=()=>load(k);
   $('boardClose').onclick=close;$('rankBtn').onclick=()=>open('start');$('rankBtn2').onclick=()=>open('over');
   if(ON)call('board',{tab:'week'}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
-  return{begin,finish,close};
+  return{begin,finish,close,get name(){return name}};
 }

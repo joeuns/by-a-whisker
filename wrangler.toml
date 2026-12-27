@@ -6,6 +6,7 @@ compatibility_date = "2026-12-01"
 # 공개할 게임 파일은 .assetsignore에서 골라요
 [assets]
 directory = "."
+binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"

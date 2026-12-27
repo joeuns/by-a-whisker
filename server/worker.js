@@ -83,9 +83,18 @@ const api={
     return{top:bd.rows.slice(0,TOP).map((r,i)=>pub(r,i,player)),total:bd.rows.length,me:player&&standing(bd,player)};
   }
 };
+// 도발장 링크(/vs): 게임은 똑같고, 카톡 같은 곳에 뜨는 미리보기만 바꿔요
+async function challenge(url,env){
+  const page=await env.ASSETS.fetch(new URL('/',url)),score=+url.searchParams.get('s');let who='';
+  try{who=cleanName(url.searchParams.get('n'))+'님의 도전장: '}catch{}
+  const title=Number.isSafeInteger(score)&&score>0?who+score.toLocaleString('en-US')+'점 넘어볼래냥?':'털끝 하나 차이';
+  const set=v=>({element(e){e.setAttribute('content',v)}});
+  return new HTMLRewriter().on('meta[property="og:title"]',set(title)).on('meta[property="og:image"]',set(url.origin+'/share.jpg')).transform(page);
+}
 export default{
   async fetch(req,env){
-    const url=new URL(req.url),run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
+    const url=new URL(req.url);if(url.pathname==='/vs'&&(req.method==='GET'||req.method==='HEAD'))return challenge(url,env);
+    const run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
     if(!run)return json({error:'none'},404);
     if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'method'},405);
     try{

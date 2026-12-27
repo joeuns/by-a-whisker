@@ -34,6 +34,8 @@
 | `dojo.js` | 도장 배경 |
 | `audio.js` | 효과음과 음악 재생 |
 | `rank.js` | 순위판 화면 |
+| `taunt.js` | 도발장: 기록을 링크로 보내고 도전받기 |
+| `share.jpg` | 링크 미리보기 그림 |
 | `server/` | 순위 서버. 실행과 배포 방법은 [server/README.md](server/README.md) |
 | `cat.js` | 고양이 모델. 생김새는 `CAT_SHAPE` 숫자로 조절 |
 | `bgm.js` | 배경음악. 코드로 연주하는 8비트 곡이고, 악보는 `BGM_SONGS` |

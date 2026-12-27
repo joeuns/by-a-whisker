@@ -5,6 +5,12 @@
 <title>털끝 하나 차이</title>
 <meta name="claude:search" content="A one-finger bullet-dodging arcade game in Korean. The player moves a deadpan low-poly white ninja cat around a dojo and dodges shuriken, kunai, boomerangs and exploding fish, earning a climbing score multiplier by grazing them as closely as possible, with slow motion on near misses. Grazing also charges a sword attack that slices everything on screen. The cat's fur, clothes and accessories can be customised. Chunky PlayStation 1 style 3D with big pixels, dithering and CRT scanlines. Also known as a graze game, bullet hell or danmaku.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 링크 미리보기. 도발장 링크(/vs)에서는 서버가 제목과 그림 주소를 바꿔 넣어요 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="털끝 하나 차이">
+<meta property="og:description" content="피하지 말고, 스쳐라! 표창을 아슬아슬하게 스치는 고양이 닌자 게임">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.1/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -33,6 +39,10 @@
     <div id="gapline"></div>
     <dl><div><dt>최고 배율</dt><dd id="rMult"></dd></div><div><dt>털끝 하나</dt><dd id="rThin"></dd></div><div><dt>버틴 시간</dt><dd id="rTime"></dd></div></dl>
     <div id="rank" aria-live="polite" hidden></div>
+    <div id="taunt" hidden>
+      <button id="tauntBtn" class="sub">도발장 보내기</button>
+      <div id="tauntCard" hidden><p id="tauntSay" aria-live="polite"></p><div class="row"><button id="tauntNext" class="sub">다른 말로</button><button id="tauntSend">보내기</button></div><small id="tauntNote" role="status"></small></div>
+    </div>
     <div class="row"><button id="again">다시 하기</button><button id="dressBtn2" class="sub">꾸미기</button><button id="rankBtn2" class="sub" hidden>순위판</button></div>
   </div>
 </section>
@@ -52,6 +62,7 @@
 <script src="bgm.js"></script>
 <script src="audio.js"></script>
 <script src="rank.js"></script>
+<script src="taunt.js"></script>
 <script>
 {
 if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
@@ -284,7 +295,7 @@ function begin(){
   nextSong();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
   P.x=P.tx=W/2;P.y=P.ty=H*.68;
-  mode='play';show();document.activeElement?.blur();rank.begin();
+  mode='play';show();document.activeElement?.blur();rank.begin();taunt.begin();wearLook();
   tone(300,.25,.1,'triangle',900);
 }
 function pause(){if(mode==='play'){mode='pause';held.clear();show('pause')}}
@@ -299,6 +310,7 @@ function results(){
   const s=Math.floor(score),prev=best;
   if(s>best&&!cheat){best=s;try{localStorage.setItem('paperthin-best',s)}catch{}}
   $('verdict').textContent=cheat?'테스트 판 (기록 안 됨)':s>prev?(prev?'신기록이에요!':'첫 기록이에요!'):s>prev*.8?'신기록까지 딱 '+(prev-s+1).toLocaleString()+'점':'통나무였습니다';
+  const duel=taunt.finish(s,cheat);if(duel)$('verdict').textContent=duel;
   $('final').textContent=s.toLocaleString();
   $('gapline').textContent=thin?'가장 아슬아슬했던 틈 '+Math.max(.01,closest*.1).toFixed(2)+'mm':'더 가까이 스쳐야 점수가 터져요';
   $('rMult').textContent='×'+maxM;$('rThin').textContent=thin+'번';$('rTime').textContent=t.toFixed(1)+'초';
@@ -513,7 +525,7 @@ const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=fals
 const LOOKS=CAT_LOOKS;
 let saved;try{saved=JSON.parse(localStorage.getItem('paperthin-look'))}catch{}
 const look=catLook(saved);
-const wearLook=()=>{paintCat(T3,C,[cat,...ghosts],look);SKILL[3]=catClan(look.fur)+'난무'};
+const wearLook=(l=look)=>{paintCat(T3,C,[cat,...ghosts],l);SKILL[3]=catClan(l.fur)+'난무'};
 function dressUI(){
   for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   for(const i of $('opts').querySelectorAll('input')){i.value=look[i.dataset.k];i.parentNode.classList.toggle('on',!LOOKS[i.dataset.k][1].includes(look[i.dataset.k]))}
@@ -524,14 +536,15 @@ $('opts').innerHTML=Object.entries(LOOKS).map(([k,[name,o]])=>`<div class="opt" 
   :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`)+'</div>').join('');
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
 $('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
-function openDress(){mode='dress';B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0;show('dress')}
+function openDress(){mode='dress';wearLook();B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0;show('dress')}
 function closeDress(){mode='start';show('start')}
 const rank=gameRank($,look,show); // 순위판: rank.js
+const taunt=gameTaunt($,look,()=>rank.name); // 도발장: taunt.js
 $('dressBtn').onclick=$('dressBtn2').onclick=openDress;$('dressed').onclick=closeDress;
 $('shuffle').onclick=()=>{const any=a=>a[Math.random()*a.length|0];for(const k in LOOKS){const o=LOOKS[k][1];look[k]=any(Array.isArray(o)?o:Object.keys(o))}setLook('fur',look.fur);audio();[0,4,7].forEach((k,i)=>setTimeout(()=>tone(520*2**(k/12),.1,.08,'square'),i*50))};
 // 꾸미기 화면에서 고양이가 설 자리: 가로 화면은 왼쪽, 세로 화면은 설정 창 위
 const dressSpot=()=>W>H?{x:W*.27,y:H*.62,z:Math.min(H*.15,W*.1)}:{x:W/2,y:H*.255,z:Math.min(H*.07,W*.2)};
-wearLook();dressUI();
+wearLook(taunt.vs?.look);dressUI(); // 도전장을 열면 보낸 사람의 고양이가 맞아줘요
 
 function poseGhosts(){
   ghosts.forEach(o=>o.visible=false);if(!ult||ult.lv!==3)return;
@@ -726,7 +739,8 @@ function frame(n){
   const lv=Math.floor(gauge/100),u=$('ult');u.classList.toggle('on',lv>0);
   u.firstChild.style.transform=`scaleX(${lv>2?1:gauge%100/100})`;
   u.lastChild.textContent=lv?SKILL[lv]+(lv>2?' 최대!':' 발동!'):SKILL[1]+' '+Math.floor(gauge)+'%';
-  $('bestline').textContent=best?'최고 '+best.toLocaleString():'';
+  if(mode==='play'&&!cheat&&taunt.pass(score)){say(taunt.vs.name+'님 추월!',W/2,H*.3,34,GOLD);rings.push({x:P.x,y:P.y,r:10,v:600,l:.5,w:10});[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*2**(k/12),.2,.11,'square'),i*70))}
+  $('bestline').textContent=taunt.vs&&mode!=='start'?taunt.vs.name+' '+taunt.vs.score.toLocaleString():best?'최고 '+best.toLocaleString():'';
   requestAnimationFrame(frame);
 }
 addEventListener('resize',size);
