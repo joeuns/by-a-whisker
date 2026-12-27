@@ -2,6 +2,8 @@
 name = "by-a-whisker"
 main = "server/worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true     # 무료 주소 (○○.workers.dev)
+preview_urls = false   # 버전마다 따로 생기는 주소는 끄기
 
 # 공개할 게임 파일은 .assetsignore에서 골라요
 [assets]
@@ -11,7 +13,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "by-a-whisker"
-database_id = "local" # 배포할 때 진짜 번호로 바꿔요
+database_id = "54f0efbb-baac-44c5-9e48-fa1082cfbd65"
 migrations_dir = "server/migrations"
 
 # 같은 인터넷 주소에서 1분에 120번까지

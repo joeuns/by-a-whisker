@@ -14,11 +14,12 @@ npx wrangler dev                                        # http://localhost:8787
 ## 인터넷에 올리기
 
 ```sh
-npx wrangler login
-npx wrangler d1 create by-a-whisker                     # 나온 database_id를 wrangler.toml에 넣기
-npx wrangler d1 migrations apply by-a-whisker --remote
-npx wrangler deploy
+npx wrangler login                                      # 처음 한 번
+npx wrangler deploy                                     # 고친 게임을 올릴 때마다
 ```
+
+`server/migrations/`에 파일을 추가했다면 `npx wrangler d1 migrations apply by-a-whisker --remote`를 먼저 해요.
+다른 Cloudflare 계정에 올린다면 `npx wrangler d1 create by-a-whisker`로 만든 database_id를 `wrangler.toml`에 넣고, 같은 migrations 명령을 실행해요.
 
 공개되는 파일은 `.assetsignore`에 적힌 게임 파일뿐이에요.
 
