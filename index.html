@@ -102,6 +102,7 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="cat.js"></script>
+<script src="bgm.js"></script>
 <script>
 {
 if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
@@ -158,7 +159,23 @@ try{best=+localStorage.getItem('paperthin-best')||0}catch{}
 // ---- 소리 ----
 let ac,muted=false;
 try{muted=localStorage.getItem('paperthin-mute')==='1'}catch{}
-function audio(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()?.catch?.(()=>{})}catch{}}
+function audio(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()?.catch?.(()=>{});if(!music.src)playMusic()}catch{}}
+// 배경음악: 곡은 bgm.js. 상황마다 [크기, 고음 자르기(Hz), 빠르기]를 바꿔요
+const BGM_VOL=.34,MIX={mute:[0,2000,1],menu:[.6,1500,1],play:[1,15000,1],slow:[.85,650,.55],pause:[.35,380,1],dead:[.6,420,.4],over:[.45,800,1]};
+const music={buf:null,src:null,state:''};
+renderBgm().then(b=>{music.buf=b;if(ac&&!music.src)playMusic()}).catch(e=>console.warn('BGM을 만들지 못했어요',e));
+function playMusic(){
+  if(!ac||!music.buf)return;
+  if(!music.vol){music.vol=ac.createGain();music.vol.gain.value=0;music.cut=ac.createBiquadFilter();music.cut.type='lowpass';music.cut.frequency.value=1500;music.cut.connect(music.vol).connect(ac.destination)}
+  music.src?.stop();const s=music.src=ac.createBufferSource();s.buffer=music.buf;s.loop=true;s.connect(music.cut);s.start();music.state='';
+}
+for(const n of ['pointerup','click','keydown'])addEventListener(n,()=>{if(!music.src||ac?.state!=='running')audio()}); // 처음 누르는 순간 음악 시작
+function mixMusic(){
+  const st=muted?'mute':mode==='start'||mode==='dress'?'menu':mode==='play'?(ts<.6&&!ult?'slow':'play'):mode;
+  if(!music.src||st===music.state)return;music.state=st;
+  const [v,f,k]=MIX[st]||MIX.over,n=ac.currentTime,q=st==='slow'?.05:.12;
+  for(const [p,x,c] of [[music.vol.gain,v*BGM_VOL,q],[music.cut.frequency,Math.min(f,ac.sampleRate/2),q],[music.src.playbackRate,k,st==='dead'?.3:q]]){p.cancelScheduledValues(n);p.setTargetAtTime(x,n,c)}
+}
 function tone(f,d,v=.12,type='triangle',to=f){
   if(!ac||muted)return;
   const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;
@@ -340,7 +357,7 @@ function paperThin(b){
 // ---- 흐름 ----
 const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
-  audio();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
+  audio();playMusic();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
   P.x=P.tx=W/2;P.y=P.ty=H*.68;
   mode='play';show();document.activeElement?.blur();
@@ -387,7 +404,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>held.delete(e.code));
 addEventListener('blur',pause);
-document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else ac?.resume()});
 $('go').onclick=$('again').onclick=begin;$('resume').onclick=resume;$('pauseBtn').onclick=pause;
 $('ult').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 // 테스트 버튼: 누를 때마다 일섬 1단계씩 충전. 이 판은 최고 기록에 남지 않아요
@@ -861,7 +878,7 @@ function frame(n){
     fx(dt*(mode==='play'?Math.max(ts,.35):mode==='dead'?.35:1));
     if(mode==='dead'&&clock-deadAt>1)results();
   }
-  draw();
+  draw();mixMusic();
   $('score').textContent=mode==='start'||mode==='dress'?'':Math.floor(score).toLocaleString();
   document.body.classList.toggle('cine',!!ult);
   const lv=Math.floor(gauge/100),u=$('ult');u.classList.toggle('on',lv>0);
