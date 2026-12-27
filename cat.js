@@ -17,14 +17,14 @@ const CAT_SHAPE={...CAT_SHAPE1,face:2,headW:1.28,headH:.86,headD:.92,
   earX:.83,earH:1.62,earY:.2,earW:.66,
   eyeX:.76,eyeY:.52,eyeW:.205,eyeH:.205,lid:.25,lidTilt:.13,                     // lid: 0이면 동그란 눈, 클수록 위가 많이 잘려요
   mouthY:.36,mouthW:.099,mouthH:1,mouthT:.03,whiskerY:.55,whiskerL:.52,whiskerGap:.2};
-// 꾸미기 선택지와 기본 차림
+// 꾸미기 선택지와 기본 차림. 색은 흰색, 회색, 검정 다음에 무지개 순서로, '없음'은 맨 뒤에 둬요
 const CAT_LOOKS={
-  fur:['털 색',['#3d3a3e','#8d8a9c','#ffffff','#e79a45','#8a5a3c','#f0a3bd','#8fc4e8']],
-  eye:['눈 색',['#8f68ff','#ffcf1f','#3fd07a','#359dff','#ff4b38','#17131f','#f4f0fa']],
-  suit:['옷 색',['#e6e0ee','#39428f','#2b2733','#3f8a5a','#7a4fc0','#efc04a','#e8794a']],
-  band:['띠 색',['#dc3a30','#2f6fe0','#2fa565','#f2c230','#f26fa6','#2b2733','#f4f0fa']],
+  fur:['털 색',['#ffffff','#8d8a9c','#3d3a3e','#8a5a3c','#e79a45','#8fc4e8','#f0a3bd']],
+  eye:['눈 색',['#f4f0fa','#17131f','#ff4b38','#ffcf1f','#3fd07a','#359dff','#8f68ff']],
+  suit:['옷 색',['#e6e0ee','#2b2733','#e8794a','#efc04a','#3f8a5a','#39428f','#7a4fc0']],
+  band:['띠 색',['#f4f0fa','#2b2733','#dc3a30','#f2c230','#2fa565','#2f6fe0','#f26fa6']],
   head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',none:'없음'}],
-  face:['얼굴',{none:'없음',shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎'}],
+  face:['얼굴',{shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎',none:'없음'}],
   neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',beads:'염주',bundle:'보따리',none:'없음'}],
   weapon:['무기',{sword:'칼',leek:'대파',spatula:'뒤집개',rod:'낚싯대',brush:'붓'}]}; // 도발장 링크에 순서대로 들어가니 새 자리는 맨 뒤에만 추가해요
 const CAT_LOOK={fur:'#ffffff',eye:'#17131f',suit:'#39428f',band:'#dc3a30',head:'band',face:'none',neck:'scarf',weapon:'sword'};
