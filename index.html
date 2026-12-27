@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>털끝 하나 차이</title>
-<meta name="claude:search" content="A one-finger bullet-dodging arcade game in Korean. The player moves a deadpan low-poly black ninja cat around a dojo and dodges shuriken, kunai, boomerangs and exploding fish, earning a climbing score multiplier by grazing them as closely as possible, with slow motion on near misses. Grazing also charges a sword attack that slices everything on screen. The cat's fur, clothes and accessories can be customised. Chunky PlayStation 1 style 3D with big pixels, dithering and CRT scanlines. Also known as a graze game, bullet hell or danmaku.">
+<meta name="claude:search" content="A one-finger bullet-dodging arcade game in Korean. The player moves a deadpan low-poly white ninja cat around a dojo and dodges shuriken, kunai, boomerangs and exploding fish, earning a climbing score multiplier by grazing them as closely as possible, with slow motion on near misses. Grazing also charges a sword attack that slices everything on screen. The cat's fur, clothes and accessories can be customised. Chunky PlayStation 1 style 3D with big pixels, dithering and CRT scanlines. Also known as a graze game, bullet hell or danmaku.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.1/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#231d22;--box:#3a446b;--gold:#cfa557}
+:root{color-scheme:dark;--ink:#231d22;--box:#33439a;--gold:#f0b23c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#5a6b5c;color:#f3ead3;font:15px/1.6 Galmuri14,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -42,7 +42,7 @@ h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
 @keyframes zap{50%{border-color:#f2d684;filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){#ult.on{animation:none}}
 /* 옛날 게임 대화창 */
-.talk,.sheet{background:var(--box);border:3px solid #e9dcbc;box-shadow:0 0 0 3px var(--ink),7px 8px 0 3px #1a152666}
+.talk,.sheet{background:#3a446b;border:3px solid #e9dcbc;box-shadow:0 0 0 3px var(--ink),7px 8px 0 3px #1a152666}
 .talk b{display:block;font:700 clamp(27px,6.4vmin,40px)/1.3 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#f2d684;margin-bottom:2px}
 .talk small{font-size:13px;color:#c5c6c4}
 .talk{margin:16px 0 0;padding:9px 16px;max-width:36em;word-break:keep-all}
@@ -475,7 +475,7 @@ function tex(w,h,fn,rx=1,ry=1){
   const t=new T3.CanvasTexture(c);t.magFilter=t.minFilter=T3.NearestFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rx,ry);return t;
 }
 const speck=(q,w,h,n,a)=>{for(let i=0;i<n;i++){q.fillStyle=Math.random()<.5?`rgba(255,255,255,${a})`:`rgba(20,10,30,${a})`;q.fillRect(rnd(0,w)|0,rnd(0,h)|0,rnd(1,4)|0,1)}};
-for(const s of [room,stage])catLights(T3,s);
+catLights(T3,room,.84);catLights(T3,stage,1.04); // 배경은 가라앉히고 고양이와 표창은 또렷하게
 
 // ---- 도장 방: 다다미, 붓글씨, 무기 거치대, 수련 흔적 ----
 {
@@ -655,9 +655,8 @@ moon.renderOrder=-1.5;under.add(moon);
 const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=false;o.j={};for(const n of ['armL','armR','legL','legR','head','sword','kat'])o.j[n]=o.getObjectByName(n);stage.add(o);return o});
 // ---- 꾸미기 ----
 const LOOKS=CAT_LOOKS;
-const HEX=/^#[0-9a-f]{6}$/i,look={...CAT_LOOK};
-try{const o=JSON.parse(localStorage.getItem('paperthin-look'))||{};for(const k in look)if(Array.isArray(LOOKS[k][1])?HEX.test(o[k]):Object.hasOwn(LOOKS[k][1],o[k]))look[k]=o[k]}catch{}
-look.fur={'#3b3650':'#3d3a3e','#ece8f2':'#ffffff'}[look.fur]||look.fur; // 예전 기본 털색
+let saved;try{saved=JSON.parse(localStorage.getItem('paperthin-look'))}catch{}
+const look=catLook(saved);
 const wearLook=()=>paintCat(T3,C,[cat,...ghosts],look);
 function dressUI(){
   for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}

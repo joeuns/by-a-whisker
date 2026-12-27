@@ -26,7 +26,16 @@ const CAT_LOOKS={
   head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',none:'없음'}],
   face:['얼굴',{none:'없음',shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면'}],
   neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',none:'없음'}]};
-const CAT_LOOK={fur:'#3d3a3e',eye:'#8f68ff',suit:'#e6e0ee',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
+const CAT_LOOK={fur:'#ffffff',eye:'#17131f',suit:'#39428f',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
+// 저장된 차림 불러오기. 한 번도 안 바꾼 예전 기본 차림이면 새 기본 차림으로
+function catLook(saved){
+  const o=saved&&typeof saved==='object'?{...saved}:{},look={...CAT_LOOK};
+  o.fur={'#3b3650':'#3d3a3e','#ece8f2':'#ffffff'}[o.fur]||o.fur;if(o.fur&&!o.eye)o.eye=o.fur==='#ffffff'?'#17131f':'#8f68ff';
+  const was={fur:'#3d3a3e',eye:'#8f68ff',suit:'#e6e0ee',band:'#dc3a30',head:'band',face:'none',neck:'scarf'};
+  if(Object.keys(was).every(k=>o[k]===was[k]))return look;
+  for(const k in look){const v=CAT_LOOKS[k][1];if(Array.isArray(v)?/^#[0-9a-f]{6}$/i.test(o[k]):Object.hasOwn(v,o[k]))look[k]=o[k]}
+  return look;
+}
 
 // ---- 로우폴리 도구: 꼭짓점을 픽셀 격자(res)에 붙여서 PS1 느낌을 내요 ----
 function catKit(T3,res){
@@ -42,9 +51,9 @@ function catKit(T3,res){
   const tube=(p,c,x,y,z,r1,r2,h,n=7)=>mesh(p,new T3.CylinderGeometry(r1,r2,h,n),c,x,y,z);
   return{T3,mat,flat,mesh,box,ball,tube};
 }
-function catLights(T3,scene){
-  scene.add(new T3.AmbientLight('#b9b4d6',.72));
-  const l=new T3.DirectionalLight('#fff0cf',.62);l.position.set(-.6,1,.9);scene.add(l);
+function catLights(T3,scene,k=1){ // k: 밝기
+  scene.add(new T3.AmbientLight('#b9b4d6',.72*k));
+  const l=new T3.DirectionalLight('#fff0cf',.62*k);l.position.set(-.6,1,.9);scene.add(l);
 }
 // 마지막에 화면 전체에 입히는 색: 낮은 채도, 바랜 사진, 필름 입자, 디더링
 function catPost(T3,texture,sat){
@@ -207,6 +216,8 @@ function paintCat(T3,C,roots,look){
   const light=K.fur.color.r*.3+K.fur.color.g*.59+K.fur.color.b*.11;if(light>.7)c(K.lid,look.fur,'#4a4060',.2); // 밝은 털이면 눈꺼풀, 수염, 입은 어둡게
   c(K.line,light>.45?'#3a3048':'#a79fc0');
   c(K.suit,look.suit);c(K.pants,look.suit,'#1a1526',.16);c(K.band,look.band);c(K.band2,look.band,'#1a1526',.22);K.cape.color.copy(K.band2.color);
+  for(const n of ['fur','lid','suit','pants','band','band2','cape'])K[n].color.offsetHSL(0,K[n].color.getHSL({}).s*.3,0); // 화면 전체 채도를 낮춘 만큼 고양이만 진하게
+
   if(K.eye){c(K.eye,look.eye);const e=K.eye.color,l=e.r*.3+e.g*.59+e.b*.11;if(Math.abs(l-light)<.1)e.lerp(mix.set(light>.7?'#17131f':'#ffffff'),.55)} // 눈이 털에 묻히면 구분되게
   for(const o of roots)o.traverse(m=>{if(m.name==='outline')m.visible=!!look.outline;if(m.name==='mouth')m.visible=look.face!=='mask';if(m.name.startsWith('wear:')){const [,slot,id]=m.name.split(':');m.visible=look[slot]===id}});
 }
