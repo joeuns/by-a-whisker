@@ -41,7 +41,7 @@ const boards=new Map();
 async function board(env,week,now){
   let b=boards.get(week);
   if(!b||now>b.until){
-    const {results}=await env.DB.prepare('SELECT player,name,fur,band,score,at FROM scores WHERE week=? ORDER BY score DESC,at LIMIT ?').bind(week,MAXROWS).all();
+    const {results}=await env.DB.prepare('SELECT player,name,fur,band,score,mult,secs,thin,at FROM scores WHERE week=? ORDER BY score DESC,at LIMIT ?').bind(week,MAXROWS).all();
     for(const k of boards.keys())if(k!=='all'&&k!==week)boards.delete(k);
     boards.set(week,b={rows:results,until:now+Math.max(15e3,results.length*100)});
   }
@@ -49,8 +49,8 @@ async function board(env,week,now){
 }
 const order=(a,b)=>b.score-a.score||a.at-b.at;
 function put(b,row){if(b.rows.some(r=>r.player===row.player&&r.score>=row.score))return;b.rows=b.rows.filter(r=>r.player!==row.player);b.rows.push(row);b.rows.sort(order)} // 방금 올린 내 기록은 바로 보이게
-const pub=(r,i,player)=>({rank:i+1,name:r.name,fur:r.fur,band:r.band,score:r.score,...(r.player===player&&{me:true})});
-const mine=(env,week,player)=>env.DB.prepare('SELECT player,name,fur,band,score,at FROM scores WHERE week=? AND player=?').bind(week,player).first();
+const pub=(r,i,player)=>({rank:i+1,name:r.name,fur:r.fur,band:r.band,score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,...(r.player===player&&{me:true})});
+const mine=(env,week,player)=>env.DB.prepare('SELECT player,name,fur,band,score,mult,secs,thin,at FROM scores WHERE week=? AND player=?').bind(week,player).first();
 function standing(b,player){
   const i=b.rows.findIndex(r=>r.player===player);if(i<0)return null;
   const from=Math.max(0,Math.min(i-2,b.rows.length-4));
@@ -82,7 +82,7 @@ const api={
   async score(env,b,now){
     const player=playerOf(b.player),r=await checkRun(env,player,b,now),week=weekOf(now),bd=await board(env,week,now);
     if(b.name==null)return{saved:false,rank:bd.rows.filter(x=>x.player!==player&&x.score>=r.score).length+1};
-    const row={player,name:cleanName(b.name),fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),score:r.score,at:now};
+    const row={player,name:cleanName(b.name),fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,at:now};
     const old=await mine(env,week,player);
     if(!old||r.score>old.score){
       const q=env.DB.prepare(`INSERT INTO scores VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(week,player) DO UPDATE SET name=excluded.name,fur=excluded.fur,band=excluded.band,

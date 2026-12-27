@@ -18,6 +18,17 @@ function gameRank($,look,show){
     const li=el('li',r.me?'me':''),face=el('i','face');face.style.setProperty('--fur',r.fur);face.style.setProperty('--band',r.band);
     li.append(el('b','',r.rank),face,el('span','',r.name),el('em','',num(r.score)));return li;
   }
+  // 순위판에서는 줄을 누르면 그 판의 자세한 기록이 펼쳐져요. 한 번에 하나만 열려요
+  function openLine(r){
+    const li=line(r);if(r.thin==null)return li;
+    const b=el('button','line'),d=el('dl','more');d.hidden=true;b.setAttribute('aria-expanded','false');b.append(...li.childNodes,el('i','fold'));
+    for(const [k,v] of [['털끝 하나',tt('{0}번',num(r.thin))],['최고 배율','×'+num(r.mult)],['버틴 시간',tt('{0}초',r.secs.toFixed(1))]]){const c=el('div');c.append(el('dt','',tt(k)),el('dd','',v));d.append(c)}
+    b.onclick=()=>{
+      const on=d.hidden;for(const x of $('board').querySelectorAll('.line[aria-expanded=true]')){x.setAttribute('aria-expanded','false');x.nextSibling.hidden=true}
+      b.setAttribute('aria-expanded',on);d.hidden=!on;if(on)li.scrollIntoView({block:'nearest'});
+    };
+    li.classList.add('has');li.append(b,d);return li;
+  }
 
   // ---- 게임 오버 화면 ----
   function begin(){
@@ -70,8 +81,8 @@ function gameRank($,look,show){
     $('boardNote').textContent=tt(t==='week'?'매주 월요일 0시에 새로 시작해요.':'지금까지의 모든 기록이에요.');
     try{
       const r=await call('board',{tab:t});if(id!==boardSeq)return;
-      list.replaceChildren(...(r.top.length?r.top.map(line):[el('p','',tt('아직 기록이 없어요. 첫 번째 주인공이 되어보세요!'))]));list.scrollTop=0;
-      if(r.me&&!r.top.some(x=>x.me))me.append(line(r.me.around.find(x=>x.me)));
+      list.replaceChildren(...(r.top.length?r.top.map(openLine):[el('p','',tt('아직 기록이 없어요. 첫 번째 주인공이 되어보세요!'))]));list.scrollTop=0;
+      if(r.me&&!r.top.some(x=>x.me))me.append(openLine(r.me.around.find(x=>x.me)));
       $('rename').hidden=!name;
     }catch(e){if(id===boardSeq)list.replaceChildren(el('p','',why(e)))}
   }
