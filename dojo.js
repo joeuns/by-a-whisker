@@ -10,7 +10,7 @@ function buildDojo(kit,room){
   const floor=tex(512,384,(q,w,h)=>{
     for(let by=0;by<h;by+=64)for(let bx=0;bx<w;bx+=64)for(let i=0;i<2;i++){
       const across=(bx/64+by/64)%2===0,x=bx+(across?0:i*32),y=by+(across?i*32:0),mw=across?64:32,mh=across?32:64;
-      q.fillStyle=pick(across?['#7f7e60','#79795b','#838063']:['#6d7056','#686c52','#727259']);q.fillRect(x,y,mw,mh);
+      q.fillStyle=pick(across?['#7e7c58','#787754','#837e5c']:['#6c6e4f','#676a4b','#717052']);q.fillRect(x,y,mw,mh);
       q.fillStyle='rgba(30,28,12,.13)';if(across)for(let k=1;k<mw;k+=2)q.fillRect(x+k,y,1,mh);else for(let k=1;k<mh;k+=2)q.fillRect(x,y+k,mw,1); // 골풀 결
       q.fillStyle='#2f3b34';if(across){q.fillRect(x,y,mw,2);q.fillRect(x,y+mh-2,mw,2)}else{q.fillRect(x,y,2,mh);q.fillRect(x+mw-2,y,2,mh)}  // 천 테두리
       q.fillStyle='#24271b';if(across)q.fillRect(x,y,1,mh);else q.fillRect(x,y,mw,1);
@@ -26,7 +26,7 @@ function buildDojo(kit,room){
   for(const x of [-10.6,-4.6,4.6,10.6])box(room,'#5b3328',x,3.6,-6.8,.36,7.2,.36);
   // 장지문
   const shoji=(x,w)=>{
-    box(room,flat('#f3e2b0'),x,2.1,-6.95,w,4,.05);
+    box(room,flat('#f3de9e'),x,2.1,-6.95,w,4,.05);
     for(let i=0;i<=4;i++)box(room,'#2f5a48',x-w/2+w*i/4,2.1,-6.85,i%2?.08:.17,4.1,.14);
     for(let i=0;i<=5;i++)box(room,'#2f5a48',x,.12+i*.8,-6.84,w+.15,i%5?.08:.2,.14);
   };

@@ -76,7 +76,7 @@ function catPost(T3,texture,sat){
     float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
     void main(){vec3 c=texture2D(t,u).rgb*tint;
     float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,sat);
-    c=c*vec3(.98,.965,.93)+vec3(.05,.046,.05); // 빨강, 초록, 파랑의 세기. 파랑을 낮출수록 누렇게 바래요
+    c=c*vec3(.955,.928,.86)+vec3(.05,.044,.045); // 빨강, 초록, 파랑의 세기. 파랑을 낮출수록 누렇게 바래요
     c+=(fract(sin(dot(gl_FragCoord.xy+floor(time*10.)*7.3,vec2(12.99,78.23)))*43758.5)-.5)*.035;float d=b2(gl_FragCoord.xy*.5)*.25+b2(gl_FragCoord.xy);
     gl_FragColor=vec4(floor(c*22.+d)/22.,1.);}`});
 }

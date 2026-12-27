@@ -86,7 +86,7 @@ const BOOM_AT=15,FISH_AT=25; // 부메랑, 폭탄 생선이 처음 나오는 초
 const BLAST=62;              // 폭탄 생선의 위험 반경 (빨간 원)
 const SKILL=['','일섬','월영참','백묘난무']; // 단계별 기술 이름. 3단계는 털색에 따라 바뀌어요 (흑묘난무, 백묘난무...)
 const BONUS=[0,1,3,6];       // 단계별 일섬 점수 배수: 모을수록 크게 터져요
-const PAL=[[1.05,1.04,1.02],[1.17,.98,.77],[1.2,.83,.75],[1.1,.84,1.13],[.79,.95,1.22]]; // 배율 단계마다 바뀌는 방 조명
+const PAL=[[1.05,1.03,.995],[1.17,.98,.77],[1.2,.83,.75],[1.1,.84,1.13],[.79,.95,1.22]]; // 배율 단계마다 바뀌는 방 조명
 const SATURATION=.62;    // 채도: 1이면 원래 색, 낮출수록 바랜 느낌
 const PIXEL=1.5;         // 픽셀 크기: 키우면 더 거칠고 레트로해져요
 
@@ -426,7 +426,7 @@ const post=catPost(T3,rt.texture,SATURATION);
 const postScene=new T3.Scene(),postCam=new T3.Camera();
 {const q=new T3.Mesh(new T3.PlaneGeometry(2,2),post);q.frustumCulled=false;postScene.add(q)}
 const kit=catKit(T3,res),{mat,flat,mesh,box,ball,tube,tex}=kit; // 로우폴리 도구는 cat.js에 있어요
-catLights(T3,room,.96);catLights(T3,stage,1.04); // 배경은 가라앉히고 고양이와 표창은 또렷하게
+catLights(T3,room,.9);catLights(T3,stage,1.04); // 배경은 가라앉히고 고양이와 표창은 또렷하게
 buildDojo(kit,room); // 도장 배경: dojo.js
 
 // ---- 닌자 고양이: 모델은 cat.js, 치수는 CAT_SHAPE ----
