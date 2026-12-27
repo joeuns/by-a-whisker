@@ -12,11 +12,11 @@ function gameSettings($,show,sound,rank,where){ // where(): 지금 어느 화면
     i.oninput=()=>{sound.setVolume(part,+i.value);label(k,+i.value)};
     i.onchange=()=>{if(part==='sfx')sound.tone(660,.14,.13,'square',990)}; // 놓는 순간 들려줘요
   }
-  function open(from){back=from;$('reportNote').textContent='';$('langBtn').hidden=from!=='start';show('settings')}
+  function open(from){back=from;$('reportNote').textContent='';$('langRow').hidden=from!=='start';show('settings')}
   function close(){show(back)}
   // 언어 바꾸기: 새로 열어야 해서 시작 화면에서 들어왔을 때만 보여요 (하던 판이 사라지지 않게)
-  $('langBtn').textContent=LANG==='en'?'한국어로 보기':'Play in English';$('langBtn').lang=LANG==='en'?'ko':'en';
-  $('langBtn').onclick=()=>{try{localStorage.setItem('paperthin-lang',LANG==='en'?'ko':'en')}catch{}location.reload()};
+  for(const l of ['ko','en']){const b=$('lang-'+l);b.classList.toggle('on',l===LANG);b.setAttribute('aria-pressed',l===LANG);
+    b.onclick=()=>{if(l===LANG)return;try{localStorage.setItem('paperthin-lang',l)}catch{}location.reload()}}
   $('settingsClose').onclick=close;
   $('gearBtn').onclick=()=>open($('over').hidden?'start':'over');$('gearBtn2').onclick=()=>open('pause');
 

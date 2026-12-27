@@ -6,7 +6,7 @@ const LANG=(()=>{ // 직접 고른 언어 → 영어 홍보 주소(/en) → 브�
 })();
 const EN={
   // 화면
-  '털끝 하나 차이':'By a Whisker','게임 화면':'Game screen','설정':'Settings','멈춤':'Pause','순위판':'Leaderboard',
+  '털끝 하나 차이':'By a Whisker','게임 화면':'Game screen','설정':'Settings','언어':'Language','멈춤':'Pause','순위판':'Leaderboard',
   '피하지 말고, 스쳐라!':"Don't dodge. Graze!",'표창이 가까이 스칠수록 점수가 폭등해요.':'The closer the shuriken, the bigger the score.',
   '이동: 마우스, 드래그, 방향키 / 필살기: 클릭':'Move: mouse, drag or arrow keys / Special: click',
   '시작하기':'Play','꾸미기':'Dress up','고양이 꾸미기':'Dress up the cat','랜덤':'Random','완료':'Done','테스트: 기술 충전 (T)':'Test: charge (T)',

@@ -41,7 +41,7 @@
     <h2>설정</h2>
     <label class="vol"><span>배경음악</span><input type="range" id="volBgm" min="0" max="100" step="10"><b id="volBgmNow"></b></label>
     <label class="vol"><span>효과음</span><input type="range" id="volSfx" min="0" max="100" step="10"><b id="volSfxNow"></b></label>
-    <button id="langBtn" class="sub" type="button"></button>
+    <div id="langRow" role="group" aria-label="언어"><span>언어</span><div class="chips"><button id="lang-ko" lang="ko" aria-label="한국어">KR</button><button id="lang-en" lang="en" aria-label="English">EN</button></div></div>
     <form id="report">
       <label for="reportText">개발 닌자에게 오류 문의</label>
       <textarea id="reportText" rows="3" maxlength="500" placeholder="어떤 화면에서 무슨 일이 있었는지 적어주세요."></textarea>
