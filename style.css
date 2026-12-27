@@ -28,6 +28,8 @@ h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
 #ult i{position:absolute;inset:0;background:#a84a3c;transform-origin:0 50%;transform:scaleX(0)}
 #ult span{position:relative;text-shadow:2px 2px var(--ink)}
 /* 쓸 수 있을 때: 커지고, 금빛 테두리가 퍼지고, 빛이 훑고 지나가요 */
+#ult small{position:relative;display:block;font-size:12px;line-height:1.2;margin-top:-2px;color:#ffe9b8;text-shadow:1px 1px var(--ink)}#ult small:empty{display:none}
+#ult.hunt{opacity:1;border-color:#ff9d8a}#ult.hunt i{background:#d0452f}
 #ult.on{opacity:1;scale:1.1;background:#a4601f;transform-origin:50% 100%;border-color:#f2d684;animation:ready .8s steps(8) infinite}
 #ult.on i{background:#dd9a2e} /* 바탕이 금색이면 쓸 수 있다는 뜻, 그 위로 다음 단계가 차올라요 */
 #ult.on::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#fff9 47% 53%,#fff0 60%);animation:shine 1.6s steps(16) infinite}
