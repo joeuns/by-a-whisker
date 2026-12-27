@@ -37,6 +37,15 @@ function catLook(saved){
   return look;
 }
 
+// 털색을 부르는 한자 이름: 백묘(흰), 흑묘(검은), 회묘(회색), 황묘(노란), 갈묘(갈색), 도묘(복숭아색), 적묘, 녹묘, 청묘, 자묘(보라)
+function catClan(fur){
+  const n=parseInt(fur.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2,s=d?d/(1-Math.abs(2*l-1)):0;
+  if(l<.15||l<.3&&s<.3)return'흑묘';if(l>.94||l>.85&&s<.3)return'백묘';if(s<.15)return'회묘';
+  const h=((hi===r?(g-b)/d:hi===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360;
+  if(h>=320||h<15)return l>.65?'도묘':'적묘';
+  return h<70?l<.45?'갈묘':'황묘':h<165?'녹묘':h<250?'청묘':'자묘';
+}
+
 // ---- 로우폴리 도구: 꼭짓점을 픽셀 격자(res)에 붙여서 PS1 느낌을 내요 ----
 function catKit(T3,res){
   const snap=s=>{s.uniforms.res=res;s.vertexShader='uniform vec2 res;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.xy=floor(gl_Position.xy/gl_Position.w*res*.5+.5)/(res*.5)*gl_Position.w;')};
