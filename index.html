@@ -7,13 +7,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.1/dist/galmuri.css">
 <style>
-:root{color-scheme:dark;--ink:#1a1526;--box:#2226b0;--gold:#f2b63c}
+:root{color-scheme:dark;--ink:#231d22;--box:#3a446b;--gold:#cfa557}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#46705f;color:#fff;font:15px/1.6 Galmuri14,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#5a6b5c;color:#f3ead3;font:15px/1.6 Galmuri14,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none}
 /* 브라운관 줄무늬 */
-#crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0a061c30 2px 3px),radial-gradient(#0000 62%,#0a061c66)}
+#crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0a061c30 2px 3px),radial-gradient(#0000 58%,#1e140c70)}
 h1,h2,#score,button,#final,dd{font-family:Galmuri11,"Apple SD Gothic Neo",sans-serif;font-weight:700}
 #hud{position:fixed;inset:14px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #score,#bestline,h1{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),3px 4px var(--ink)}
@@ -21,7 +21,7 @@ h1,h2,#score,button,#final,dd{font-family:Galmuri11,"Apple SD Gothic Neo",sans-s
 #bestline{font-size:14px;margin-top:6px}
 #tools{display:flex;gap:8px;pointer-events:auto}
 #tools button{background:var(--box);color:#fff;font-size:14px;min-height:44px;padding:0 12px}
-button{border:3px solid var(--ink);cursor:pointer;font-size:24px;min-height:62px;padding:0 34px;background:var(--gold);color:var(--ink);box-shadow:inset 3px 3px 0 #ffffff70,inset -3px -3px 0 #00000038;touch-action:manipulation}
+button{border:3px solid var(--ink);cursor:pointer;font-size:24px;min-height:62px;padding:0 34px;background:var(--gold);color:var(--ink);box-shadow:inset 3px 3px 0 #ffffff45,inset -3px -3px 0 #00000038;touch-action:manipulation}
 button:hover{filter:brightness(1.12)}
 button:active{transform:translateY(3px);box-shadow:inset 3px 3px 0 #00000038}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -29,21 +29,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .screen button{pointer-events:auto}
 [hidden]{display:none!important}
 h1{font-size:clamp(42px,11vmin,84px);line-height:1.1;margin:0}
-#test{position:fixed;left:16px;bottom:112px;min-height:44px;padding:0 10px;font-size:13px;background:#c9342b;color:#fff}
+#test{position:fixed;left:16px;bottom:112px;min-height:44px;padding:0 10px;font-size:13px;background:#a04a3c;color:#f3ead3}
 /* 일섬 게이지 */
 #ult{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(280px,64vw);min-height:46px;padding:0;font-size:18px;background:var(--ink);color:#fff;border-color:#fff;box-shadow:0 0 0 3px var(--ink);overflow:hidden;cursor:none;opacity:.85;touch-action:none}
 /* 기술 연출 중에는 화면을 비워요 */
 .cine #tools,.cine #ult,.cine #test{visibility:hidden}
-#ult i{position:absolute;inset:0;background:#c9342b;transform-origin:0 50%;transform:scaleX(0)}
+#ult i{position:absolute;inset:0;background:#a84a3c;transform-origin:0 50%;transform:scaleX(0)}
 #ult span{position:relative;text-shadow:2px 2px var(--ink)}
 #ult.on{opacity:1;animation:zap .3s steps(2) infinite}
-#ult.on i{background:#d98a12}
-@keyframes zap{50%{border-color:#ffe15a;filter:brightness(1.35)}}
+#ult.on i{background:#c08a3a}
+@keyframes zap{50%{border-color:#f2d684;filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){#ult.on{animation:none}}
 /* 옛날 게임 대화창 */
-.talk,.sheet{background:var(--box);border:3px solid #fff;box-shadow:0 0 0 3px var(--ink),7px 8px 0 3px #1a152666}
-.talk b{display:block;font:700 clamp(27px,6.4vmin,40px)/1.3 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#ffe15a;margin-bottom:2px}
-.talk small{font-size:13px;color:#cfd2ff}
+.talk,.sheet{background:var(--box);border:3px solid #e9dcbc;box-shadow:0 0 0 3px var(--ink),7px 8px 0 3px #1a152666}
+.talk b{display:block;font:700 clamp(27px,6.4vmin,40px)/1.3 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#f2d684;margin-bottom:2px}
+.talk small{font-size:13px;color:#c5c6c4}
 .talk{margin:16px 0 0;padding:9px 16px;max-width:36em;word-break:keep-all}
 #start .row{margin-top:auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -60,15 +60,15 @@ button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
 .sw input{appearance:none;-webkit-appearance:none;background:none}
 .sw input::-webkit-color-swatch-wrapper{padding:0}.sw input::-webkit-color-swatch{border:0}.sw input::-moz-color-swatch{border:0}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips button{font-size:14px;min-height:38px;padding:0 9px;background:#3b40c9;color:#fff;box-shadow:none}
-#dress .on{border-color:#fff;outline:3px solid #ffe15a;outline-offset:-1px}
-.chips .on{background:#ffe15a!important;color:var(--ink)!important}
+.chips button{font-size:14px;min-height:38px;padding:0 9px;background:#56618c;color:#f3ead3;box-shadow:none}
+#dress .on{border-color:#fff;outline:3px solid #f2d684;outline-offset:-1px}
+.chips .on{background:#f2d684!important;color:var(--ink)!important}
 #dress .row{margin-top:12px}#dress .row button{min-height:48px;font-size:18px}
 @media(orientation:landscape){#dress{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#dress .sheet{max-height:100%}}
 #over,#pause{justify-content:center;padding-block:20px}
 .sheet{padding:24px 20px 26px;width:min(390px,100%)}
 h2{font-size:24px;margin:0;line-height:1.25;word-break:keep-all}
-#final{font-size:60px;line-height:1.15;margin-top:8px;color:#ffe15a}
+#final{font-size:60px;line-height:1.15;margin-top:8px;color:#f2d684}
 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 22px;gap:8px}
 dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 </style>
@@ -106,7 +106,7 @@ if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불�
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const INK='#1a1526',GOLD='#ffe15a',FONT='Galmuri11,"Apple SD Gothic Neo",sans-serif';
+const INK='#1a1526',GOLD='#f2d684',FONT='Galmuri11,"Apple SD Gothic Neo",sans-serif';
 
 // ---- 밸런스 값: 여기만 바꿔도 게임 느낌이 달라져요 ----
 const HIT=4.5;          // 빨간 점 판정 반지름
@@ -121,7 +121,8 @@ const BOOM_AT=15,FISH_AT=25; // 부메랑, 폭탄 생선이 처음 나오는 초
 const BLAST=62;              // 폭탄 생선의 위험 반경 (빨간 원)
 const SKILL=['','일섬','월영참','흑묘난무']; // 단계별 기술 이름
 const BONUS=[0,1,3,6];       // 단계별 일섬 점수 배수: 모을수록 크게 터져요
-const PAL=[[1.06,1.04,1],[1.2,.98,.74],[1.25,.8,.74],[1.12,.8,1.2],[.72,.92,1.35]]; // 배율 단계마다 바뀌는 방 조명
+const PAL=[[1.05,1.02,.97],[1.17,.98,.77],[1.2,.83,.75],[1.1,.84,1.13],[.79,.95,1.22]]; // 배율 단계마다 바뀌는 방 조명
+const SATURATION=.62;    // 채도: 1이면 원래 색, 낮출수록 바랜 느낌
 const PIXEL=1.5;         // 픽셀 크기: 키우면 더 거칠고 레트로해져요
 
 // ---- 화면 ----
@@ -463,11 +464,14 @@ const room=new T3.Scene(),stage=new T3.Scene(),under=new T3.Scene(); // under: �
 const roomCam=new T3.PerspectiveCamera(42,1,.1,80),cam=new T3.PerspectiveCamera(40,1,60,2400);
 const FAR=900; // 무대 카메라 거리: z=0 평면이 게임 좌표와 정확히 일치
 const rt=new T3.WebGLRenderTarget(4,4,{minFilter:T3.NearestFilter,magFilter:T3.NearestFilter});
-const post=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:rt.texture},tint:{value:new T3.Vector3(1,1,1)}},
+const post=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:rt.texture},tint:{value:new T3.Vector3(1,1,1)},sat:{value:SATURATION},time:{value:0}},
   vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`varying vec2 u;uniform sampler2D t;uniform vec3 tint;
+  fragmentShader:`varying vec2 u;uniform sampler2D t;uniform vec3 tint;uniform float sat,time;
     float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
-    void main(){vec3 c=texture2D(t,u).rgb*tint;float d=b2(gl_FragCoord.xy*.5)*.25+b2(gl_FragCoord.xy);
+    void main(){vec3 c=texture2D(t,u).rgb*tint;
+    float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,sat);
+    c=c*vec3(.93,.89,.79)+vec3(.05,.042,.04);
+    c+=(fract(sin(dot(gl_FragCoord.xy+floor(time*10.)*7.3,vec2(12.99,78.23)))*43758.5)-.5)*.035;float d=b2(gl_FragCoord.xy*.5)*.25+b2(gl_FragCoord.xy);
     gl_FragColor=vec4(floor(c*22.+d)/22.,1.);}`});
 const postScene=new T3.Scene(),postCam=new T3.Camera();
 {const q=new T3.Mesh(new T3.PlaneGeometry(2,2),post);q.frustumCulled=false;postScene.add(q)}
@@ -812,7 +816,7 @@ function text(s,x,y,z,c,fix){
 function draw(){
   const start=mode==='start',dress=mode==='dress',alive=mode==='play'||mode==='pause',jolt=!calm.matches&&shake>.3;
   const jx=jolt?rnd(-shake,shake)*.5:0,jy=jolt?rnd(-shake,shake)*.5:0;
-  const goal=PAL[start||dress?0:Math.min(storm,4)];pal=pal.map((v,i)=>v+(goal[i]-v)*.07);post.uniforms.tint.value.set(...pal);
+  const goal=PAL[start||dress?0:Math.min(storm,4)];pal=pal.map((v,i)=>v+(goal[i]-v)*.07);post.uniforms.tint.value.set(...pal);post.uniforms.time.value=calm.matches?0:clock%60;
   if(start)playDemo();
   lens();moveCam();poseCat();poseGhosts();cam.position.set(W/2+jx,-H/2+jy,FAR);cam.quaternion.set(0,0,0,1);swingAll();
   {const on=ult&&ult.lv===2,e=on?1-(1-clamp(ult.t/.6,0,1))**3:1,z=Math.min(W*.95,H*.62);moon.material.opacity+=((on?1:0)-moon.material.opacity)*.22;moon.visible=moon.material.opacity>.02;
@@ -884,7 +888,7 @@ function draw(){
   if(ult&&ult.flash>.05&&!calm.matches){g.fillStyle=`rgba(255,255,255,${ult.flash*.6})`;g.fillRect(-W,-H,W*3,H*3)}
   if(alive&&!ult){
     if(gauge>=100){const n=Math.floor(gauge/100);g.fillStyle=GOLD;for(let i=0;i<n*3;i++){const a=(calm.matches?0:clock*4)+i*TAU/(n*3);g.fillRect(P.x+Math.cos(a)*48-3,P.y+Math.sin(a)*48-3,6,6)}}
-    if(mult>1){g.strokeStyle='#ffe15a';g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,GRAZE+12,-Math.PI/2,-Math.PI/2+TAU*clamp(hold/HOLD,0,1));g.stroke()}
+    if(mult>1){g.strokeStyle='#f2d684';g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,GRAZE+12,-Math.PI/2,-Math.PI/2+TAU*clamp(hold/HOLD,0,1));g.stroke()}
     g.fillStyle='#fff';g.beginPath();g.arc(P.x,P.y,HIT+1.5,0,TAU);g.fill();
     g.fillStyle='#f0261b';g.beginPath();g.arc(P.x,P.y,HIT,0,TAU);g.fill();
   }
