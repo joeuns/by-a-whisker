@@ -1,7 +1,7 @@
 :root{color-scheme:dark;--ink:#231d22;--box:#33439a;--gold:#f0b23c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#5a6b5c;color:#f3ead3;font:15px/1.6 Galmuri14,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#655f52;color:#f3ead3;font:15px/1.6 Galmuri14,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none}
 /* 브라운관 줄무늬 */
 #crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0a061c30 2px 3px),radial-gradient(#0000 58%,#1e140c60)}

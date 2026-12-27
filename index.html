@@ -118,7 +118,7 @@ function lens(){ // 고양이를 중심으로 확대 (고양이의 화면 위치
   cam.setViewOffset(W*L,H*L,x,y,LW/zoom,LH/zoom);roomCam.setViewOffset(LW,LH,x,y,LW/zoom,LH/zoom);
 }
 function size(){
-  const dpr=devicePixelRatio||1,w=innerWidth||1,h=innerHeight||1;
+  const dpr=devicePixelRatio||1,w=$('crt').clientWidth||innerWidth||1,h=$('crt').clientHeight||innerHeight||1; // #crt는 늘 화면을 꽉 채워요. X 같은 앱 속 브라우저는 innerHeight가 틀릴 때가 있어요
   U=Math.sqrt(w*h/(420*700)); W=w/U; H=h/U;   // 화면 크기가 달라도 난이도는 같게
   const ps=Math.max(1,Math.round(PIXEL*U*dpr)); // 저해상도 픽셀 하나 = 실제 픽셀 ps개
   L=U*dpr/ps;LW=Math.ceil(w*dpr/ps);LH=Math.ceil(h*dpr/ps);
@@ -786,6 +786,7 @@ function skillTip(lv){
 const LAG=.1; // 한 프레임에 흘려보낼 최대 시간. 이보다 더 끊기면(초당 10장 미만) 그만큼은 멈춘 걸로 쳐요
 function frame(n){
   const dt=clamp((n-last)/1000,.001,LAG);last=n;
+  if(resized){resized=false;size()} // 그리기 직전에 바꿔야 화면이 깜빡이지 않아요
   if(mode!=='pause'){
     clock+=dt;
     // 느린 기기도 게임 속도는 같게: 긴 프레임은 1/60초 이하로 나눠서 계산해요
@@ -808,7 +809,8 @@ function frame(n){
   $('bestline').textContent=taunt.vs&&mode!=='start'?taunt.vs.name+' '+taunt.vs.score.toLocaleString():best?'최고 '+best.toLocaleString():'';
   requestAnimationFrame(frame);
 }
-addEventListener('resize',size);
+let resized=false;addEventListener('resize',()=>resized=true);
+if(window.ResizeObserver)new ResizeObserver(()=>resized=true).observe($('crt')); // 앱 속 브라우저는 창이 커져도 resize를 안 알려주기도 해요
 size();gl.compile(room,roomCam);gl.compile(under,cam);gl.compile(stage,cam);show('start');requestAnimationFrame(frame);
 /*TEST*/
 }
