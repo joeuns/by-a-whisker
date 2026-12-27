@@ -2,7 +2,7 @@
 // 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의
 const HOUR=3600e3,TOP=50,MAXROWS=5000;
 const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
-const PER_SEC={mult:10,score:300};        // 조작 판별 기준. 테스트 봇의 최고치는 3.3과 75 (index.html의 점수 규칙을 바꾸면 같이 확인)
+const PER_SEC={mult:20,score:600};        // 조작 판별 기준. 테스트 봇의 최고치는 6.8과 189 (index.html의 점수 규칙을 바꾸면 같이 확인)
 const BAD=/시발|씨발|씨빨|시빨|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|좆|존나|개새|새끼|느금|니애미|니미|보지|자지|섹스|창녀|걸레년|한남충|김치녀|노무현|일베|fuck|shit|bitch|cunt|nigg|faggot|penis|vagina|porn|hitler/i;
 
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
