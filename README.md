@@ -35,6 +35,7 @@
 | `audio.js` | 효과음과 음악 재생 |
 | `rank.js` | 순위판 화면 |
 | `taunt.js` | 도발장: 기록을 링크로 보내고 도전받기 |
+| `settings.js` | 설정 화면: 소리 크기, 오류 문의 |
 | `share.jpg` | 링크 미리보기 그림 |
 | `docs/design.md` | 난이도, 점수, 기술 설계 |
 | `server/` | 순위 서버. 실행과 배포 방법은 [server/README.md](server/README.md) |

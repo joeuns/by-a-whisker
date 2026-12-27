@@ -1,5 +1,5 @@
 // 순위 서버 (Cloudflare Workers + D1). 게임 파일은 Cloudflare가 바로 보내고, /api/ 요청만 여기로 와요.
-// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호
+// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의
 const HOUR=3600e3,TOP=50,MAXROWS=5000;
 const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
 const PER_SEC={mult:10,score:300};        // 조작 판별 기준. 테스트 봇의 최고치는 3.3과 75 (index.html의 점수 규칙을 바꾸면 같이 확인)
@@ -77,6 +77,15 @@ const api={
     for(const x of boards.values())for(const r of x.rows)if(r.player===player)r.name=name;
     return{name};
   },
+  // 오류 문의: 한 사람은 하루 5개, 모두 합쳐 하루 300개까지
+  async report(env,b,now){
+    const player=playerOf(b.player),text=String(b.text??'').trim(),info=String(b.info??'').slice(0,900);
+    if(text.length<5||text.length>500)throw new Bad('text');
+    const n=await env.DB.prepare('SELECT COUNT(*) total,COALESCE(SUM(player=?),0) mine FROM reports WHERE at>?').bind(player,now-24*HOUR).first();
+    if(n.mine>=5||n.total>=300)throw new Bad('many',429);
+    await env.DB.prepare('INSERT INTO reports(at,player,text,info) VALUES(?,?,?,?)').bind(now,player,text,info).run();
+    return{sent:true};
+  },
   async board(env,b,now){
     const week=b.tab==='all'?'all':weekOf(now),bd=await board(env,week,now),player=b.player?playerOf(b.player):null;
     if(player&&!bd.rows.some(r=>r.player===player)){const r=await mine(env,week,player);if(r)put(bd,r)}
@@ -99,7 +108,7 @@ export default{
     if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'method'},405);
     try{
       if(env.LIMIT&&!(await env.LIMIT.limit({key:req.headers.get('cf-connecting-ip')||'local'})).success)throw new Bad('busy',429);
-      const text=await req.text();if(text.length>1000)throw new Bad('big',413);
+      const text=await req.text();if(text.length>(url.pathname==='/api/report'?4000:1000))throw new Bad('big',413);
       let b;try{b=JSON.parse(text)}catch{throw new Bad('json')}
       if(!b||typeof b!=='object')throw new Bad('json');
       return json(await run(env,b,Date.now()));
