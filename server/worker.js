@@ -87,7 +87,7 @@ const api={
 async function challenge(url,env){
   const page=await env.ASSETS.fetch(new URL('/',url)),score=+url.searchParams.get('s');let who='';
   try{who=cleanName(url.searchParams.get('n'))+'님의 도전장: '}catch{}
-  const title=Number.isSafeInteger(score)&&score>0?who+score.toLocaleString('en-US')+'점 넘어볼래냥?':'털끝 하나 차이';
+  const title=Number.isSafeInteger(score)&&score>0?who+score.toLocaleString('en-US')+'점, 넘을 수 있겠소?':'털끝 하나 차이';
   const set=v=>({element(e){e.setAttribute('content',v)}});
   return new HTMLRewriter().on('meta[property="og:title"]',set(title)).on('meta[property="og:image"]',set(url.origin+'/share.jpg')).transform(page);
 }

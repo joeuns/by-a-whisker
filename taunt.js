@@ -1,6 +1,6 @@
 // 도발장: 내 기록을 링크로 보내고(/vs?...), 받은 사람은 그 점수에 도전해요.
 // 링크에 이름, 점수, 멘트 번호, 고양이 차림이 다 들어 있어서 서버에 따로 저장하지 않아요
-const TAUNTS=['내 수염 한 올도 못 따라올걸냥?','이 점수, 뒷발로 냈다냥.','츄르 걸고 한 판 붙자냥!','통나무는 빠지라냥.','낮잠 자다가 낸 점수다냥.','무서우면 캣타워로 도망가라냥.','하품하면서 피했다냥. 하암.','꼬리 내리고 항복하라냥!']; // 순서를 바꾸면 이미 보낸 링크의 멘트도 바뀌어요. 새 멘트는 맨 뒤에
+const TAUNTS=['내 수염 한 올도 못 스칠 것이오.','이 점수, 뒷발로 냈소이다.','츄르를 걸고 승부를 청하오.','통나무는 물러가시오.','낮잠 자다 낸 점수외다.','두렵거든 캣타워로 도망치시오.','하품하며 피했소이다. 하암.','꼬리를 내리고 항복하시오.']; // 순서를 바꾸면 이미 보낸 링크의 멘트도 바뀌어요. 새 멘트는 맨 뒤에
 function gameTaunt($,look,myName){
   const ON=location.protocol.startsWith('http')&&!/claude/.test(location.hostname),num=n=>n.toLocaleString();
   let vs=read(),pick=0,mine=0,won=false,passed=false;
@@ -8,7 +8,7 @@ function gameTaunt($,look,myName){
     const q=new URLSearchParams(location.search),score=+q.get('s'),n=(q.get('n')||'').normalize('NFC').trim();
     if(!Number.isSafeInteger(score)||score<1)return null;
     const l=(q.get('l')||'').split('-'),o={};Object.keys(CAT_LOOKS).forEach((k,i)=>{if(l[i])o[k]=Array.isArray(CAT_LOOKS[k][1])?'#'+l[i]:l[i]});
-    return{score,name:/^[\p{L}\p{N} _.\-]{2,10}$/u.test(n)?n:'이름 모를 냥이',say:TAUNTS[+q.get('t')]||TAUNTS[0],look:catLook(o)};
+    return{score,name:/^[\p{L}\p{N} _.\-]{2,10}$/u.test(n)?n:'이름 모를 닌자',say:TAUNTS[+q.get('t')]||TAUNTS[0],look:catLook(o)};
   }
   function link(){
     const q=new URLSearchParams({s:mine,t:pick});if(myName())q.set('n',myName());
@@ -22,9 +22,9 @@ function gameTaunt($,look,myName){
   $('tauntBtn').onclick=()=>{$('tauntBtn').hidden=true;$('tauntCard').hidden=false;$('tauntSend').focus({preventScroll:true})};
   $('tauntNext').onclick=()=>{pick=(pick+1)%TAUNTS.length;draw()};
   $('tauntSend').onclick=async()=>{
-    const url=link(),text=(myName()?myName()+': ':'')+'“'+TAUNTS[pick]+'” '+num(mine)+'점 넘어볼래냥?',note=$('tauntNote');
+    const url=link(),text=(myName()?myName()+': ':'')+'“'+TAUNTS[pick]+'” '+num(mine)+'점, 넘을 수 있겠소?',note=$('tauntNote');
     if(navigator.share&&matchMedia('(pointer: coarse)').matches){ // 폰: 카톡 같은 앱을 고르는 창
-      try{await navigator.share({title:'털끝 하나 차이',text,url});note.textContent='도발장을 보냈다냥!';return}catch(e){if(e.name==='AbortError')return}
+      try{await navigator.share({title:'털끝 하나 차이',text,url});note.textContent='도발장을 날렸소이다!';return}catch(e){if(e.name==='AbortError')return}
     }
     try{await navigator.clipboard.writeText(text+'\n'+url);note.textContent='복사했어요! 친구에게 붙여넣으세요.'}
     catch{const i=document.createElement('input');i.readOnly=true;i.value=url;i.setAttribute('aria-label','도발장 링크');note.replaceChildren('이 링크를 복사해서 보내세요.',i);i.select()}
@@ -40,7 +40,7 @@ function gameTaunt($,look,myName){
       mine=score;const v=vs;won=!!v&&score>v.score;
       $('tauntBtn').textContent=won?'복수장 보내기':'도발장 보내기';$('tauntBtn').hidden=false;$('tauntCard').hidden=true;pick=Math.random()*TAUNTS.length|0;draw();
       if(won){vs=null;$('go').textContent='시작하기';try{history.replaceState(null,'','/')}catch{}} // 이겼으면 도전 끝
-      return won?v.name+'님을 이겼다냥!':v?v.name+'님까지 딱 '+num(v.score-score+1)+'점':'';
+      return won?v.name+'님을 꺾었소이다!':v?v.name+'님까지 딱 '+num(v.score-score+1)+'점':'';
     }
   };
 }
