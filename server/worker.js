@@ -5,7 +5,9 @@ const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
 const PER_SEC={mult:20,score:600};        // 조작 판별 기준. 테스트 봇의 최고치는 6.8과 189 (index.html의 점수 규칙을 바꾸면 같이 확인)
 const BAD=/시발|씨발|씨빨|시빨|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|좆|존나|개새|새끼|느금|니애미|니미|보지|자지|섹스|창녀|걸레년|한남충|김치녀|노무현|일베|fuck|shit|bitch|cunt|nigg|faggot|penis|vagina|porn|hitler/i;
 
-const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+// itch.io에 올린 게임도 순위를 같이 쓰도록 다른 주소에서 온 요청도 받아요. 로그인이나 쿠키가 없어서 열어둬도 괜찮아요
+const OPEN={'access-control-allow-origin':'*'};
+const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...OPEN}});
 class Bad extends Error{constructor(code,status=400){super(code);this.status=status}}
 // 한국 시간 월요일 0시에 새 주가 시작돼요
 export function weekOf(now){const d=new Date(now+9*HOUR);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
@@ -129,6 +131,7 @@ export default{
     const url=new URL(req.url);if((url.pathname==='/vs'||url.pathname==='/en')&&(req.method==='GET'||req.method==='HEAD'))return challenge(url,env);
     const run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
     if(!run)return json({error:'none'},404);
+    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...OPEN,'access-control-allow-methods':'POST','access-control-allow-headers':'content-type','access-control-max-age':'86400'}});
     if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'method'},405);
     try{
       if(env.LIMIT&&!(await env.LIMIT.limit({key:req.headers.get('cf-connecting-ip')||'local'})).success)throw new Bad('busy',429);

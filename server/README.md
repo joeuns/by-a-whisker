@@ -70,3 +70,8 @@ npx wrangler d1 execute by-a-whisker --remote --command "SELECT player,name,scor
 # 그 사람의 기록 모두 지우기
 npx wrangler d1 execute by-a-whisker --remote --command "DELETE FROM scores WHERE player='위에서 찾은 player'"
 ```
+
+## itch.io에 올리기
+
+`sh tools/itch.sh`를 실행하면 다운로드 폴더에 `by-a-whisker-itch.zip`이 생겨요. itch.io 게임 편집 화면에서 예전 ZIP을 지우고 새로 올리면 돼요.
+itch.io판도 by-a-whisker.com 서버에 연결해서 순위를 같이 써요. 그래서 서버를 바꿨으면 배포를 먼저 하고, 게임을 고칠 때마다 ZIP도 새로 올려야 해요.

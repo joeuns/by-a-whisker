@@ -13,7 +13,7 @@ function gameTaunt($,look,myName){
   function link(){
     const q=new URLSearchParams({s:mine,t:pick});if(LANG==='en')q.set('e',1); // e: 링크 미리보기를 영어로
     if(myName())q.set('n',myName());
-    q.set('l',Object.keys(CAT_LOOKS).map(k=>look[k].replace('#','')).join('-'));return location.origin+'/vs?'+q;
+    q.set('l',Object.keys(CAT_LOOKS).map(k=>look[k].replace('#','')).join('-'));return(HOME||location.origin)+'/vs?'+q;
   }
   const h=$('help'),intro=[...h.childNodes];
   if(vs){

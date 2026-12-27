@@ -1,5 +1,6 @@
 // 순위판: 서버(server/worker.js)와 주고받고 화면에 보여줘요.
 // 서버가 없거나(파일로 바로 열었을 때) 멈추면 순위 화면만 숨고 게임은 그대로 돼요
+const HOME=window.ITCH?'https://by-a-whisker.com':''; // itch.io에 올린 판(tools/itch.sh)은 원래 사이트의 서버를 써요
 function gameRank($,look,show){
   const LS={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
   const ON=location.protocol.startsWith('http')&&!/claude/.test(location.hostname);
@@ -7,7 +8,7 @@ function gameRank($,look,show){
   if(!/^[0-9a-f]{32}$/.test(player||'')){player=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');LS.set('paperthin-player',player)}
   const WHY={name:'이름은 2~10자, 글자와 숫자로 지어주세요.',badname:'이 이름은 쓸 수 없어요. 다른 이름으로 해주세요.',busy:'요청이 너무 많아요. 잠시 뒤에 다시 해주세요.',score:'이 기록은 순위에 올릴 수 없어요.',run:'이 기록은 순위에 올릴 수 없어요.',old:'너무 오래된 판이라 순위에 올릴 수 없어요.'};
   async function call(path,o={}){
-    const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({player,...o}),signal:AbortSignal.timeout(6000)});
+    const r=await fetch(HOME+'/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({player,...o}),signal:AbortSignal.timeout(6000)});
     const b=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(b.error),{code:b.error});return b;
   }
   const why=e=>tt(WHY[e.code]||'순위 서버에 연결하지 못했어요. 게임은 계속할 수 있어요.'),num=n=>n.toLocaleString();
@@ -81,6 +82,6 @@ function gameRank($,look,show){
   };
   for(const k of ['week','all'])$('tab-'+k).onclick=()=>load(k);
   $('boardClose').onclick=close;$('rankBtn').onclick=()=>open('start');$('rankBtn2').onclick=()=>open('over');
-  if(ON)call('board',{tab:'week',visit:true,vs:!!new URLSearchParams(location.search).get('s'),from:location.search.slice(1).split(/[=&]/)[0]}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
+  if(ON)call('board',{tab:'week',visit:true,vs:!!new URLSearchParams(location.search).get('s'),from:HOME?'itch':location.search.slice(1).split(/[=&]/)[0]}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
   return{begin,finish,close,call,on:ON,get name(){return name}};
 }
