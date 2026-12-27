@@ -161,16 +161,18 @@ let ac,muted=false;
 try{muted=localStorage.getItem('paperthin-mute')==='1'}catch{}
 function audio(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()?.catch?.(()=>{});if(!music.src)playMusic()}catch{}}
 // 배경음악: 곡은 bgm.js. 상황마다 [크기, 고음 자르기(Hz), 빠르기]를 바꿔요
-const BGM_VOL=.34,MIX={mute:[0,2000,1],menu:[.6,1500,1],play:[1,15000,1],slow:[.85,650,.55],pause:[.35,380,1],dead:[.6,420,.4],over:[.45,800,1]};
-const music={buf:null,src:null,state:''};
-renderBgm().then(b=>{music.buf=b;if(ac&&!music.src)playMusic()}).catch(e=>console.warn('BGM을 만들지 못했어요',e));
+const BGM_VOL=.34,MIX={mute:[0,2000,1],menu:[.75,6000,1],play:[1,15000,1],slow:[.85,650,.55],pause:[.35,380,1],dead:[.6,420,.4],over:[.45,800,1]};
+const music={bufs:{},song:'',src:null,state:''},songNow=()=>mode==='start'||mode==='dress'?'sneak':'pop'; // 첫 화면과 플레이 곡
+(async()=>{for(const k of ['sneak','pop']){music.bufs[k]=await renderBgm(BGM_SONGS[k]);if(ac&&!music.src)playMusic()}})().catch(e=>console.warn('BGM을 만들지 못했어요',e));
 function playMusic(){
-  if(!ac||!music.buf)return;
+  const k=songNow(),b=music.bufs[k];if(!ac||!b)return;
   if(!music.vol){music.vol=ac.createGain();music.vol.gain.value=0;music.cut=ac.createBiquadFilter();music.cut.type='lowpass';music.cut.frequency.value=1500;music.cut.connect(music.vol).connect(ac.destination)}
-  music.src?.stop();const s=music.src=ac.createBufferSource();s.buffer=music.buf;s.loop=true;s.connect(music.cut);s.start();music.state='';
+  const n=ac.currentTime;if(music.src){music.fade.gain.setTargetAtTime(0,n,.05);music.src.stop(n+.3)} // 앞 곡은 빠르게 사라지기
+  const s=music.src=ac.createBufferSource();music.fade=ac.createGain();s.buffer=b;s.loop=true;s.connect(music.fade).connect(music.cut);s.start();music.state='';music.song=k;
 }
 for(const n of ['pointerup','click','keydown'])addEventListener(n,()=>{if(!music.src||ac?.state!=='running')audio()}); // 처음 누르는 순간 음악 시작
 function mixMusic(){
+  if(music.src&&music.song!==songNow()&&music.bufs[songNow()])playMusic();
   const st=muted?'mute':mode==='start'||mode==='dress'?'menu':mode==='play'?(ts<.6&&!ult?'slow':'play'):mode;
   if(!music.src||st===music.state)return;music.state=st;
   const [v,f,k]=MIX[st]||MIX.over,n=ac.currentTime,q=st==='slow'?.05:.12;
