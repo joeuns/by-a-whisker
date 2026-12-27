@@ -162,8 +162,9 @@ try{muted=localStorage.getItem('paperthin-mute')==='1'}catch{}
 function audio(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()?.catch?.(()=>{});if(!music.src)playMusic()}catch{}}
 // 배경음악: 곡은 bgm.js. 상황마다 [크기, 고음 자르기(Hz), 빠르기]를 바꿔요
 const BGM_VOL=.34,MIX={mute:[0,2000,1],menu:[.75,6000,1],play:[1,15000,1],slow:[.85,650,.55],pause:[.35,380,1],dead:[.6,420,.4],over:[.45,800,1]};
-const music={bufs:{},song:'',src:null,state:''},songNow=()=>mode==='start'||mode==='dress'?'sneak':'pop'; // 첫 화면과 플레이 곡
-(async()=>{for(const k of ['sneak','pop']){music.bufs[k]=await renderBgm(BGM_SONGS[k]);if(ac&&!music.src)playMusic()}})().catch(e=>console.warn('BGM을 만들지 못했어요',e));
+const FIGHT=['pop','meow'];let round=-1; // 플레이 곡: 한 판마다 번갈아 나와요
+const music={bufs:{},song:'',src:null,state:''},songNow=()=>mode==='start'||mode==='dress'?'sneak':FIGHT[round%FIGHT.length];
+(async()=>{for(const k of ['sneak',...FIGHT]){music.bufs[k]=await renderBgm(BGM_SONGS[k]);if(ac&&!music.src)playMusic()}})().catch(e=>console.warn('BGM을 만들지 못했어요',e));
 function playMusic(){
   const k=songNow(),b=music.bufs[k];if(!ac||!b)return;
   if(!music.vol){music.vol=ac.createGain();music.vol.gain.value=0;music.cut=ac.createBiquadFilter();music.cut.type='lowpass';music.cut.frequency.value=1500;music.cut.connect(music.vol).connect(ac.destination)}
@@ -359,7 +360,7 @@ function paperThin(b){
 // ---- 흐름 ----
 const show=id=>{for(const i of ['start','pause','over','dress'])$(i).hidden=i!==id;$('test').hidden=mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
-  audio();playMusic();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
+  audio();round++;music.song='';B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
   P.x=P.tx=W/2;P.y=P.ty=H*.68;
   mode='play';show();document.activeElement?.blur();

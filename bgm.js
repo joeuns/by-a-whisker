@@ -22,7 +22,7 @@ const BGM_SONGS={
     {drum:'duel',lead:'sham',duo:1,up:1,pad:1,brass:1,koto:'x.xxx.xxx.xxx.xx',bars:[
       ['Am','A5 . A5 B5 C6 . A5 .'],['G','B5 . G5 . D5 . G5 .'],['F','A5 . F5 E5 C5 . F5 .'],['E','E5 . F5 . G#5 . B5 .'],
       ['Am','C6 . C6 B5 A5 . E5 .'],['F','F5 . A5 . C6 . A5 .'],['Dm','D6 . C6 A5 F5 . A5 .'],['E','B5 . G#5 . E5 . B4 .']]}]},
-  pop:{name:'냥닌자 출동',info:'플레이 곡. 큰북과 샤미센으로 달리다가, 숨을 고르고, 조를 올려서 터뜨려요',bpm:186,swing:.5,gate:.7,scale:'C D E G A',sections:[
+  pop:{name:'냥닌자 출동',info:'플레이 곡 1. 큰북과 샤미센으로 달리다가, 숨을 고르고, 조를 올려서 터뜨려요',bpm:186,swing:.5,gate:.7,scale:'C D E G A',sections:[
     {drum:'run',lead:'sham',gallop:1,pad:.6,koto:'x.xx.x.xx.xx.x.x',bars:[
       ['F','C5 . A5 . A5 G5 A5 .'],['G','G5 . D5 . D5 E5 G5 .'],['Em','G5 . E5 . B4 D5 E5 .'],['Am','C5 D5 E5 . A5 . . .'],
       ['F','C5 . A5 . A5 G5 C6 .'],['G','D6 . C6 A5 G5 . D5 .'],['C','E5 - G5 . C6 - G5 .'],['C','E5 . D5 . C5 . . .']]},
@@ -38,7 +38,7 @@ const BGM_SONGS={
     {drum:'duel',lead:'sham',gallop:1,trem:1,key:2,duo:1,up:1,pad:1,brass:1,koto:'xxxxxxxxxxxxxxxx',meow:[0,6,0,6,0,6,0,0],bars:[
       ['C','E6 . D6 C6 G5 . C6 .'],['G','D6 . C6 A5 G5 . D5 .'],['Am','C6 . A5 G5 E5 . A5 .'],['Em','G5 . E5 D5 B4 . E5 .'],
       ['F','A5 . G5 A5 C6 . F5 .'],['C','G5 . E5 D5 C5 . G5 .'],['Dm','A5 . D6 C6 A5 . F5 .'],['G','G5 . B5 . D6 . B5 .']]}]},
-  meow:{name:'야옹 퐁퐁',info:'냥닌자 출동 3번째 부분이 주제예요. 야옹과 퐁퐁이 주고받다가 고양이들이 직접 노래해요',bpm:180,swing:.54,gate:.6,scale:'C D E G A',sections:[
+  meow:{name:'야옹 퐁퐁',info:'플레이 곡 2. 냥닌자 출동과 번갈아 나와요. 야옹과 퐁퐁이 주고받다가 고양이들이 직접 노래해요',bpm:180,swing:.54,gate:.6,scale:'C D E G A',sections:[
     {drum:'fest',lead:'sham',oom:1,trem:1,pad:.4,koto:'..x...x...x...x.',
       fx:['.......p','.......p','.......p','.....M.p','.......p','.......p','.......p','.....p.P'],bars:[
       ['Am','A4 . A4 C5 E5 . C5 .'],['Em','B4 . B4 D5 E5 . G5 .'],['F','A4 . C5 D5 A5 . C5 .'],['C','G5 . E5 D5 C5 . . .'],
