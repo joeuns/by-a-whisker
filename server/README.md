@@ -53,7 +53,7 @@ npx wrangler d1 execute by-a-whisker --remote --command "SELECT day,SUM(n*(k='vi
 | `new` (표에서는 `fresh`) | 그중 처음 해보는 사람 수 |
 | `play` | 시작한 판 수 |
 | `duel` | 도발장 링크로 연 횟수 |
-| `from-x` 등 | 홍보 링크로 연 횟수. `by-a-whisker.com/?x`처럼 주소 뒤에 표시를 붙여요. 쓸 수 있는 표시는 `worker.js`의 `FROM`에 있어요 |
+| `from-x` 등 | 홍보 링크로 연 횟수. `by-a-whisker.com/?x`처럼 주소 뒤에 표시를 붙여요. 쓸 수 있는 표시는 `worker.js`의 `FROM`에 있어요. 영어로 홍보할 때는 `by-a-whisker.com/en?reddit`처럼 `/en`을 써요 (미리보기도 영어) |
 
 브라우저가 알려주는 값이라 정확한 통계보다는 흐름을 보는 용도예요.
 나라, 기기 종류, 들어온 사이트는 Cloudflare의 Web Analytics에서 봐요 (Add a site → by-a-whisker.com, 코드는 필요 없어요).

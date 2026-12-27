@@ -8,27 +8,28 @@ function gameTaunt($,look,myName){
     const q=new URLSearchParams(location.search),score=+q.get('s'),n=(q.get('n')||'').normalize('NFC').trim();
     if(!Number.isSafeInteger(score)||score<1)return null;
     const l=(q.get('l')||'').split('-'),o={};Object.keys(CAT_LOOKS).forEach((k,i)=>{if(l[i])o[k]=Array.isArray(CAT_LOOKS[k][1])?'#'+l[i]:l[i]});
-    return{score,name:/^[\p{L}\p{N} _.\-]{2,10}$/u.test(n)?n:'이름 모를 닌자',say:TAUNTS[+q.get('t')]||TAUNTS[0],look:catLook(o)};
+    return{score,name:/^[\p{L}\p{N} _.\-]{2,10}$/u.test(n)?n:tt('이름 모를 닌자'),say:tt(TAUNTS[+q.get('t')]||TAUNTS[0]),look:catLook(o)};
   }
   function link(){
-    const q=new URLSearchParams({s:mine,t:pick});if(myName())q.set('n',myName());
+    const q=new URLSearchParams({s:mine,t:pick});if(LANG==='en')q.set('e',1); // e: 링크 미리보기를 영어로
+    if(myName())q.set('n',myName());
     q.set('l',Object.keys(CAT_LOOKS).map(k=>look[k].replace('#','')).join('-'));return location.origin+'/vs?'+q;
   }
   const h=$('help'),intro=[...h.childNodes];
   if(vs){
-    const b=document.createElement('b'),m=document.createElement('small');b.textContent=vs.name+'님의 도전장!';
-    m.textContent=num(vs.score)+'점을 넘으면 승리! 표창은 피하지 말고 아슬아슬하게 스치세요.';h.replaceChildren(b,'“'+vs.say+'”',document.createElement('br'),m);$('go').textContent='도전하기';
+    const b=document.createElement('b'),m=document.createElement('small');b.textContent=tt('{0}님의 도전장!',vs.name);
+    m.textContent=tt('{0}점을 넘으면 승리! 표창은 피하지 말고 아슬아슬하게 스치세요.',num(vs.score));h.replaceChildren(b,'“'+vs.say+'”',document.createElement('br'),m);$('go').textContent=tt('도전하기');
   }
-  const draw=()=>{$('tauntSay').textContent='“'+TAUNTS[pick]+'”';$('tauntNote').textContent=''};
+  const draw=()=>{$('tauntSay').textContent='“'+tt(TAUNTS[pick])+'”';$('tauntNote').textContent=''};
   $('tauntBtn').onclick=()=>{$('tauntBtn').hidden=true;$('tauntCard').hidden=false;$('tauntSend').focus({preventScroll:true})};
   $('tauntNext').onclick=()=>{pick=(pick+1)%TAUNTS.length;draw()};
   $('tauntSend').onclick=async()=>{
-    const url=link(),text=(myName()?myName()+': ':'')+'“'+TAUNTS[pick]+'” '+num(mine)+'점, 넘을 수 있겠소?',note=$('tauntNote');
+    const url=link(),text=(myName()?myName()+': ':'')+'“'+tt(TAUNTS[pick])+'” '+tt('{0}점, 넘을 수 있겠소?',num(mine)),note=$('tauntNote');
     if(navigator.share&&matchMedia('(pointer: coarse)').matches){ // 폰: 카톡 같은 앱을 고르는 창
-      try{await navigator.share({title:'털끝 하나 차이',text,url});note.textContent='도발장을 날렸소이다!';return}catch(e){if(e.name==='AbortError')return}
+      try{await navigator.share({title:tt('털끝 하나 차이'),text,url});note.textContent=tt('도발장을 날렸소이다!');return}catch(e){if(e.name==='AbortError')return}
     }
-    try{await navigator.clipboard.writeText(text+'\n'+url);note.textContent='복사했어요! 친구에게 붙여넣으세요.'}
-    catch{const i=document.createElement('input');i.readOnly=true;i.value=url;i.setAttribute('aria-label','도발장 링크');note.replaceChildren('이 링크를 복사해서 보내세요.',i);i.select()}
+    try{await navigator.clipboard.writeText(text+'\n'+url);note.textContent=tt('복사했어요! 친구에게 붙여넣으세요.')}
+    catch{const i=document.createElement('input');i.readOnly=true;i.value=url;i.setAttribute('aria-label',tt('도발장 링크'));note.replaceChildren(tt('이 링크를 복사해서 보내세요.'),i);i.select()}
   };
   return{
     get vs(){return vs},
@@ -39,9 +40,9 @@ function gameTaunt($,look,myName){
     finish(score,cheat){
       $('taunt').hidden=!ON||cheat||score<1;if(cheat)return'';
       mine=score;const v=vs;won=!!v&&score>v.score;
-      $('tauntBtn').textContent='친구에게 '+(won?'복수장':'도발장')+' 보내기';$('tauntBtn').hidden=false;$('tauntCard').hidden=true;pick=Math.random()*TAUNTS.length|0;draw();
-      if(won){vs=null;$('go').textContent='시작하기';h.replaceChildren(...intro);try{history.replaceState(null,'','/')}catch{}} // 이겼으면 도전 끝
-      return won?v.name+'님을 꺾었소이다!':v?v.name+'님까지 딱 '+num(v.score-score+1)+'점':'';
+      $('tauntBtn').textContent=tt(won?'친구에게 복수장 보내기':'친구에게 도발장 보내기');$('tauntBtn').hidden=false;$('tauntCard').hidden=true;pick=Math.random()*TAUNTS.length|0;draw();
+      if(won){vs=null;$('go').textContent=tt('시작하기');h.replaceChildren(...intro);try{history.replaceState(null,'','/')}catch{}} // 이겼으면 도전 끝
+      return won?tt('{0}님을 꺾었소이다!',v.name):v?tt('{0}님까지 딱 {1}점',v.name,num(v.score-score+1)):'';
     }
   };
 }

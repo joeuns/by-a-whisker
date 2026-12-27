@@ -1,0 +1,57 @@
+// 영어 화면. 코드에는 한국어를 그대로 쓰고, 영어로 볼 때만 아래 사전에서 바꿔요.
+// 새 문구를 넣을 때: 코드에는 tt('최고 {0}',점수)처럼 쓰고, 같은 한국어를 EN에 추가해요. 사전에 없으면 한국어가 그대로 나와요
+const LANG=(()=>{ // 직접 고른 언어 → 영어 홍보 주소(/en) → 브라우저 언어 순서로 정해요
+  try{const v=localStorage.getItem('paperthin-lang');if(v==='ko'||v==='en')return v}catch{}
+  return location.pathname==='/en'||!/^ko\b/i.test(navigator.language||'ko')?'en':'ko';
+})();
+const EN={
+  // 화면
+  '털끝 하나 차이':'By a Whisker','게임 화면':'Game screen','설정':'Settings','멈춤':'Pause','순위판':'Leaderboard',
+  '피하지 말고, 스쳐라!':"Don't dodge. Graze!",'표창이 가까이 스칠수록 점수가 폭등해요.':'The closer the shuriken, the bigger the score.',
+  '이동: 마우스, 드래그, 방향키 / 필살기: 클릭':'Move: mouse, drag or arrow keys / Special: click',
+  '시작하기':'Play','꾸미기':'Dress up','고양이 꾸미기':'Dress up the cat','랜덤':'Random','완료':'Done','테스트: 기술 충전 (T)':'Test: charge (T)',
+  '잠깐 멈췄어요':'Paused','계속하기':'Resume','배경음악':'Music','효과음':'Sound','끔':'Off','닫기':'Close',
+  '개발 닌자에게 오류 문의':'Report a bug to the dev ninja','어떤 화면에서 무슨 일이 있었는지 적어주세요.':'What happened, and on which screen?',
+  '기기 종류, 화면 크기, 오류 정보가 함께 전달돼요.':'Your device type, screen size and error details are sent too.','보내기':'Send',
+  '최고 배율':'Top combo','털끝 하나':'By a whisker','버틴 시간':'Survived','친구에게 도발장 보내기':'Taunt a friend','친구에게 복수장 보내기':'Send your revenge','다른 말로':'Another line',
+  '다시 하기':'Play again','홈으로':'Home','이번 주':'This week','전체':'All time','순위':'Ranking','내 순위':'My rank','이름 바꾸기':'Rename',
+  '3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.':"Couldn't load the 3D engine. Check your connection and refresh.",
+  // 플레이
+  '일섬':'Flash Cut','월영참':'Moon Slash','백묘난무':'White Cat Frenzy','흑묘난무':'Black Cat Frenzy','회묘난무':'Gray Cat Frenzy','도묘난무':'Pink Cat Frenzy','적묘난무':'Red Cat Frenzy',
+  '갈묘난무':'Brown Cat Frenzy','황묘난무':'Golden Cat Frenzy','녹묘난무':'Green Cat Frenzy','청묘난무':'Blue Cat Frenzy','자묘난무':'Purple Cat Frenzy',
+  '되돌아온다!':'It comes back!','폭탄 생선!':'Bomb fish!','배율 {0} 돌파!':'Combo ×{0}!','{0} 준비!':'{0} ready!',
+  '사냥 시간! 몸을 던져라!':'Hunt time! Ram them!','사냥 끝! {0}개 +{1}':'{0} hunted! +{1}','찍!':'Squeak!','회 떴다!':'Sashimi!',
+  '{0}개 베기 +{1}':'{0} cut +{1}','허공을 갈랐다…':'Only cut the air…','표창이 느려진다!':'Shuriken slowed!','털끝 하나!':'By a whisker!','털끝 하나! +{0}':'By a whisker! +{0}','{0}님 추월!':'You passed {0}!',
+  '여기를 눌러 발동!':'Tap here to strike!','클릭해서 발동!':'Click to strike!','가득 찼어요! {0}':'Fully charged! {0}',
+  '사냥 시간! {0}개':'Hunt time! {0} cut','{0} 최대!':'{0}!','{0} 발동!':'{0}!','참으면 {0} ×3 · {1}':'Save up: {0} ×3 · {1}','참으면 {0} ×6 + 사냥 · {1}':'Save up: Frenzy ×6 · {1}','점수 ×6 + 사냥 시간':'Score ×6 + Hunt time',
+  // 결과
+  '테스트 판 (기록 안 됨)':'Test run (not recorded)','신기록이에요!':'New record!','첫 기록이에요!':'Your first record!','신기록까지 딱 {0}점':'Just {0} short of your record','통나무였습니다':'It was just a log',
+  '가장 아슬아슬했던 틈 {0}mm':'Closest call: {0} mm','더 가까이 스쳐야 점수가 터져요':'Graze closer to make the score explode','{0}번':'{0}','{0}초':'{0}s','최고 {0}':'Best {0}',
+  // 꾸미기
+  '털 색':'Fur','눈 색':'Eyes','옷 색':'Outfit','띠 색':'Sash','머리':'Head','얼굴':'Face','목':'Neck','무기':'Weapon','없음':'None','직접 고르기':'Pick a color',
+  '머리띠':'Headband','삿갓':'Straw hat','왕관':'Crown','리본':'Bow','생선':'Fish','주먹밥':'Rice ball','벚꽃':'Blossom','병아리':'Chick',
+  '선글라스':'Shades','동글 안경':'Glasses','안대':'Eyepatch','복면':'Mask','여우 가면':'Fox mask','반창고':'Bandage','풀잎':'Leaf',
+  '목도리':'Scarf','방울':'Bell','망토':'Cape','염주':'Beads','보따리':'Bundle','칼':'Sword','대파':'Leek','뒤집개':'Spatula','낚싯대':'Fishing rod','붓':'Brush',
+  // 순위
+  '이름은 2~10자, 글자와 숫자로 지어주세요.':'Use 2–10 letters or numbers.','이 이름은 쓸 수 없어요. 다른 이름으로 해주세요.':"That name isn't allowed. Try another.",'요청이 너무 많아요. 잠시 뒤에 다시 해주세요.':'Too many requests. Try again in a moment.',
+  '이 기록은 순위에 올릴 수 없어요.':"This score can't be ranked.",'너무 오래된 판이라 순위에 올릴 수 없어요.':"This run is too old to be ranked.",'순위 서버에 연결하지 못했어요. 게임은 계속할 수 있어요.':"Couldn't reach the leaderboard. You can keep playing.",
+  '순위 확인 중…':'Checking your rank…','올리기':'Submit','이번 주 {0}위 기록이에요!':"That's #{0} this week!",'{0}점을 순위판에 남길 이름을 지어주세요.':'Pick a name to post your {0} points.',
+  '이름 (2~10자)':'Name (2–10)','순위판에 남길 이름':'Name for the leaderboard','이번 주 1위예요!':"You're #1 this week!",'이번 주 {0}위':'#{0} this week','이번 주 {0}위 (상위 {1}%)':'#{0} this week (top {1}%)',
+  '바로 위 ‘{0}’ 기록까지 딱 {1}점!':'Just {1} points to pass “{0}”!','이 자리를 지켜보세요.':'Now defend your throne.','불러오는 중…':'Loading…',
+  '매주 월요일 0시에 새로 시작해요.':'Resets every Monday, 00:00 Korea time.','지금까지의 모든 기록이에요.':'Every record so far.','아직 기록이 없어요. 첫 번째 주인공이 되어보세요!':'No records yet. Be the first!','바꾸기':'Change',
+  // 도발장
+  '내 수염 한 올도 못 스칠 것이오.':'Thou shalt not graze even one whisker of mine.','이 점수, 뒷발로 냈소이다.':'This score? I did it with my hind paws.','츄르를 걸고 승부를 청하오.':'I wager my finest cat treat. Face me!','통나무는 물러가시오.':'Begone, thou wooden log.',
+  '낮잠 자다 낸 점수외다.':'I scored this betwixt two naps.','두렵거든 캣타워로 도망치시오.':'If thou art afraid, flee to thy cat tree.','하품하며 피했소이다. 하암.':'I yawned as I dodged. Yaaawn.','꼬리를 내리고 항복하시오.':'Tuck thy tail and surrender.',
+  '이름 모를 닌자':'A nameless ninja','{0}님의 도전장!':'{0} challenges you!','{0}점을 넘으면 승리! 표창은 피하지 말고 아슬아슬하게 스치세요.':"Beat {0} points to win! Don't dodge the shuriken, graze them.",'도전하기':'Accept',
+  '{0}점, 넘을 수 있겠소?':'{0} points. Canst thou beat it?','도발장을 날렸소이다!':'Thy taunt hath flown!','복사했어요! 친구에게 붙여넣으세요.':'Copied! Paste it to a friend.','도발장 링크':'Taunt link','이 링크를 복사해서 보내세요.':'Copy this link and send it.',
+  '{0}님을 꺾었소이다!':'Thou hast bested {0}!','{0}님까지 딱 {1}점':'Just {1} short of {0}',
+  // 문의
+  '조금만 더 자세히 적어주세요. (5자 이상)':'Please add a bit more detail. (5+ characters)','오늘은 문의를 많이 보내셨어요. 내일 다시 보내주세요.':"You've sent a lot of reports today. Please try again tomorrow.",'보내는 중…':'Sending…',
+  '꾹! 보냈어요. 알려줘서 고마워요!':'Paw-stamped and sent. Thank you!','보내지 못했어요. 적은 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.':"Couldn't send it. Your text is still here, so try again in a moment."
+};
+const tt=(s,...v)=>((LANG==='en'&&EN[s])||s).replace(/\{(\d)\}/g,(_,i)=>v[i]);
+if(LANG==='en'){ // index.html에 적힌 글자 바꾸기 (이 파일은 화면 요소 뒤, 다른 스크립트보다 먼저 불러와요)
+  document.documentElement.lang='en';document.title=tt('털끝 하나 차이');
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(EN[k])n.data=n.data.replace(k,()=>EN[k])}
+  for(const a of ['aria-label','title','placeholder'])for(const e of document.querySelectorAll('['+a+']'))e.setAttribute(a,tt(e.getAttribute(a)));
+}

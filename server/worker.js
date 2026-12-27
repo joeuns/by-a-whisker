@@ -63,7 +63,7 @@ async function mail(env,text,info){
 }
 
 // 이용 숫자 세기: 날짜별 횟수만 더하고 누구인지는 남기지 않아요. 실패해도 게임에는 영향이 없어요
-const FROM=['x','insta','threads','youtube','kakao','blog']; // 홍보 링크 표시: by-a-whisker.com/?x
+const FROM=['x','insta','threads','youtube','kakao','blog','reddit','itch']; // 홍보 링크 표시: by-a-whisker.com/?x
 function count(env,ctx,now,keys){
   const day=new Date(now+9*HOUR).toISOString().slice(0,10),q=env.DB.prepare('INSERT INTO stats VALUES(?,?,1) ON CONFLICT(day,k) DO UPDATE SET n=n+1');
   ctx.waitUntil(env.DB.batch(keys.filter(Boolean).map(k=>q.bind(day,k))).catch(e=>console.error('stats',e)));
@@ -113,17 +113,20 @@ const api={
     return{top:bd.rows.slice(0,TOP).map((r,i)=>pub(r,i,player)),total:bd.rows.length,me:player&&standing(bd,player)};
   }
 };
-// 도발장 링크(/vs): 게임은 똑같고, 카톡 같은 곳에 뜨는 미리보기만 바꿔요
+// 도발장 링크(/vs)와 영어 홍보 주소(/en): 게임은 똑같고, 카톡이나 레딧 같은 곳에 뜨는 미리보기만 바꿔요
 async function challenge(url,env){
+  const en=url.pathname==='/en'||url.searchParams.has('e');
   const page=await env.ASSETS.fetch(new URL('/',url)),score=+url.searchParams.get('s');let who='';
-  try{who=cleanName(url.searchParams.get('n'))+'님의 도전장: '}catch{}
-  const title=Number.isSafeInteger(score)&&score>0?who+score.toLocaleString('en-US')+'점, 넘을 수 있겠소?':'털끝 하나 차이';
+  try{who=cleanName(url.searchParams.get('n'))+(en?' challenges you: ':'님의 도전장: ')}catch{}
+  const title=Number.isSafeInteger(score)&&score>0?who+score.toLocaleString('en-US')+(en?' points. Canst thou beat it?':'점, 넘을 수 있겠소?'):en?'By a Whisker':'털끝 하나 차이';
   const set=v=>({element(e){e.setAttribute('content',v)}});
-  return new HTMLRewriter().on('meta[property="og:title"]',set(title)).on('meta[property="og:image"]',set(url.origin+'/share.jpg')).transform(page);
+  const r=new HTMLRewriter().on('meta[property="og:title"]',set(title)).on('meta[property="og:image"]',set(url.origin+(en?'/share-en.jpg':'/share.jpg')));
+  if(en)r.on('meta[property="og:description"]',set("Don't dodge. Graze! A ninja cat game about almost getting hit.")).on('title',{element(e){e.setInnerContent('By a Whisker')}}).on('html',{element(e){e.setAttribute('lang','en')}});
+  return r.transform(page);
 }
 export default{
   async fetch(req,env,ctx){
-    const url=new URL(req.url);if(url.pathname==='/vs'&&(req.method==='GET'||req.method==='HEAD'))return challenge(url,env);
+    const url=new URL(req.url);if((url.pathname==='/vs'||url.pathname==='/en')&&(req.method==='GET'||req.method==='HEAD'))return challenge(url,env);
     const run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
     if(!run)return json({error:'none'},404);
     if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'method'},405);

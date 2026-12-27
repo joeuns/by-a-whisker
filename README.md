@@ -35,9 +35,10 @@
 | `audio.js` | 효과음과 음악 재생 |
 | `rank.js` | 순위판 화면 |
 | `taunt.js` | 도발장: 기록을 링크로 보내고 도전받기 |
-| `settings.js` | 설정 화면: 소리 크기, 오류 문의 |
+| `settings.js` | 설정 화면: 소리 크기, 언어, 오류 문의 |
+| `lang.js` | 영어 사전과 언어 고르기 |
 | `favicon.ico`, `icon.png`, `icon-home.png` | 탭 아이콘, 폰 홈 화면 아이콘 |
-| `share.jpg` | 링크 미리보기 그림 |
+| `share.jpg`, `share-en.jpg` | 링크 미리보기 그림 |
 | `docs/design.md` | 난이도, 점수, 기술 설계 |
 | `server/` | 순위 서버. 실행과 배포 방법은 [server/README.md](server/README.md) |
 | `cat.js` | 고양이 모델. 생김새는 `CAT_SHAPE` 숫자로 조절 |

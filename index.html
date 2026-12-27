@@ -41,6 +41,7 @@
     <h2>설정</h2>
     <label class="vol"><span>배경음악</span><input type="range" id="volBgm" min="0" max="100" step="10"><b id="volBgmNow"></b></label>
     <label class="vol"><span>효과음</span><input type="range" id="volSfx" min="0" max="100" step="10"><b id="volSfxNow"></b></label>
+    <button id="langBtn" class="sub" type="button"></button>
     <form id="report">
       <label for="reportText">개발 닌자에게 오류 문의</label>
       <textarea id="reportText" rows="3" maxlength="500" placeholder="어떤 화면에서 무슨 일이 있었는지 적어주세요."></textarea>
@@ -74,6 +75,7 @@
     <div class="row"><button id="boardClose">닫기</button><button id="rename" class="sub" hidden>이름 바꾸기</button></div>
   </div>
 </section>
+<script src="lang.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="cat.js"></script>
 <script src="dojo.js"></script>
@@ -84,7 +86,7 @@
 <script src="settings.js"></script>
 <script>
 {
-if(!window.THREE)document.getElementById('help').textContent='3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
+if(!window.THREE)document.getElementById('help').textContent=tt('3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const DEV=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$|claude/.test(location.hostname);
@@ -102,7 +104,7 @@ const STORMS=[15,40,80,150]; // 방 조명이 바뀌는 배율 (이후 100마다
 const FILL=9,FILLTHIN=25;    // 스침 / 털끝 하나로 차는 일섬 게이지 (100 = 1단계, 최대 3단계)
 const BOOM_AT=15,FISH_AT=25; // 부메랑, 폭탄 생선이 처음 나오는 초
 const BLAST=62;              // 폭탄 생선의 위험 반경 (빨간 원)
-const SKILL=['','일섬','월영참','백묘난무']; // 단계별 기술 이름. 3단계는 털색에 따라 바뀌어요 (흑묘난무, 백묘난무...)
+const SKILL=['','일섬','월영참','백묘난무'].map(s=>tt(s)); // 단계별 기술 이름. 3단계는 털색에 따라 바뀌어요 (흑묘난무, 백묘난무...)
 const BONUS=[0,1,3,6];       // 단계별 일섬 점수 배수: 모을수록 크게 터져요
 const HUNT=5,REACH=30;        // 난무 뒤 사냥 시간(초)과 몸으로 베는 거리. 무적이고, 표창에 뛰어들면 베어요
 const MOON=4,MOON_SLOW=.5;   // 월영참 뒤 표창이 느려지는 시간(초)과 그때의 속도
@@ -187,8 +189,8 @@ function fishStep(d){
 }
 function event(force){
   // 새 공격은 처음 한 번은 단독으로 소개하고, 그다음부터 섞여요
-  if(force===undefined&&t>=BOOM_AT&&met<1){met=1;say('되돌아온다!',W/2,H*.3,38);boomerang();return}
-  if(force===undefined&&t>=FISH_AT&&met<2){met=2;say('폭탄 생선!',W/2,H*.3,38);fishBomb();return}
+  if(force===undefined&&t>=BOOM_AT&&met<1){met=1;say(tt('되돌아온다!'),W/2,H*.3,38);boomerang();return}
+  if(force===undefined&&t>=FISH_AT&&met<2){met=2;say(tt('폭탄 생선!'),W/2,H*.3,38);fishBomb();return}
   const k=force??Math.floor(Math.random()*(t<12?2:4+met));
   if(k===0){ // 틈이 있는 벽
     const gap=rnd(60,W-60),half=Math.max(36,50-t*.15),up=Math.random()<.75;
@@ -219,13 +221,13 @@ function gain(n){
   while(mult>=stormAt()){storm++;blast()}
 }
 function blast(){ // 배율 단계 돌파
-  say('배율 '+(STORMS[storm-1]??150+(storm-4)*100)+' 돌파!',W/2,H*.3,38,GOLD);
+  say(tt('배율 {0} 돌파!',STORMS[storm-1]??150+(storm-4)*100),W/2,H*.3,38,GOLD);
   rings.push({x:P.x,y:P.y,r:10,v:600,l:.5,w:10});
   [0,4,7].forEach((k,i)=>setTimeout(()=>tone(440*2**(k/12),.25,.1,'square'),i*60));
 }
 function charge(n){
   const a=Math.floor(gauge/100);gauge=Math.min(300,gauge+n);const b=Math.floor(gauge/100);
-  if(b>a){say(SKILL[b]+' 준비!',P.x,P.y-112,22,GOLD);rings.push({x:P.x,y:P.y,r:70,v:-150,l:.4,w:6});tone(520*b,.35,.14,'square',1040*b)}
+  if(b>a){say(tt('{0} 준비!',SKILL[b]),P.x,P.y-112,22,GOLD);rings.push({x:P.x,y:P.y,r:70,v:-150,l:.4,w:6});tone(520*b,.35,.14,'square',1040*b)}
 }
 // 기술 연출: 자세(~draw초) → 베기 → end초에 한꺼번에 터짐
 const DRAW=[0,.45,.62,1.3],END=[0,.98,1.45,2.65];
@@ -266,14 +268,14 @@ function split(b){ // 표창을 두 동강
 // 사냥 시간: 난무 뒤에 잠깐 무적이 되어 표창을 쫓아다녀요. 게이지는 안 차요 (난무가 끝없이 이어지지 않게)
 function huntStart(){
   hunt=HUNT;huntN=huntSum=0;nextDrop=0;for(let i=0;i<16;i++)drop();
-  say('사냥 시간! 몸을 던져라!',W/2,H*.22,38,'#ff9d8a');texts.at(-1).l=1.6;texts.at(-1).fix=1;
+  say(tt('사냥 시간! 몸을 던져라!'),W/2,H*.22,38,'#ff9d8a');texts.at(-1).l=1.6;texts.at(-1).fix=1;
   [0,3,7,12].forEach((c,i)=>setTimeout(()=>tone(330*2**(c/12),.18,.12,'sawtooth'),i*70));
 }
 function huntStep(dt){
   const old=hunt;hunt-=dt;cutT-=dt;
   if(hunt>0){if(hunt<2&&Math.ceil(hunt*2)<Math.ceil(old*2))tone(880,.07,.09,'square');return} // 끝나기 직전에는 똑딱
   hunt=0;for(const b of B)confetti(b.x,b.y,4,'#fff',120);B=[];nextDrop=.8;nextEvent=Math.max(nextEvent,1.5); // 남은 표창은 치우고 숨 돌릴 틈
-  rings.push({x:P.x,y:P.y,r:10,v:700,l:.5,w:14});say('사냥 끝! '+huntN+'개 +'+Math.floor(huntSum).toLocaleString(),W/2,H*.38,38,GOLD);tone(520,.4,.14,'triangle',130);
+  rings.push({x:P.x,y:P.y,r:10,v:700,l:.5,w:14});say(tt('사냥 끝! {0}개 +{1}',huntN,Math.floor(huntSum).toLocaleString()),W/2,H*.38,38,GOLD);tone(520,.4,.14,'triangle',130);
 }
 function cutDown(b){
   b.cut=1;huntN++;cutT=.16;const s=30*mult;score+=s;huntSum+=s;split(b);gain(1);
@@ -294,17 +296,17 @@ function strikeStep(dt){
   if(u.t<u.end)return;
   const k=BONUS[u.lv],n=B.length+wells.length+bombs.length;let sum=0;
   for(const b of B){sum+=20*mult*k;split(b)}
-  for(const w of wells){sum+=100*mult*k;confetti(w.x,w.y,16,'#fff',150);say('찍!',w.x,w.y-30,22)}
-  for(const f of bombs){sum+=100*mult*k;confetti(f.x,f.y,14,'#ff9d8a',140);say('회 떴다!',f.x,f.y-24,22)}
+  for(const w of wells){sum+=100*mult*k;confetti(w.x,w.y,16,'#fff',150);say(tt('찍!'),w.x,w.y-30,22)}
+  for(const f of bombs){sum+=100*mult*k;confetti(f.x,f.y,14,'#ff9d8a',140);say(tt('회 떴다!'),f.x,f.y-24,22)}
   score+=sum;B=[];warns=[];wells=[];bombs=[];ult=null;texts=texts.filter(p=>!p.fix); // 기술 이름은 치우고 결과를 보여줘요
   nextDrop=Math.max(nextDrop,.6);nextEvent=Math.max(nextEvent,1.2);
   rings.push({x:P.x,y:P.y,r:10,v:950,l:.7,w:28});
-  say(n?n+'개 베기 +'+sum.toLocaleString():'허공을 갈랐다…',W/2,H*.38,38,GOLD);
+  say(n?tt('{0}개 베기 +{1}',n,sum.toLocaleString()):tt('허공을 갈랐다…'),W/2,H*.38,38,GOLD);
   shake=18;slowmo(.35,.3);if(n)gain(5*u.lv);
   tone(70,.5,.25,'triangle',35);[0,4,7,12,16].forEach((c,i)=>setTimeout(()=>tone(440*2**(c/12),.4,.11,'square'),i*50));
   try{navigator.vibrate?.([50,30,90])}catch{}
   if(u.lv===3)huntStart();
-  if(u.lv===2){moonT=MOON;say('표창이 느려진다!',W/2,H*.22,38,'#a9d4ff');texts.at(-1).l=1.4;texts.at(-1).fix=1}
+  if(u.lv===2){moonT=MOON;say(tt('표창이 느려진다!'),W/2,H*.22,38,'#a9d4ff');texts.at(-1).l=1.4;texts.at(-1).fix=1}
 }
 function incoming(b){ // 곧 털끝 차이로 지나갈 탄이면 미리 집중 모드
   const v=Math.hypot(b.vx,b.vy)||1,dx=P.x-b.x,dy=P.y-b.y,along=(dx*b.vx+dy*b.vy)/v-b.len,side=Math.abs(dx*b.vy-dy*b.vx)/v-b.r-HIT;
@@ -320,7 +322,7 @@ function graze(b){
 function paperThin(b){
   b.done=1;thin++;closest=Math.min(closest,b.min);
   const s=50*mult;score+=s;
-  texts=texts.filter(p=>!p.thin);say('털끝 하나! +'+s.toLocaleString(),P.x,P.y-88,22);texts.at(-1).thin=1;
+  texts=texts.filter(p=>!p.thin);say(tt('털끝 하나! +{0}',s.toLocaleString()),P.x,P.y-88,22);texts.at(-1).thin=1;
   rings.push({x:P.x,y:P.y,r:8,v:210,l:.4,w:5});
   confetti(P.x,P.y,9);shake=Math.max(shake,6);
   if(focus>0)slow=focus=.2;                 // 지나가는 순간을 잠깐 더 보여주고 풀기
@@ -351,11 +353,11 @@ function results(){
   mode='over';
   const s=Math.floor(score),prev=best;
   if(s>best&&!cheat){best=s;try{localStorage.setItem('paperthin-best',s)}catch{}}
-  $('verdict').textContent=cheat?'테스트 판 (기록 안 됨)':s>prev?(prev?'신기록이에요!':'첫 기록이에요!'):s>prev*.8?'신기록까지 딱 '+(prev-s+1).toLocaleString()+'점':'통나무였습니다';
+  $('verdict').textContent=tt(cheat?'테스트 판 (기록 안 됨)':s>prev?(prev?'신기록이에요!':'첫 기록이에요!'):s>prev*.8?'신기록까지 딱 {0}점':'통나무였습니다',(prev-s+1).toLocaleString());
   const duel=taunt.finish(s,cheat);if(duel)$('verdict').textContent=duel;
   $('final').textContent=s.toLocaleString();
-  $('gapline').textContent=thin?'가장 아슬아슬했던 틈 '+Math.max(.01,closest*.1).toFixed(2)+'mm':'더 가까이 스쳐야 점수가 터져요';
-  $('rMult').textContent='×'+maxM;$('rThin').textContent=thin+'번';$('rTime').textContent=t.toFixed(1)+'초';
+  $('gapline').textContent=tt(thin?'가장 아슬아슬했던 틈 {0}mm':'더 가까이 스쳐야 점수가 터져요',Math.max(.01,closest*.1).toFixed(2));
+  $('rMult').textContent='×'+maxM;$('rThin').textContent=tt('{0}번',thin);$('rTime').textContent=tt('{0}초',t.toFixed(1));
   show('over');rank.finish(cheat?null:{score:s,mult:maxM,secs:t,thin});
 }
 
@@ -569,16 +571,16 @@ const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=fals
 const LOOKS=CAT_LOOKS;
 let saved;try{saved=JSON.parse(localStorage.getItem('paperthin-look'))}catch{}
 const look=catLook(saved);
-const wearLook=(l=look)=>{paintCat(T3,C,[cat,...ghosts],l);SKILL[3]=catClan(l.fur)+'난무'};
+const wearLook=(l=look)=>{paintCat(T3,C,[cat,...ghosts],l);SKILL[3]=tt(catClan(l.fur)+'난무')};
 function dressUI(){
   for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   for(const i of $('opts').querySelectorAll('input')){i.value=look[i.dataset.k];i.parentNode.classList.toggle('on',!LOOKS[i.dataset.k][1].includes(look[i.dataset.k]))}
 }
 let picked=''; // 방금 고른 자리. 무기는 손에 들고, 보따리는 등을 돌려 보여줘요
 function setLook(k,v){look[k]=v;picked=k;wearLook();dressUI();try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}}
-$('opts').innerHTML=Object.entries(LOOKS).map(([k,[name,o]])=>`<div class="opt" role="group" aria-label="${name}"><span>${name}</span>`+(Array.isArray(o)
-  ?`<div class="sw">${o.map((v,i)=>`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${name} ${i+1}"></button>`).join('')}<label title="직접 고르기"><input type="color" id="pick-${k}" data-k="${k}" aria-label="${name} 직접 고르기"></label></div>`
-  :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`)+'</div>').join('');
+$('opts').innerHTML=Object.entries(LOOKS).map(([k,[n,o]])=>[k,tt(n),o]).map(([k,name,o])=>`<div class="opt" role="group" aria-label="${name}"><span>${name}</span>`+(Array.isArray(o)
+  ?`<div class="sw">${o.map((v,i)=>`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${name} ${i+1}"></button>`).join('')}<label title="${tt('직접 고르기')}"><input type="color" id="pick-${k}" data-k="${k}" aria-label="${name} ${tt('직접 고르기')}"></label></div>`
+  :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${tt(t)}</button>`).join('')}</div>`)+'</div>').join('');
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
 $('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
 const tidy=()=>{B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0}; // 지난 판의 흔적 치우기
@@ -629,7 +631,7 @@ function drawDemo(){
     g.beginPath();g.moveTo(cx+Math.cos(a)*o,cy+Math.sin(a)*o);g.lineTo(cx+Math.cos(a-w)*R,cy+Math.sin(a-w)*R);g.lineTo(cx+Math.cos(a+w)*R,cy+Math.sin(a+w)*R);g.fill()}
   const wide=W>H,tx=clamp(d.x+d.side*d.z*(wide?1.5:.35),60,W-60),ty=d.y-d.z*(wide?.1:.95);
   if(d.past<.12)text('0.3mm',tx,ty,22,'#fff');
-  else text('털끝 하나!',tx,ty-(d.past-.12)*50,22,'#fff');
+  else text(tt('털끝 하나!'),tx,ty-(d.past-.12)*50,22,'#fff');
   if(d.past>=.12||calm.matches)text('×'+2**(1+d.n%7),tx,ty+d.z*(wide?.75:1.9),38,GOLD);
 }
 let view=0,blink=2; // view: 0 = 시작 화면 시점, 1 = 플레이 시점
@@ -780,7 +782,7 @@ let last=performance.now();
 // 필살기를 쓸 수 있다는 말풍선: 익숙해질 때까지(3번), 그리고 최대로 찼을 때
 let ready=0,tipText='';
 function skillTip(lv){
-  const on=mode==='play'&&!ult&&(lv>2||lv>0&&strikes<3),how=matchMedia('(pointer: coarse)').matches?'여기를 눌러 발동!':'클릭해서 발동!',text=on?(lv>2?'가득 찼어요! ':'')+how:'';
+  const on=mode==='play'&&!ult&&(lv>2||lv>0&&strikes<3),how=matchMedia('(pointer: coarse)').matches?tt('여기를 눌러 발동!'):tt('클릭해서 발동!'),text=on?(lv>2?tt('가득 찼어요! {0}',how):how):'';
   if(text!==tipText){tipText=text;$('ultTip').hidden=!on;$('ultTip').textContent=text}
 }
 const LAG=.1; // 한 프레임에 흘려보낼 최대 시간. 이보다 더 끊기면(초당 10장 미만) 그만큼은 멈춘 걸로 쳐요
@@ -803,10 +805,10 @@ function frame(n){
   skillTip(lv);
   u.children[0].style.transform=`scaleX(${lv>2?1:gauge%100/100})`;
   const onHunt=mode==='play'&&hunt>0&&!ult,pc=Math.floor(gauge%100)+'%';u.classList.toggle('hunt',onHunt);if(onHunt)u.children[0].style.transform=`scaleX(${hunt/HUNT})`;
-  u.children[1].textContent=onHunt?'사냥 시간! '+huntN+'개':lv?SKILL[lv]+(lv>2?' 최대!':' 발동!'):SKILL[1]+' '+pc;
-  u.children[2].textContent=onHunt?'':['','참으면 '+SKILL[2]+' ×3 · '+pc,'참으면 '+SKILL[3]+' ×6 + 사냥 · '+pc,'점수 ×6 + 사냥 시간'][lv]; // 더 모으면 뭘 얻는지
-  if(mode==='play'&&!cheat&&taunt.pass(score)){say(taunt.vs.name+'님 추월!',W/2,H*.3,34,GOLD);rings.push({x:P.x,y:P.y,r:10,v:600,l:.5,w:10});[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*2**(k/12),.2,.11,'square'),i*70))}
-  $('bestline').textContent=taunt.vs&&mode!=='start'?taunt.vs.name+' '+taunt.vs.score.toLocaleString():best?'최고 '+best.toLocaleString():'';
+  u.children[1].textContent=onHunt?tt('사냥 시간! {0}개',huntN):lv?tt(lv>2?'{0} 최대!':'{0} 발동!',SKILL[lv]):SKILL[1]+' '+pc;
+  u.children[2].textContent=onHunt||!lv?'':tt(['','참으면 {0} ×3 · {1}','참으면 {0} ×6 + 사냥 · {1}','점수 ×6 + 사냥 시간'][lv],SKILL[lv+1],pc); // 더 모으면 뭘 얻는지
+  if(mode==='play'&&!cheat&&taunt.pass(score)){say(tt('{0}님 추월!',taunt.vs.name),W/2,H*.3,34,GOLD);rings.push({x:P.x,y:P.y,r:10,v:600,l:.5,w:10});[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*2**(k/12),.2,.11,'square'),i*70))}
+  $('bestline').textContent=taunt.vs&&mode!=='start'?taunt.vs.name+' '+taunt.vs.score.toLocaleString():best?tt('최고 {0}',best.toLocaleString()):'';
   requestAnimationFrame(frame);
 }
 let resized=false;addEventListener('resize',()=>resized=true);
