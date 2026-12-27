@@ -54,8 +54,7 @@ function gameRank($,look,show){
     const i=r.around.findIndex(x=>x.me),up=r.around[i-1],pct=Math.max(1,Math.ceil(r.rank/r.total*100));
     const ul=el('ol');ul.append(...r.around.map(line));
     place(el('strong','',r.rank===1?'이번 주 1위예요!':'이번 주 '+num(r.rank)+'위'+(r.total>=20?' (상위 '+pct+'%)':'')),
-      el('p','',up?'바로 위 ‘'+up.name+'’ 기록까지 딱 '+num(up.score-r.score+1)+'점!':'이 자리를 지켜보세요.'),
-      ...(r.better?[]:[el('small','','이번 주 내 최고 '+num(r.score)+'점 기준')]),ul);
+      el('p','',up?'바로 위 ‘'+up.name+'’ 기록까지 딱 '+num(up.score-r.score+1)+'점!':'이 자리를 지켜보세요.'),ul);
   }
 
   // ---- 순위판 화면 ----
