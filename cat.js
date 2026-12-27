@@ -163,7 +163,7 @@ function buildCat(kit,S=CAT_SHAPE){
 // ---- 새 얼굴 ----
 function face2({T3,flat,mesh},S,C,head,HY){
   const K=C.paint,P=2.35,W=S.headW,H=S.headH,D=S.headD,TAU=Math.PI*2; // P: 2면 타원, 클수록 네모난 얼굴
-  K.eye=flat('#fff');K.whisker=flat('#17131f');const LINE=flat('#17131f',{side:T3.BackSide});
+  K.eye=flat('#fff');K.whisker=flat('#17131f');const GLINT=flat('#fffaf0'),LINE=flat('#17131f',{side:T3.BackSide});
   const z=(x,y)=>D*Math.max(.02,1-Math.abs(x/W)**P-Math.abs((y-HY)/H)**P)**(1/P);
   const geo=v=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));return g};
   const line=(g,x,y,zz,k)=>{mesh(head,g,LINE,x,y,zz,k).name='outline'};
@@ -187,6 +187,7 @@ function face2({T3,flat,mesh},S,C,head,HY){
     const x=s*S.eyeX,y=S.eyeY,eye=new T3.Group();eye.position.set(x,y,z(x,y));head.add(eye);C[s<0?'eyeL':'eyeR']=eye;
     const full=round(x,y,S.eyeW,S.eyeH,16),cut=full.map(([a,b])=>[a,Math.max(y-S.eyeH*.98,Math.min(b,y+S.eyeH*(1-S.lid*2)+(a-x)*s*S.lidTilt))]);
     C.lids.push(decal(eye,K.eye,x,y,cut,.03));const w=decal(eye,K.eye,x,y,full,.03);w.visible=false;C.wide.push(w);
+    const g=decal(eye,GLINT,x,y,round(x-s*.015,y-.025,.085,.1,14),.05);g.visible=false;C.wide.push(g); // 놀랄 때만 생기는 흰 안광
     const m=mesh(head,new T3.TorusGeometry(S.mouthW,S.mouthT,4,8,Math.PI),K.line,s*S.mouthW,S.mouthY,z(S.mouthW,S.mouthY)+.015,1,S.mouthH,1);m.rotation.z=Math.PI;m.name='mouth';
     for(const i of [0,1]){const l=mesh(head,new T3.BoxGeometry(1,1,1),K.whisker,s*(W*.93+(S.whiskerL-.5)/2),S.whiskerY-i*S.whiskerGap,.42,S.whiskerL,.034,.034);l.rotation.z=s*(.03-i*.16)}
   }
