@@ -1,21 +1,38 @@
-MIT License
+Copyright (c) 2026 joeuns. All rights reserved.
 
-Copyright (c) 2026 joeuns
+털끝 하나 차이 (By a Whisker)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+[한국어]
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+이 저장소는 누구나 읽고 배울 수 있도록 공개한 것이며, 오픈소스가 아닙니다.
+코드, 그림, 고양이와 배경 모델, 음악, 글을 포함한 모든 내용의 권리는 저작권자에게 있습니다.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+해도 되는 것
+- 코드를 읽고 공부하기
+- 이 저장소에 수정 제안을 보내기 위해 GitHub에서 포크하고, 자기 컴퓨터에서 실행해보기
+
+미리 허락을 받아야 하는 것
+- 전부 또는 일부를 복사하거나 고쳐서 다른 곳에 올리기, 배포하기, 판매하기
+- 게임의 이름, 고양이 캐릭터, 음악을 다른 작품에 쓰기
+
+예전 커밋에 다른 라이선스 파일이 들어 있더라도, 이 저장소의 모든 버전에는 이 문서가 적용됩니다.
+함께 쓰는 라이브러리와 글꼴(three.js, Galmuri, Yuji Boku 등)은 각각의 라이선스를 따릅니다.
+이 저장소의 내용은 있는 그대로 제공되며, 사용으로 생긴 문제에 저작권자는 책임지지 않습니다.
+
+[English]
+
+This repository is public so that anyone can read it and learn from it. It is not open source.
+All rights to its contents, including code, images, models, music and text, belong to the copyright holder.
+
+You may
+- read and study the code
+- fork it on GitHub to propose changes to this repository, and run it on your own computer
+
+You need prior permission to
+- copy, modify, host, distribute or sell all or part of it elsewhere
+- use the game's name, cat character or music in other works
+
+This notice applies to every version in this repository, even where an earlier commit contains a different license file.
+Third-party libraries and fonts (three.js, Galmuri, Yuji Boku and others) remain under their own licenses.
+The contents are provided "as is", without warranty of any kind, and the copyright holder is not liable for any
+claim or damages arising from their use.

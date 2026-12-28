@@ -38,7 +38,7 @@ npm test    # 30초쯤. 하나만 하려면 node test/game.mjs
 `server/migrations/`에는 새 표나 칸을 **추가하는** 파일만 넣어요. 자동으로 실행되니까 기록을 지우거나 바꾸는 작업은 넣지 마세요.
 급한 오류는 `main`에서 갈라진 `fix/` 브랜치에서 고쳐 `main`과 `dev`에 모두 합쳐요.
 
-필요한 GitHub 설정 (Settings → Secrets and variables → Actions): 비밀 값 `CLOUDFLARE_API_TOKEN` (Workers와 D1 편집 권한), 변수 `CLOUDFLARE_ACCOUNT_ID`
+필요한 GitHub 설정 (Settings → Secrets and variables → Actions): 비밀 값 `CLOUDFLARE_API_TOKEN` (Workers와 D1 편집 권한)과 `CLOUDFLARE_ACCOUNT_ID`
 
 ```sh
 npx wrangler rollback      # 방금 배포에 문제가 있을 때 이전 버전으로 되돌리기 (데이터베이스는 그대로)

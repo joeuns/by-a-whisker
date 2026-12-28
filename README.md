@@ -12,7 +12,6 @@
 설치 없이 폰과 컴퓨터 브라우저에서 바로 돼요 · [English](https://by-a-whisker.com/en)
 
 [![테스트와 배포](https://github.com/joeuns/by-a-whisker/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/joeuns/by-a-whisker/actions/workflows/deploy.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-f2d684)](LICENSE)
 [![three.js r128](https://img.shields.io/badge/three.js-r128-33439a)](https://threejs.org)
 
 <img src="docs/play.webp" width="720" alt="표창을 스친 뒤 백묘난무를 쓰는 장면">
@@ -104,4 +103,6 @@ npm test                                                # 자동 테스트 (크�
 
 ## 📜 라이선스
 
-코드는 [MIT](LICENSE) 라이선스예요. 함께 쓴 [three.js](https://threejs.org), 글꼴 [Galmuri](https://github.com/quiple/galmuri)와 [Yuji Boku](https://fonts.google.com/specimen/Yuji+Boku)는 각각의 라이선스를 따라요.
+© 2026 joeuns. 코드는 자유롭게 읽고 공부해도 되지만 **오픈소스는 아니에요.** 복사하거나 고쳐서 다른 곳에 올리려면 먼저 허락을 받아주세요. 자세한 건 [LICENSE](LICENSE)에 있어요.
+
+함께 쓴 [three.js](https://threejs.org), 글꼴 [Galmuri](https://github.com/quiple/galmuri)와 [Yuji Boku](https://fonts.google.com/specimen/Yuji+Boku)는 각각의 라이선스를 따라요.
