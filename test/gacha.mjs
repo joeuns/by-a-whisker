@@ -35,6 +35,10 @@ const go=async([name,width,height,lang],i)=>{
   await b.run('Q.over(9000,3)');await wait(500);is('3초 만에 끝나면 없음',await b.run(bag+'.got')===14);await b.run('Q.over(9000,50,true)');await wait(500);is('테스트 판은 없음',await b.run(bag+'.got===14&&'+$('coins')+'.hidden'));
   await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');
   await click('drawClose');is('결과로 돌아옴, 안 입음',await b.run('!'+$('over')+".hidden&&Q.mode==='over'&&Q.worn.head!=='mikan'"));
+  // 테스트 버튼 (내 컴퓨터에서만)
+  await click('drawBtn2');const kept=await b.run("localStorage.getItem('paperthin-bag')");await click('testOpen');is('다 열기',await b.run(bag+'.own.length===Object.keys(CAT_DRAW).length&&!document.querySelector("#drawList .lock")'));
+  await b.run("Q.look.neck='baby'");await click('testLock');is('다 잠그면 벗고 처음부터',await b.run(bag+".own.length===0&&Q.look.neck==='scarf'&&Q.look.weapon==='sword'&&document.querySelectorAll('#drawList .lock').length===Object.keys(CAT_DRAW).length&&!"+$('drawGo')+'.disabled'));await see('다 잠금');
+  await b.run(`localStorage.setItem('paperthin-bag',${JSON.stringify(kept)})`);await click('drawClose');
   // 창을 닫아도 뽑은 건 남아요
   await click('drawBtn2');await b.run(`(()=>{const m=Math.random;Math.random=()=>.2;${$('drawGo')}.click();Math.random=m})()`);const had=await b.run(bag+'.own.join()');await b.open('/');is('도중에 새로고침해도 남음',await b.run(bag+'.own.join()')===had&&had.includes('teacup'),had);
   if(!i){ // 로그인하면 계정에, 로그아웃하면 두고 가기

@@ -83,7 +83,7 @@ button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
 @keyframes rollin{from{transform:translateX(-110%) rotate(-200deg)}to{transform:none}}
 @keyframes unroll{from{flex-basis:0;padding:0}}
 @media(prefers-reduced-motion:reduce){#scroll.roll,#scroll.open div{animation:none}}
-#drawTest{min-height:32px;padding:0 8px;font-size:13px;margin-left:auto;background:#a04a3c}
+#drawTest{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:#c5c6c4}#drawTest button{min-height:32px;padding:0 8px;font-size:12px;background:#a04a3c;color:#f3ead3;white-space:nowrap}
 #drawNote{display:block;white-space:pre-line;color:#c5c6c4;font-size:12px;line-height:1.5;word-break:keep-all}
 #drawList{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
 #drawList span{display:inline-flex;align-items:center;padding:3px 8px;font-size:13px;line-height:1.5;color:var(--ink);background:#efe2c0}#drawList .t1{background:#a9d2f0}#drawList .t2{background:#f2d684}

@@ -57,7 +57,9 @@ function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equ
   $('drawGo').onclick=go;
   $('drawWear').onclick=()=>{ui.equip(won.id);won=null;ui.leave()};
   $('drawClose').onclick=()=>close();
-  $('drawTest').onclick=()=>{const b=bagRead();b.got+=500;bagSave(b);refresh()};
+  // 테스트 버튼: 내 컴퓨터에서만 보여요. 다 잠그면 엽전과 첫 공짜 뽑기까지 처음으로 돌아가요
+  const test=f=>()=>{if(busy)return;const b=bagRead();bagSave(f(b)||b);won=null;ui.refit();ui.saved();refresh()};
+  $('testCoin').onclick=test(b=>{b.got+=500});$('testOpen').onclick=test(b=>{b.own=Object.keys(CAT_DRAW);b.pulls||=1});$('testLock').onclick=test(()=>bagClean());
   function close(){if(busy)return;won=null;ui.wear(null);ui.leave()}
   return{refresh,close,
     open(){won=null;busy=false;seq++;refresh()},

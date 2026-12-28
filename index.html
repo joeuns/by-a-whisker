@@ -35,10 +35,11 @@
 </section>
 <section class="screen" id="dress" hidden aria-label="고양이 꾸미기"><div class="sheet"><div id="opts"></div><div class="row"><button id="shuffle" class="sub">랜덤</button><button id="drawBtn" class="sub">뽑기</button><button id="dressed">완료</button></div></div></section>
 <section class="screen" id="draw" hidden aria-label="두루마리 뽑기"><div class="sheet">
-  <div class="top2"><h2>두루마리 뽑기</h2><button id="drawTest" class="sub" hidden>+500</button><span class="coin" aria-label="모은 엽전"><b id="drawCoin"></b></span></div>
+  <div class="top2"><h2>두루마리 뽑기</h2><span class="coin" aria-label="모은 엽전"><b id="drawCoin"></b></span></div>
   <div id="scroll" role="status"><i></i><div><small id="drawTier"></small><b id="drawName"></b></div><i></i></div>
   <small id="drawNote"></small>
   <div id="drawList" role="group" aria-label="뽑기 아이템"></div>
+  <div id="drawTest" role="group" aria-label="테스트" hidden><span>테스트</span><button id="testCoin">엽전 +500</button><button id="testOpen">다 열기</button><button id="testLock">다 잠그기</button></div>
   <div class="row"><button id="drawClose" class="sub">닫기</button><button id="drawWear" class="sub" hidden>입기</button><button id="drawGo"></button></div>
 </div></section>
 <button id="test">테스트: 기술 충전 (T)</button>
@@ -609,6 +610,7 @@ function openDraw(){drawFrom=mode==='over'?'over':'dress';mode='dress';picked=''
 const gacha=gameGacha($,{dev:DEV,tone:(...a)=>{audio();tone(...a)},saved:()=>login.save(),
   wear(id){picked=id?CAT_DRAW[id][0]:'';wearLook(id?{...look,[picked]:id}:look)},
   equip(id){setLook(CAT_DRAW[id][0],id)},
+  refit(){bagFit(look);setLook('fur',look.fur);picked=''}, // 테스트로 다 잠갔을 때 벗기기
   leave(){glow=night=0;dressUI();if(drawFrom==='over'){mode='over';picked='';wearLook();show('over');gacha.tell()}else show('dress')},
   charge(tier){const d=dressSpot();if(tier===2)night=1;rings.push({x:d.x,y:d.y,r:d.z*3.4,v:-d.z*(tier===2?3:6),l:tier===2?1:.42,w:6})},
   puff(tier){const d=dressSpot(),y=d.y-d.z*.3;night=0;confetti(d.x,y,calm.matches?14:46,'#fff',230);if(tier)confetti(d.x,y,calm.matches?8:tier*26,tier===2?GOLD:'#8fd0ff',300);
