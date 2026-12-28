@@ -9,7 +9,7 @@
 
 ### [▶ 지금 플레이하기 · by-a-whisker.com](https://by-a-whisker.com)
 
-설치 없이 폰과 컴퓨터 브라우저에서 바로 돼요 · [English](https://by-a-whisker.com/en)
+설치 없이 폰과 컴퓨터 브라우저에서 바로 돼요 · [English](https://by-a-whisker.com/en) · [itch.io](https://twonaps.itch.io/by-a-whisker)
 
 [![테스트와 배포](https://github.com/joeuns/by-a-whisker/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/joeuns/by-a-whisker/actions/workflows/deploy.yml)
 [![three.js r128](https://img.shields.io/badge/three.js-r128-33439a)](https://threejs.org)
