@@ -1,21 +1,38 @@
 # 어느 브랜치든 푸시하면 테스트하고, main이면 통과한 뒤 실제 사이트에 배포해요
+# dev에서 이미 통과한 커밋이 그대로 main에 오면 테스트는 건너뛰어요
 name: 테스트와 배포
 on: push
 permissions:
   contents: read
+  actions: read # dev의 테스트 결과 보기
 jobs:
   test:
     name: 테스트
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: dev에서 통과한 커밋인지 확인
+        id: dev
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: | # 확인하지 못하면 0으로 보고 테스트해요
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=dev&event=push&status=success&head_sha=$GITHUB_SHA" --jq .total_count) || n=0
+          if [ "$n" -gt 0 ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::dev에서 이미 통과한 커밋이라 테스트를 건너뛰어요"
+          fi
       - uses: actions/checkout@v7
+        if: steps.dev.outputs.passed != 'true'
       - uses: actions/setup-node@v7
+        if: steps.dev.outputs.passed != 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: steps.dev.outputs.passed != 'true'
       - run: npm test
+        if: steps.dev.outputs.passed != 'true'
   deploy:
     name: 배포
     needs: test
