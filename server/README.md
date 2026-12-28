@@ -11,15 +11,41 @@ npx wrangler d1 migrations apply by-a-whisker --local   # 처음 한 번
 npx wrangler dev                                        # http://localhost:8787
 ```
 
-## 인터넷에 올리기
+## 테스트
 
 ```sh
-npx wrangler login                                      # 처음 한 번
-npx wrangler deploy                                     # 고친 게임을 올릴 때마다
+npm ci      # 처음 한 번
+npm test    # 30초쯤. 하나만 하려면 node test/game.mjs
 ```
 
-`server/migrations/`에 파일을 추가했다면 `npx wrangler d1 migrations apply by-a-whisker --remote`를 먼저 해요.
-다른 Cloudflare 계정에 올린다면 `npx wrangler d1 create by-a-whisker`로 만든 database_id를 `wrangler.toml`에 넣고, 같은 migrations 명령을 실행해요.
+시험용 서버와 가짜 구글로 해서 진짜 데이터베이스에는 닿지 않아요. 크롬이 필요해요. 화면은 `test/shots/`에 저장돼요.
+
+| 파일 | 확인하는 것 |
+|---|---|
+| `test/files.mjs` | 문법, 공개 파일 목록, 빠진 영어 번역, itch.io 묶음 |
+| `test/server.mjs` | 점수 저장, 조작 거르기, 이름 검사, 요청 제한, 비공개 파일 |
+| `test/login.mjs` | 기록 합치기와 옮기기, 계정 삭제, 남의 계정 침입 막기 |
+| `test/game.mjs` | 폰과 컴퓨터, 한국어와 영어로 한 판 하고 순위, 설정, 로그인까지 |
+| `test/live.mjs` | 배포 뒤 실제 사이트 확인 (읽기만 해요) |
+
+## 인터넷에 올리기
+
+기능 브랜치 → `dev` → `main` 순서로 합쳐요. **`main`에 푸시하면 자동으로 배포돼요** (`.github/workflows/deploy.yml`).
+
+1. 어느 브랜치든 푸시하면 GitHub에서 테스트해요.
+2. `main`이고 테스트를 모두 통과하면 데이터베이스에 새 표를 추가하고, 배포하고, 실제 사이트를 확인해요. 하나라도 실패하면 거기서 멈춰요.
+
+`server/migrations/`에는 새 표나 칸을 **추가하는** 파일만 넣어요. 자동으로 실행되니까 기록을 지우거나 바꾸는 작업은 넣지 마세요.
+급한 오류는 `main`에서 갈라진 `fix/` 브랜치에서 고쳐 `main`과 `dev`에 모두 합쳐요.
+
+필요한 GitHub 설정 (Settings → Secrets and variables → Actions): 비밀 값 `CLOUDFLARE_API_TOKEN` (Workers와 D1 편집 권한), 변수 `CLOUDFLARE_ACCOUNT_ID`
+
+```sh
+npx wrangler rollback      # 방금 배포에 문제가 있을 때 이전 버전으로 되돌리기 (데이터베이스는 그대로)
+npx wrangler login && npx wrangler deploy   # GitHub 없이 직접 올리기
+```
+
+다른 Cloudflare 계정에 올린다면 `npx wrangler d1 create by-a-whisker`로 만든 database_id를 `wrangler.toml`에 넣고, `npx wrangler d1 migrations apply by-a-whisker --remote`를 실행해요.
 
 공개되는 파일은 `.assetsignore`에 적힌 게임 파일뿐이에요.
 

@@ -1,0 +1,11 @@
+{
+  "name": "by-a-whisker",
+  "private": true,
+  "description": "게임은 빌드 없이 돌아가요. 이 파일은 테스트와 배포 도구(wrangler)만 정해요",
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

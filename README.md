@@ -42,6 +42,7 @@
 | `share.jpg`, `share-en.jpg` | 링크 미리보기 그림 |
 | `docs/design.md` | 난이도, 점수, 기술 설계 |
 | `server/` | 순위 서버. 실행과 배포 방법은 [server/README.md](server/README.md) |
+| `test/`, `.github/` | 자동 테스트(`npm test`)와 자동 배포 |
 | `cat.js` | 고양이 모델. 생김새는 `CAT_SHAPE` 숫자로 조절 |
 | `bgm.js` | 배경음악. 코드로 연주하는 8비트 곡이고, 악보는 `BGM_SONGS` |
 | `bgm.html` | 배경음악 들어보기 |
