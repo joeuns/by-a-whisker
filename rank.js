@@ -71,6 +71,7 @@ function gameRank($,look,show){
     const ul=el('ol');ul.append(...r.around.map(line));
     place(el('strong','',tt(r.rank===1?'이번 주 1위예요!':r.total>=20?'이번 주 {0}위 (상위 {1}%)':'이번 주 {0}위',num(r.rank),pct)),
       el('p','',up?tt('바로 위 ‘{0}’ 기록까지 딱 {1}점!',up.name,num(up.score-r.score+1)):tt('이 자리를 지켜보세요.')),ul,...(r.better&&self.hint?.()||[]));
+    while(ul.clientHeight&&ul.scrollHeight>ul.clientHeight&&ul.children.length>1)(ul.lastChild.classList.contains('me')?ul.firstChild:ul.lastChild).remove(); // 칸 높이는 그대로 두고, 넘치면 나에게서 먼 줄부터 빼요
   }
 
   // ---- 순위판 화면 ----
