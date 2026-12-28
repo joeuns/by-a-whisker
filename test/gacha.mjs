@@ -2,12 +2,16 @@
 import fs from'node:fs';import path from'node:path';
 import{ROOT,server,browser,ok,finish,wait}from'./lib.mjs';
 const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
-const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';return{CAT_DRAW,CAT_LOOKS,CAT_LOOK,catLook,bagClean,bagMerge,bagRoll,drawPay,DRAW_BACK,DRAW_COST}')({getItem:()=>null},s=>s);
+const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';return{CAT_DRAW,CAT_LOOKS,CAT_LOOK,catLook,bagClean,bagMerge,bagRoll,bagTop,drawPay,DRAW_BACK,DRAW_COST}')({getItem:()=>null},s=>s);
 { // 규칙
   const ids=Object.keys(G.CAT_DRAW);ok('뽑기 아이템이 모두 꾸미기에 있음',ids.every(k=>G.CAT_LOOKS[G.CAT_DRAW[k][0]][1][k]));ok('기본 차림에는 뽑기 아이템이 없음',!Object.values(G.CAT_LOOK).some(v=>G.CAT_DRAW[v]));
   const n=[0,0,0];for(let i=0;i<60000;i++)n[G.bagRoll({own:[],got:0,used:0,pulls:0,dry:0}).tier]++;const p=n.map(x=>x/600);ok('확률 70, 25, 5',Math.abs(p[0]-70)<1&&Math.abs(p[1]-25)<1&&Math.abs(p[2]-5)<.5,p);
-  let worst=0,pulls=0,bad=0;for(let k=0;k<400;k++){const b=G.bagClean();let gap=0;while(b.own.length<ids.length){b.got+=100;const had=b.own.length,r=G.bagRoll(b);gap++;pulls++;if(r.tier===2){worst=Math.max(worst,gap);gap=0}if(r.again===(b.own.length>had)||new Set(b.own).size!==b.own.length)bad++}}
-  ok('전설은 20번 안에 꼭',worst<=20,worst);ok('겹치지 않고 다 모임',!bad,bad);console.log('       다 모을 때까지 평균 '+(pulls/400).toFixed(1)+'번');
+  let worst=0,pulls=0,bad=0;for(let k=0;k<400;k++){const b=G.bagClean();let gap=0;while(b.own.length<ids.length){b.got+=100;const had=b.own.length,top=G.bagTop(b),r=G.bagRoll(b);gap++;pulls++;if(top===2?r.tier===2:!r.again){worst=Math.max(worst,gap);gap=0}if(r.again===(b.own.length>had)||new Set(b.own).size!==b.own.length)bad++}}
+  ok('20번 안에 전설, 전설을 다 모았으면 새 아이템',worst<=20,worst);
+  {const some=(...miss)=>G.bagClean({own:ids.filter(k=>!miss.includes(k)),got:9e5,pulls:50,dry:19}),one=(b,v)=>G.bagRoll(b,()=>v);let b=some('rock');ok('희귀 하나만 남으면 20번째에 그 희귀',one(b,.99).id==='rock'&&b.dry===0&&G.bagTop(b)===-1,b);
+   b=some('mikan','rock');ok('흔함과 희귀가 남으면 희귀부터',one(b,.99).id==='rock');b=some('mikan','bolt');ok('전설이 남았으면 전설',one(b,.99).id==='bolt'&&b.dry===0);
+   b=some('rock');b.dry=5;ok('이미 있는 전설이 나와도 횟수는 이어짐',one(b,.01).again&&b.dry===6,b);b=some('rock','bolt');b.dry=5;one(b,.2);ok('전설이 남았으면 희귀로는 안 끊김',b.dry===6,b)}
+ ok('겹치지 않고 다 모임',!bad,bad);console.log('       다 모을 때까지 평균 '+(pulls/400).toFixed(1)+'번');
   const b=G.bagClean({got:250});G.bagRoll(b,()=>.99);ok('첫 뽑기는 공짜',b.used===0);G.bagRoll(b,()=>.99);ok('두 번째부터 100개',b.used===100);
   ok('너무 짧은 판은 엽전 없음',G.drawPay({secs:4,thin:9,score:1e6})===0&&G.drawPay({secs:30,thin:4,score:3000})===11&&G.drawPay({secs:300,thin:200,score:2e6})===100);
   const x=G.bagMerge({own:['mikan'],got:300,used:200,pulls:3},{own:['bolt'],got:250,used:0});ok('합치면 아이템은 더하고 엽전은 안 불어남',x.own.join()==='mikan,bolt'&&x.got===300&&x.used===200&&JSON.stringify(G.bagMerge(x,x))===JSON.stringify(x),x);
@@ -40,6 +44,11 @@ const go=async([name,width,height,lang],i)=>{
   await click('drawBtn2');const kept=await b.run("localStorage.getItem('paperthin-bag')");await click('testOpen');is('다 열기',await b.run(bag+'.own.length===Object.keys(CAT_DRAW).length&&!document.querySelector("#drawList .lock")'));
   await b.run("Q.look.neck='baby'");await click('testLock');is('다 잠그면 벗고 처음부터',await b.run(bag+".own.length===0&&Q.look.neck==='scarf'&&Q.look.weapon==='sword'&&document.querySelectorAll('#drawList .lock').length===Object.keys(CAT_DRAW).length&&!"+$('drawGo')+'.disabled'));await see('다 잠금');
   await b.run(`localStorage.setItem('paperthin-bag',${JSON.stringify(kept)})`);await click('drawClose');
+  // 다 모으면 잠겨요
+  await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({own:Object.keys(CAT_DRAW).filter(k=>k!=='rock'),got:500,used:0,pulls:60,dry:19}))`);await click('drawBtn2');is('새 아이템까지 1번',await b.run($('drawNote')+`.textContent.includes(tt('새 아이템까지 최대 {0}번',1))`));
+  is('마지막 하나',await pull(.99,.99)&&await b.run("Q.worn.head==='rock'&&"+$('drawGo')+".disabled&&"+$('drawGo')+".textContent===tt('다 모았어요!')&&!"+$('dressBtn')+".classList.contains('dot')"));await see('다 모음');await click('drawClose');is('결과 버튼도 숨김',await b.run($('drawBtn2')+".hidden&&!"+$('coinSay')+".textContent.includes('-')"));
+  await click('homeBtn');await click('dressBtn');await click('drawBtn');await see('다 모은 뒤');await click('drawGo');is('더 못 뽑음',await b.run(bag+'.pulls')===61);await click('drawClose');await click('dressed');
+  await b.run(`localStorage.setItem('paperthin-bag',${JSON.stringify(kept)});Q.over(9000)`);await wait(500);
   // 창을 닫아도 뽑은 건 남아요
   await click('drawBtn2');await b.run(`(()=>{const m=Math.random;Math.random=()=>.2;${$('drawGo')}.click();Math.random=m})()`);const had=await b.run(bag+'.own.join()');await b.open('/');is('도중에 새로고침해도 남음',await b.run(bag+'.own.join()')===had&&had.includes('teacup'),had);
   if(!i){ // 로그인하면 계정에, 로그아웃하면 두고 가기
