@@ -4,7 +4,7 @@ const HOME=window.ITCH?'https://by-a-whisker.com':''; // itch.io에 올린 판(t
 function gameRank($,look,show){
   const LS={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
   const ON=location.protocol.startsWith('http')&&!/claude/.test(location.hostname);
-  let player=LS.get('paperthin-player'),name=LS.get('paperthin-name')||'',run=null,pending=null,seq=0,tab='week',back='start',boardSeq=0;
+  let player=LS.get('paperthin-player'),name=LS.get('paperthin-name')||'',run=null,pending=null,self,seq=0,tab='week',back='start',boardSeq=0;
   if(!/^[0-9a-f]{32}$/.test(player||'')){player=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');LS.set('paperthin-player',player)}
   const WHY={name:'이름은 2~10자, 글자와 숫자로 지어주세요.',badname:'이 이름은 쓸 수 없어요. 다른 이름으로 해주세요.',busy:'요청이 너무 많아요. 잠시 뒤에 다시 해주세요.',score:'이 기록은 순위에 올릴 수 없어요.',run:'이 기록은 순위에 올릴 수 없어요.',old:'너무 오래된 판이라 순위에 올릴 수 없어요.'};
   async function call(path,o={}){
@@ -70,7 +70,7 @@ function gameRank($,look,show){
     const i=r.around.findIndex(x=>x.me),up=r.around[i-1],pct=Math.max(1,Math.ceil(r.rank/r.total*100));
     const ul=el('ol');ul.append(...r.around.map(line));
     place(el('strong','',tt(r.rank===1?'이번 주 1위예요!':r.total>=20?'이번 주 {0}위 (상위 {1}%)':'이번 주 {0}위',num(r.rank),pct)),
-      el('p','',up?tt('바로 위 ‘{0}’ 기록까지 딱 {1}점!',up.name,num(up.score-r.score+1)):tt('이 자리를 지켜보세요.')),ul);
+      el('p','',up?tt('바로 위 ‘{0}’ 기록까지 딱 {1}점!',up.name,num(up.score-r.score+1)):tt('이 자리를 지켜보세요.')),ul,...(r.better&&self.hint?.()||[]));
   }
 
   // ---- 순위판 화면 ----
@@ -93,6 +93,8 @@ function gameRank($,look,show){
   };
   for(const k of ['week','all'])$('tab-'+k).onclick=()=>load(k);
   $('boardClose').onclick=close;$('rankBtn').onclick=()=>open('start');$('rankBtn2').onclick=()=>open('over');
-  if(ON)call('board',{tab:'week',visit:true,vs:!!new URLSearchParams(location.search).get('s'),from:HOME?'itch':location.search.slice(1).split(/[=&]/)[0]}).then(()=>{$('rankBtn').hidden=$('rankBtn2').hidden=false}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
-  return{begin,finish,close,call,on:ON,get name(){return name}};
+  let told;const online=new Promise(r=>told=r); // 처음 연결한 결과를 login.js도 같이 써요
+  const again=/[?&](login|carry)=/.test(location.search)||(()=>{try{return!!sessionStorage.getItem('paperthin-said')}catch{}})(); // 로그인하느라 다시 연 건 방문으로 안 세요
+  if(ON)call('board',{tab:'week',visit:!again,vs:!!new URLSearchParams(location.search).get('s'),from:HOME?'itch':location.search.slice(1).split(/[=&]/)[0]}).then(r=>{$('rankBtn').hidden=$('rankBtn2').hidden=false;told(r)}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
+  return self={begin,finish,close,call,online,on:ON,get name(){return name},set name(v){name=v},get waiting(){return!!pending},hint:null}; // hint: 결과 화면에 덧붙일 버튼을 만드는 함수 (index.html)
 }

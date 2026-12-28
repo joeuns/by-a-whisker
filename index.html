@@ -42,6 +42,7 @@
     <label class="vol"><span>배경음악</span><input type="range" id="volBgm" min="0" max="100" step="10"><b id="volBgmNow"></b></label>
     <label class="vol"><span>효과음</span><input type="range" id="volSfx" min="0" max="100" step="10"><b id="volSfxNow"></b></label>
     <div id="langRow" role="group" aria-label="언어"><span>언어</span><div class="chips"><button id="lang-ko" lang="ko" aria-label="한국어">KR</button><button id="lang-en" lang="en" aria-label="English">EN</button></div></div>
+    <div id="account" hidden></div>
     <form id="report">
       <label for="reportText">개발 닌자에게 오류 문의</label>
       <textarea id="reportText" rows="3" maxlength="500" placeholder="어떤 화면에서 무슨 일이 있었는지 적어주세요."></textarea>
@@ -84,6 +85,7 @@
 <script src="rank.js"></script>
 <script src="taunt.js"></script>
 <script src="settings.js"></script>
+<script src="login.js"></script>
 <script>
 {
 if(!window.THREE)document.getElementById('help').textContent=tt('3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
@@ -590,6 +592,12 @@ function closeDress(){mode='start';show('start')}
 const rank=gameRank($,look,show); // 순위판: rank.js
 const taunt=gameTaunt($,look,()=>rank.name); // 도발장: taunt.js
 const settings=gameSettings($,show,{...sound,setVolume(k,v){audio();sound.setVolume(k,v)}},rank,()=>'mode='+mode+' t='+t.toFixed(1)+' score='+Math.floor(score)); // 설정: settings.js
+const login=gameLogin($,look,rank,settings,r=>{ // 구글 로그인: login.js
+  if(r.best>best){best=r.best;try{localStorage.setItem('paperthin-best',best)}catch{}}
+  if(r.look&&mode!=='dress'){Object.assign(look,catLook(r.look));try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}wearLook(mode==='start'?taunt.vs?.look:undefined);dressUI()}
+});
+settings.onOpen=from=>login.show(from);
+rank.hint=()=>{if(!login.hint)return;const b=document.createElement('button');b.className='link';b.textContent=tt('다른 기기에서도 이 기록 이어하기');b.onclick=()=>settings.open('over');return[b]};
 $('dressBtn').onclick=openDress;$('homeBtn').onclick=goHome;$('dressed').onclick=closeDress;
 $('shuffle').onclick=()=>{const any=a=>a[Math.random()*a.length|0];for(const k in LOOKS){const o=LOOKS[k][1];look[k]=any(Array.isArray(o)?o:Object.keys(o))}setLook('fur',look.fur);audio();[0,4,7].forEach((k,i)=>setTimeout(()=>tone(520*2**(k/12),.1,.08,'square'),i*50))};
 // 꾸미기 화면에서 고양이가 설 자리: 가로 화면은 왼쪽, 세로 화면은 설정 창 위

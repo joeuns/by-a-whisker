@@ -36,6 +36,7 @@
 | `rank.js` | 순위판 화면 |
 | `taunt.js` | 도발장: 기록을 링크로 보내고 도전받기 |
 | `settings.js` | 설정 화면: 소리 크기, 언어, 오류 문의 |
+| `login.js`, `privacy.html` | 구글 로그인(선택)과 개인정보 처리방침 |
 | `lang.js` | 영어 사전과 언어 고르기 |
 | `favicon.ico`, `icon.png`, `icon-home.png` | 탭 아이콘, 폰 홈 화면 아이콘 |
 | `share.jpg`, `share-en.jpg` | 링크 미리보기 그림 |

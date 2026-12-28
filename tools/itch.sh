@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 out=${1:-$HOME/Downloads/by-a-whisker-itch.zip}
 case $out in /*) ;; *) out=$PWD/$out;; esac
 dir=$(mktemp -d)
-for f in $(sed -n 's/^!//p' .assetsignore | grep -v '^share'); do cp "$f" "$dir/"; done
+for f in $(sed -n 's/^!//p' .assetsignore | grep -v -e '^share' -e '^privacy'); do cp "$f" "$dir/"; done
 sed 's#<script src="lang.js">#<script>window.ITCH=1</script>&#' index.html > "$dir/index.html"
 grep -q 'window.ITCH=1' "$dir/index.html"
 rm -f "$out"

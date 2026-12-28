@@ -1,11 +1,12 @@
 // 순위 서버 (Cloudflare Workers + D1). 게임 파일은 Cloudflare가 바로 보내고, /api/ 요청만 여기로 와요.
-// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의, 날짜별 이용 숫자
+// 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의, 날짜별 이용 숫자, (로그인한 사람만) 섞은 구글 계정 번호와 꾸미기
+import{login}from'./login.js';
 const HOUR=3600e3,TOP=50,MAXROWS=5000;
 const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
 const PER_SEC={mult:20,score:600};        // 조작 판별 기준. 테스트 봇의 최고치는 6.8과 189 (index.html의 점수 규칙을 바꾸면 같이 확인)
 const BAD=/시발|씨발|씨빨|시빨|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|좆|존나|개새|새끼|느금|니애미|니미|보지|자지|섹스|창녀|걸레년|한남충|김치녀|노무현|일베|fuck|shit|bitch|cunt|nigg|faggot|penis|vagina|porn|hitler/i;
 
-// itch.io에 올린 게임도 순위를 같이 쓰도록 다른 주소에서 온 요청도 받아요. 로그인이나 쿠키가 없어서 열어둬도 괜찮아요
+// itch.io에 올린 게임도 순위를 같이 쓰도록 다른 주소에서 온 요청도 받아요. 쿠키는 로그인 직후에만 쓰고 다른 사이트에서는 안 붙어서(SameSite) 열어둬도 괜찮아요
 const OPEN={'access-control-allow-origin':'*'};
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...OPEN}});
 class Bad extends Error{constructor(code,status=400){super(code);this.status=status}}
@@ -71,7 +72,9 @@ function count(env,ctx,now,keys){
   ctx.waitUntil(env.DB.batch(keys.filter(Boolean).map(k=>q.bind(day,k))).catch(e=>console.error('stats',e)));
 }
 
+const google=login({stamp,Bad,playerOf,forget:()=>boards.clear()});
 const api={
+  ...google.api,
   // first: 이 브라우저의 오늘 첫 판, fresh: 태어나서 첫 판
   async start(env,b,now,ctx){
     const run=now+'.'+await stamp(env,playerOf(b.player)+now);
@@ -112,7 +115,7 @@ const api={
     if(b.visit===true)count(env,ctx,now,['visit',b.vs===true&&'duel',FROM.includes(b.from)&&'from-'+b.from]); // 게임을 열 때 한 번
     const week=b.tab==='all'?'all':weekOf(now),bd=await board(env,week,now),player=b.player?playerOf(b.player):null;
     if(player&&!bd.rows.some(r=>r.player===player)){const r=await mine(env,week,player);if(r)put(bd,r)}
-    return{top:bd.rows.slice(0,TOP).map((r,i)=>pub(r,i,player)),total:bd.rows.length,me:player&&standing(bd,player)};
+    return{top:bd.rows.slice(0,TOP).map((r,i)=>pub(r,i,player)),total:bd.rows.length,me:player&&standing(bd,player),login:google.ready(env)};
   }
 };
 // 도발장 링크(/vs)와 영어 홍보 주소(/en): 게임은 똑같고, 카톡이나 레딧 같은 곳에 뜨는 미리보기만 바꿔요
@@ -129,6 +132,10 @@ async function challenge(url,env){
 export default{
   async fetch(req,env,ctx){
     const url=new URL(req.url);if((url.pathname==='/vs'||url.pathname==='/en')&&(req.method==='GET'||req.method==='HEAD'))return challenge(url,env);
+    if(req.method==='GET'&&(url.pathname==='/login'||url.pathname==='/login/back')){
+      if(env.LIMIT&&!(await env.LIMIT.limit({key:req.headers.get('cf-connecting-ip')||'local'})).success)return new Response('Too many requests',{status:429});
+      return url.pathname==='/login'?google.start(url,env,Date.now()):google.back(url,env,Date.now(),req);
+    }
     const run=url.pathname.startsWith('/api/')&&Object.hasOwn(api,url.pathname.slice(5))&&api[url.pathname.slice(5)];
     if(!run)return json({error:'none'},404);
     if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...OPEN,'access-control-allow-methods':'POST','access-control-allow-headers':'content-type','access-control-max-age':'86400'}});
@@ -138,7 +145,8 @@ export default{
       const text=await req.text();if(text.length>(url.pathname==='/api/report'?4000:1000))throw new Bad('big',413);
       let b;try{b=JSON.parse(text)}catch{throw new Bad('json')}
       if(!b||typeof b!=='object')throw new Bad('json');
-      return json(await run(env,b,Date.now(),ctx));
+      const o=await run(env,b,Date.now(),ctx,req);if(!o.cookie)return json(o);
+      const r=json(o.body);r.headers.append('set-cookie',o.cookie);return r;
     }catch(e){
       if(e instanceof Bad)return json({error:e.message},e.status);
       console.error(e);return json({error:'server'},500);
