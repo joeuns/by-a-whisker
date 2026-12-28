@@ -33,7 +33,7 @@ const go=async([name,width,height,lang],i)=>{
   for(const lv of [1,2,3])await b.run('Q.cut('+lv+')');is('번개 칼로 필살기',!b.errors.length,b.errors);
   await b.run('Q.over(9000)');await b.until('!'+$('over')+'.hidden');is('엽전 받음',await b.run(bag+'.got')===14,await b.run(bag));is('모자라면 버튼 숨김',await b.run($('drawBtn2')+'.hidden'));await see('결과');
   await b.run('Q.over(9000,3)');await wait(500);is('3초 만에 끝나면 없음',await b.run(bag+'.got')===14);await b.run('Q.over(9000,50,true)');await wait(500);is('테스트 판은 없음',await b.run(bag+'.got===14&&'+$('coins')+'.hidden'));
-  await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');
+  await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await see('결과에서 뽑기');await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');
   await click('drawClose');is('결과로 돌아옴, 안 입음',await b.run('!'+$('over')+".hidden&&Q.mode==='over'&&Q.worn.head!=='mikan'"));
   // 테스트 버튼 (내 컴퓨터에서만)
   await click('drawBtn2');const kept=await b.run("localStorage.getItem('paperthin-bag')");await click('testOpen');is('다 열기',await b.run(bag+'.own.length===Object.keys(CAT_DRAW).length&&!document.querySelector("#drawList .lock")'));

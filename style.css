@@ -94,7 +94,11 @@ button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
 #drawGo:disabled{opacity:.5;cursor:default}
 .dot{position:relative}.dot::after{content:"";position:absolute;right:-6px;top:-6px;width:14px;height:14px;background:#e2503f;border:3px solid var(--ink)}
 #coins{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:0 0 16px;font-size:15px}#coins .coin{font-size:15px}
-#over #coins button{min-height:44px;padding:0 14px;font-size:16px}
+/* 두루마리 모양 버튼: 가운데는 종이, 양옆은 나무 축 */
+#over #drawBtn2{position:relative;min-height:46px;margin:7px 14px;padding:0 22px;font-size:17px;background:linear-gradient(#d9c491 4px,#0000 4px calc(100% - 4px),#d9c491 calc(100% - 4px)),#f3e7c6;border-width:3px 0;box-shadow:none}
+#drawBtn2::before,#drawBtn2::after{content:"";position:absolute;top:-9px;bottom:-9px;width:16px;border:3px solid var(--ink);background:linear-gradient(#e0b040 4px,var(--ink) 4px 6px,#0000 6px calc(100% - 6px),var(--ink) calc(100% - 6px) calc(100% - 4px),#e0b040 calc(100% - 4px)),linear-gradient(90deg,#6b3a22 3px,#b87444 3px 6px,#8a4d2c 6px)}
+#drawBtn2::before{left:-12px}#drawBtn2::after{right:-12px}
+#drawBtn2:hover{scale:1.05}
 #over,#pause{justify-content:center;padding-block:20px}
 .sheet{padding:24px 20px 26px;width:min(390px,100%)}
 h2{font-size:24px;margin:0;line-height:1.25;word-break:keep-all}
