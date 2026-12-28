@@ -23,13 +23,13 @@ const CAT_LOOKS={
   eye:['눈 색',['#f4f0fa','#17131f','#6e0c04','#ffcf1f','#3fd07a','#359dff','#8f68ff']],
   suit:['옷 색',['#e6e0ee','#2b2733','#e8794a','#efc04a','#3f8a5a','#39428f','#7a4fc0']],
   band:['띠 색',['#f4f0fa','#2b2733','#dc3a30','#f2c230','#2fa565','#2f6fe0','#f26fa6']],
-  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',mikan:'귤',bread:'식빵',frog:'개구리',teacup:'찻잔',rabbit:'달토끼',none:'없음'}],
+  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',mikan:'귤',bread:'식빵',frog:'개구리',teacup:'찻잔',rock:'반려돌',rabbit:'달토끼',none:'없음'}],
   face:['얼굴',{shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎',snot:'콧물 방울',blush:'볼터치',oni:'도깨비 가면',none:'없음'}],
   neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',beads:'염주',bundle:'보따리',bowtie:'나비넥타이',phones:'헤드폰',baby:'아기 고양이'}],
   weapon:['무기',{sword:'칼',leek:'대파',spatula:'뒤집개',rod:'낚싯대',brush:'붓',umbrella:'우산',broom:'빗자루',taiyaki:'붕어빵',paw:'냥냥펀치',bolt:'번개 칼'}]}; // 도발장 링크에 순서대로 들어가니 새 자리는 맨 뒤에만 추가해요
 // 두루마리 뽑기(gacha.js)로만 얻는 아이템: 종류 이름 → [자리, 등급]. 등급은 0 흔함, 1 희귀, 2 전설. 여기 없는 아이템은 처음부터 열려 있어요
 const CAT_DRAW={mikan:['head',0],bread:['head',0],snot:['face',0],blush:['face',0],bowtie:['neck',0],umbrella:['weapon',0],broom:['weapon',0],
-  frog:['head',1],teacup:['head',1],oni:['face',1],phones:['neck',1],taiyaki:['weapon',1],paw:['weapon',1],rabbit:['head',2],baby:['neck',2],bolt:['weapon',2]};
+  frog:['head',1],teacup:['head',1],rock:['head',1],oni:['face',1],phones:['neck',1],taiyaki:['weapon',1],paw:['weapon',1],rabbit:['head',2],baby:['neck',2],bolt:['weapon',2]};
 const CAT_LOOK={fur:'#ffffff',eye:'#6e0c04',suit:'#39428f',band:'#2b2733',head:'band',face:'leaf',neck:'scarf',weapon:'sword'};
 // 저장된 차림 불러오기. 한 번도 안 바꾼 예전 기본 차림이면 새 기본 차림으로
 function catLook(saved){
@@ -250,6 +250,10 @@ function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,
     ring(1,'#b9712f',.26,-.13);ring(.91,'#f6dfae',.3,-.15)}
   {const w=onHead('head:teacup');w.position.set(.05,1.72,.05);w.rotation.z=-.12;tube(w,'#dfe6dc',0,-.03,0,.6,.42,.08,10);tube(w,'#f3f0e4',0,.27,0,.46,.32,.54,9);tube(w,'#4a6fa8',0,.33,0,.468,.42,.1,9);tube(w,flat('#8fae4a'),0,.545,0,.39,.39,.02,9);
     box(w,'#5f7a34',.1,.6,.05,.05,.18,.05);const st=flat('#fff',{transparent:true,opacity:.55,depthWrite:false});for(const [x,y,r] of [[-.1,.78,.1],[.04,.98,.13],[-.08,1.2,.09]])ball(w,st,x,y,0,r,r*1.2,r,6,5)}
+  {const w=onHead('head:rock');w.position.set(0,1.72,.1);w.rotation.z=.05;w.scale.setScalar(.8); // 반려돌: 울퉁불퉁한 돌에 콩눈
+    const o=new T3.SphereGeometry(1,8,5),p=o.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.09*Math.sin(x*5+y*3)+.07*Math.cos(z*6-y*4);p.setXYZ(i,x*k*(y<0?1.08:1),Math.max(y,-.62)*k,z*k)}
+    mesh(w,o,'#9b968d',0,.08,0,.47,.4,.4);
+    for(const q of [-1,1]){ball(w,INK,q*.15,.13,.345,.07,.095,.055,8,6);ball(w,flat('#fff'),q*.15+.02,.17,.395,.024,.028,.015,5,4)}}
   {const w=onHead('head:rabbit');w.position.set(0,1.62,.05);w.scale.setScalar(.82); // 초승달에 앉은 달토끼
     const a=[...Array(13)].map((_,i)=>Math.PI*(1.02+i/12*.96)),o=[...a.map(t=>[Math.cos(t)*.92,Math.sin(t)*.62+.42]),...a.reverse().map(t=>[Math.cos(t)*.78,Math.sin(t)*.34+.46])];plate(w,flat('#ffd95a'),o,.3);
     const r=group(w,0,.2,.03),F='#fdfaf4';ball(r,F,0,.16,0,.33,.32,.3,8,6);ball(r,F,0,.56,.06,.29,.26,.26,8,6);ball(r,F,.0,.05,-.3,.12,.12,.12,5,4);
