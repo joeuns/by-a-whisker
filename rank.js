@@ -96,5 +96,5 @@ function gameRank($,look,show){
   let told;const online=new Promise(r=>told=r); // 처음 연결한 결과를 login.js도 같이 써요
   const again=/[?&](login|carry)=/.test(location.search)||(()=>{try{return!!sessionStorage.getItem('paperthin-said')}catch{}})(); // 로그인하느라 다시 연 건 방문으로 안 세요
   if(ON)call('board',{tab:'week',visit:!again,vs:!!new URLSearchParams(location.search).get('s'),from:HOME?'itch':location.search.slice(1).split(/[=&]/)[0]}).then(r=>{$('rankBtn').hidden=$('rankBtn2').hidden=false;told(r)}).catch(()=>{}); // 서버가 있을 때만 버튼이 보여요
-  return self={begin,finish,close,call,online,on:ON,get name(){return name},set name(v){name=v},get waiting(){return!!pending},hint:null}; // hint: 결과 화면에 덧붙일 버튼을 만드는 함수 (index.html)
+  return self={begin,finish,close,call,online,on:ON,get name(){return name},set name(v){name=v},get pending(){return pending},set pending(v){pending=v},nameForm,why,hint:null}; // hint: 결과 화면에 덧붙일 버튼을 만드는 함수 (index.html)
 }

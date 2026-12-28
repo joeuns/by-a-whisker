@@ -45,6 +45,7 @@ npx wrangler secret put GOOGLE_SECRET
 
 - 구글에서는 계정 번호만 받고(`scope=openid`), `meta` 표의 `secret`으로 섞어서 저장해요. **`secret`을 바꾸면 모든 계정의 연결이 끊겨요.**
 - X, 카톡 같은 앱 속 브라우저와 itch.io에서는 로그인이 막혀서, 기록을 가지고 가는 1시간짜리 주소(`/?carry=…`)를 줘요.
+- 이름을 안 정한 기록이 있을 때 로그인하면 그 기록을 들고 가서 계정 이름으로 올려요. 계정에 이름이 없으면 그때 물어봐요.
 - 저장하는 정보를 바꾸면 `privacy.html`(개인정보 처리방침)도 같이 고쳐요.
 - 로그인한 사람 수: `SELECT COUNT(*) FROM accounts`
 

@@ -6,7 +6,7 @@ const hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(
 const cookieOf=(req,name)=>(req.headers.get('cookie')||'').split(/;\s*/).find(c=>c.startsWith(name+'='))?.slice(name.length+1)||'';
 const lookOf=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return'';const s=JSON.stringify(v);return s.length<=600?s:''}; // 내용은 게임(catLook)이 다시 검사해요
 
-export function login({stamp,Bad,playerOf,forget}){
+export function login({stamp,Bad,playerOf,cleanName,forget,check,post}){
   const baseOf=(env,url)=>env.ORIGIN||url.origin; // ORIGIN, GOOGLE_AUTH, GOOGLE_TOKEN은 내 컴퓨터에서 시험할 때만 써요
   const ready=env=>!!(env.GOOGLE_ID&&env.GOOGLE_SECRET);
   const cookie=(env,url,name,v,age)=>`${name}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${baseOf(env,url).startsWith('https:')?'; Secure':''}`;
@@ -59,17 +59,23 @@ export function login({stamp,Bad,playerOf,forget}){
       const here=mine?null:await best(env,me),from=carried&&carried!==me&&carried!==acc?.player&&!await linked(env,carried)?await best(env,carried):null;
       const there=acc&&await best(env,acc.player);
       if((here||from)&&typeof b.merge!=='boolean')return{ask:true,here,from,there,fresh:!acc};
+      // 이름을 안 정하고 로그인하러 온 방금 한 판의 기록. 계정 이름으로 올리고, 이름이 없으면 물어봐요
+      let run=null;if(b.run&&b.merge!==false)try{run=await check(env,me,b.run,now)}catch(e){if(!(e instanceof Bad))throw e}
+      const name=there?.name||(b.merge&&(here?.name||from?.name))||(run&&b.name!=null?cleanName(b.name):'');
+      if(run&&!name)return{askName:true,score:run.score};
       if(!acc){
         await env.DB.prepare('INSERT INTO accounts VALUES(?,?,?,?) ON CONFLICT(g) DO NOTHING').bind(g,mine||here&&!b.merge?hex():me,lookOf(b.look),now).run();
         acc=await byG(env,g);
       }
       const to=acc.player,q=[];
       if(b.merge)for(const p of [here&&me,from&&carried])if(p&&p!==to)q.push(...move(env,p,to));
-      const name=there?.name||(b.merge&&(here?.name||from?.name));if(q.length&&name)q.push(env.DB.prepare('UPDATE scores SET name=? WHERE player=?').bind(name,to));
+      if(q.length&&name)q.push(env.DB.prepare('UPDATE scores SET name=? WHERE player=?').bind(name,to));
       if(carried)q.push(env.DB.prepare('DELETE FROM carry WHERE id=?').bind(b.carry));
-      if(q.length){await env.DB.batch(q);forget()}
+      if(q.length)await env.DB.batch(q);
+      if(run)await post(env,{...run,player:to,name},b.look||{},now);
+      if(q.length||run)forget();
       const top=await best(env,to);
-      return{body:{player:to,name:top?.name||'',best:top?.score||0,look:acc.look?JSON.parse(acc.look):null},cookie:cookie(env,url,'bw_who','',0)};
+      return{body:{posted:run?.score||0,player:to,name:top?.name||'',best:top?.score||0,look:acc.look?JSON.parse(acc.look):null},cookie:cookie(env,url,'bw_who','',0)};
     },
     // 게임을 열 때와 꾸미기를 마쳤을 때: 다른 기기에서 바꾼 이름, 최고점수, 꾸미기를 맞춰요
     async sync(env,b){

@@ -72,7 +72,15 @@ function count(env,ctx,now,keys){
   ctx.waitUntil(env.DB.batch(keys.filter(Boolean).map(k=>q.bind(day,k))).catch(e=>console.error('stats',e)));
 }
 
-const google=login({stamp,Bad,playerOf,forget:()=>boards.clear()});
+// 이번 주와 전체에 저장. 더 높은 점수일 때만 바뀌어요
+function save(env,r,week){
+  const q=env.DB.prepare(`INSERT INTO scores VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(week,player) DO UPDATE SET name=excluded.name,fur=excluded.fur,band=excluded.band,
+    score=excluded.score,mult=excluded.mult,secs=excluded.secs,thin=excluded.thin,at=excluded.at WHERE excluded.score>scores.score`);
+  return env.DB.batch([week,'all'].map(w=>q.bind(w,r.player,r.name,r.fur,r.band,r.score,r.mult,r.secs,r.thin,r.at)));
+}
+const google=login({stamp,Bad,playerOf,cleanName,forget:()=>boards.clear(),
+  check:(env,player,b,now)=>checkRun(env,player,b,now),
+  post:(env,r,b,now)=>save(env,{...r,fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),at:now},weekOf(now))});
 const api={
   ...google.api,
   // first: 이 브라우저의 오늘 첫 판, fresh: 태어나서 첫 판
@@ -88,9 +96,7 @@ const api={
     const row={player,name:cleanName(b.name),fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,at:now};
     const old=await mine(env,week,player);
     if(!old||r.score>old.score){
-      const q=env.DB.prepare(`INSERT INTO scores VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(week,player) DO UPDATE SET name=excluded.name,fur=excluded.fur,band=excluded.band,
-        score=excluded.score,mult=excluded.mult,secs=excluded.secs,thin=excluded.thin,at=excluded.at WHERE excluded.score>scores.score`);
-      await env.DB.batch([week,'all'].map(w=>q.bind(w,player,row.name,row.fur,row.band,r.score,r.mult,r.secs,r.thin,now)));
+      await save(env,row,week);
       for(const w of [week,'all'])if(boards.has(w))put(boards.get(w),row);
     }else put(bd,old);
     return{saved:true,better:!old||r.score>old.score,...standing(bd,player)};

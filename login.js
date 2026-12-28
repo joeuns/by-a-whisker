@@ -16,10 +16,12 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
   const wear=v=>{for(const k in guest)LS.set(guest[k],v?.[k]??null)}; // 이 브라우저의 주인 바꾸기. 없으면 새 사람으로 시작해요
   const reload=said=>{SS.set('paperthin-said',said);location.replace('/')};
 
+  let busy=false; // 합칠지 묻는 중에는 설정을 닫았다 열어도 그대로 둬요
   function draw(said){
+    busy=false;
     const say=note(said||'');
     if(on()){
-      put(el('p','',rank.name?tt('{0}님으로 로그인했어요.',rank.name):tt('로그인했어요.')),say,pair(btn(tt('로그아웃'),logout),btn(tt('계정 삭제'),askLeave)));
+      put(el('p','',rank.name?tt('{0}님으로 로그인했어요.',rank.name):tt('로그인했어요.')),say,pair(btn(tt('로그아웃'),askOut),btn(tt('계정 삭제'),askLeave)));
     }else if(HOME||APP)handoff(said);
     else{
       const b=btn('',start,'google');b.append(logo(),el('span','',tt('Google로 로그인')));
@@ -34,7 +36,8 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
       const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('fill',c);p.setAttribute('d',d);s.append(p)}
     return s;
   }
-  function start(){LS.set('paperthin-lang',LANG);location.href='/login'} // 돌아왔을 때 보던 언어 그대로
+  function start(){LS.set('paperthin-lang',LANG);if(rank.pending)SS.set('paperthin-run',JSON.stringify({...rank.pending,player:LS.get(guest.player)})); // 아직 이름을 안 정한 기록은 들고 가요
+    location.href='/login'} // 돌아왔을 때 보던 언어 그대로
 
   // 로그인이 막히는 곳: 기록을 가지고 다른 브라우저로 가는 주소를 줘요
   async function handoff(said){
@@ -48,23 +51,29 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
   }
 
   // 구글에서 돌아온 뒤: 이 브라우저의 기록을 합칠지 정하고 번호를 받아요
-  async function enter(merge){
-    put(note(tt('불러오는 중…')));
+  async function enter(merge,name){
+    busy=true;const run=rank.pending;if(name==null)put(note(tt('불러오는 중…')));
     try{
-      const r=await rank.call('account',{look:{...look},carry:SS.get('paperthin-carry')||undefined,merge});
-      if(r.ask)return ask(r);
+      const r=await rank.call('account',{look:{...look},carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name});
+      if(r.ask)return ask(r);if(r.askName)return askName(r.score,merge);
       SS.set('paperthin-carry',null);
       if(merge===false&&!on()&&r.player!==LS.get(guest.player))LS.set('paperthin-guest',JSON.stringify(Object.fromEntries(Object.entries(guest).map(([k,v])=>[k,LS.get(v)])))); // 합치지 않은 기록은 로그아웃하면 돌아와요
       wear({player:r.player,name:r.name,best:Math.max(r.best,merge||r.player===LS.get(guest.player)?+LS.get(guest.best)||0:0)});
       if(r.look)LS.set('paperthin-look',JSON.stringify(r.look));
-      LS.set('paperthin-login','1');reload('로그인했어요! 이제 다른 기기에서도 로그인하면 이어져요.');
-    }catch(e){draw(tt(e.code==='login'?'로그인 시간이 지났어요. 다시 로그인해 주세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'))}
+      LS.set('paperthin-login','1');reload(r.posted?'로그인하고 방금 기록도 순위판에 올렸어요!':'로그인했어요! 이제 다른 기기에서도 로그인하면 이어져요.');
+    }catch(e){if(name!=null&&(e.code==='name'||e.code==='badname'))return rank.why(e);draw(tt(e.code==='login'?'로그인 시간이 지났어요. 다시 로그인해 주세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'))}
+  }
+  function askName(score,merge){
+    put(el('p','',tt('{0}점을 순위판에 남길 이름을 지어주세요.',num(score))),rank.nameForm(tt('올리기'),'',v=>enter(merge,v)),btn(tt('기록은 올리지 않고 로그인'),()=>enter(false),'link'));
   }
   function ask(r){
     const row=(k,v)=>{const d=el('div');d.append(el('span','',k),el('em','',v?tt('{0} · {1}점',v.name,num(v.score)):tt('기록 없음')));return d},t=el('div','cmp');
     if(r.here)t.append(row(tt('이 브라우저'),r.here));if(r.from)t.append(row(tt('가져온 기록'),r.from));if(!r.fresh)t.append(row(tt('내 계정'),r.there));
     put(el('p','',tt(r.fresh?'이 기록을 내 계정에 저장할까요?':'기록을 하나로 합칠까요? 더 높은 점수가 남아요.')),t,
       pair(btn(tt(r.fresh?'저장하기':'합치기'),()=>enter(true),'gold'),btn(tt(r.fresh?'새로 시작':'합치지 않기'),()=>enter(false))),note(tt(r.fresh?'내 기록이 아니라면 새로 시작을 눌러주세요.':'내 기록이 아니라면 합치지 마세요.')));
+  }
+  function askOut(){
+    put(el('p','',tt(LS.get('paperthin-guest')?'로그아웃하면 이 브라우저는 로그인 전 기록으로 돌아가요. 지금 기록은 계정에 남아 있고, 다시 로그인하면 돌아와요.':'로그아웃하면 이 브라우저는 새로 시작해요. 지금 기록은 계정에 남아 있고, 다시 로그인하면 돌아와요.')),pair(btn(tt('취소'),()=>draw()),btn(tt('로그아웃'),logout,'gold')));
   }
   function logout(){ // 다음 사람과 기록이 섞이지 않게 로그인 전 상태로 돌려놔요
     let g=null;try{g=JSON.parse(LS.get('paperthin-guest'))}catch{}
@@ -81,13 +90,15 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
 
   let ready=false;
   // 서버가 로그인을 쓸 수 있다고 알려준 뒤에 시작해요
-  rank.online.then(r=>{
+  rank.online?.then(r=>{
     if(!r?.login)return;
     ready=true;const q=new URLSearchParams(location.search),said=SS.get('paperthin-said'),back=q.get('login'),carry=q.get('carry');SS.set('paperthin-said',null);
     if(back||carry)try{history.replaceState(null,'','/')}catch{}
     if(/^[0-9a-f]{32}$/.test(carry||''))SS.set('paperthin-carry',carry);
+    try{const r=JSON.parse(SS.get('paperthin-run'));if(r?.player===LS.get(guest.player)&&!rank.pending){delete r.player;rank.pending=r}}catch{} // 취소하고 돌아와도 다음 판이 끝나면 같이 올릴 수 있어요
+    SS.set('paperthin-run',null);
+    if((back||carry||said)&&!$('start').hidden)settings.open('start');
     draw(said&&tt(said));
-    if(back||carry||said)if(!$('start').hidden)settings.open('start');
     if(back==='ok'||carry&&on())return enter();
     if(back)return draw(tt(back==='no'?'로그인을 취소했어요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'));
     if(carry&&!HOME&&!APP)draw(tt('기록을 가져왔어요. 로그인하면 내 계정에 저장돼요.'));
@@ -99,8 +110,11 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
   });
   $('dressed').addEventListener('click',()=>{if(ready&&on())rank.call('sync',{look:{...look}}).catch(()=>{})});
   return{
-    // 하던 판이나 아직 이름을 못 정한 기록이 사라지지 않을 때만 보여요
-    show(from){box.hidden=!ready||from==='pause'||rank.waiting},
+    // 하던 판이 사라지지 않게, 멈춤 화면에서는 안내만 보여요
+    show(from){
+      box.hidden=!ready;if(!ready||busy)return;
+      if(from==='pause')put(el('p','',tt('로그인과 로그아웃은 이 판이 끝난 뒤에 할 수 있어요.')));else draw();
+    },
     get hint(){return ready&&!on()}
   };
 }
