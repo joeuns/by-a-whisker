@@ -25,7 +25,7 @@ const go=async([name,width,height,lang],i)=>{
   const pull=async(...rolls)=>{await b.run(`(()=>{const q=${JSON.stringify(rolls)},m=Math.random;Math.random=()=>q.shift()??m();${$('drawGo')}.click();Math.random=m})()`); // 누르는 순간에만 난수를 바꿔요
     is('뽑는 중에는 못 닫음',await b.run($('drawClose')+'.disabled&&'+$('drawGo')+'.disabled'));return b.until("document.getElementById('scroll').classList.contains('open')&&!"+$('drawClose')+'.disabled',6)};
   is('열림',await b.open('/'));is('공짜 뽑기 알림 점',await b.run($('dressBtn')+".classList.contains('dot')"));
-  await click('dressBtn');await b.run("document.querySelector('[data-v=bolt]').click()");is('잠긴 아이템을 누르면 뽑기로',await b.run('!'+$('draw')+".hidden&&Q.look.weapon==='sword'"));await wait(500);await see('뽑기 전');
+  await click('dressBtn');await b.run("document.querySelector('[data-gate=weapon]').click()");is('자물쇠를 누르면 뽑기로',await b.run('!'+$('draw')+".hidden&&Q.look.weapon==='sword'"));await wait(500);await see('뽑기 전');
   is('첫 뽑기 공짜로 나옴',await pull(.01,.99));is('전설: 바로 입혀 보여줌',await b.run("Q.worn.weapon==='bolt'&&Q.look.weapon==='sword'&&"+bag+".own.join()==='bolt'"));await see('전설');
   is('엽전이 없으면 못 뽑음',await b.run($('drawGo')+'.disabled'));await click('drawWear');is('입기',await b.run("Q.look.weapon==='bolt'&&!"+$('dress')+".hidden&&JSON.parse(localStorage.getItem('paperthin-look')).weapon==='bolt'"));
   await b.run("(()=>{const o={};for(let i=0;i<60;i++){document.getElementById('shuffle').click();for(const k in Q.look)o[Q.look[k]]=1}window.R=Object.keys(CAT_DRAW).filter(k=>k!=='bolt'&&o[k])})()");is('랜덤은 없는 아이템을 안 입힘',(await b.run('R.join()'))==='',await b.run('R'));

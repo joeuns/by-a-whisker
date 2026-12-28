@@ -51,7 +51,7 @@ button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
 .sheet .sub{border-color:#fff}
 /* 꾸미기 */
 #dress{padding:0 12px 12px;justify-content:flex-end}
-#dress .sheet{pointer-events:auto;width:min(430px,100%);max-height:62%;display:flex;flex-direction:column;padding:12px 14px;text-align:left}
+#dress .sheet{pointer-events:auto;width:min(430px,100%);max-height:min(62%,601px);display:flex;flex-direction:column;padding:12px 14px;text-align:left}
 #opts{min-height:0;overflow-y:auto;padding:3px} /* 목록만 움직이고 완료 버튼은 늘 보여요 */
 .opt{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
 .sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
@@ -65,11 +65,11 @@ button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
 #dress .on{border-color:#fff;outline:3px solid #f2d684;outline-offset:-1px}
 .chips .on{background:#f2d684!important;color:var(--ink)!important}
 #dress .row{margin-top:12px}#dress .row button{min-height:48px;font-size:18px}
-@media(orientation:landscape){#dress{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#dress .sheet{max-height:100%}}
+@media(orientation:landscape){#dress{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#dress .sheet{max-height:min(100%,601px)}}
 /* 두루마리 뽑기: 고양이 자리는 꾸미기와 같아요 */
 #draw{padding:0 12px 12px;justify-content:flex-end}
-#draw .sheet{pointer-events:auto;width:min(430px,100%);height:62%;overflow-y:auto;display:flex;flex-direction:column;padding:14px 14px 12px}#draw .sheet>*{flex:none}
-@media(orientation:landscape){#draw{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#draw .sheet{height:min(100%,773px)}}
+#draw .sheet{pointer-events:auto;width:min(430px,100%);height:min(62%,601px);overflow-y:auto;display:flex;flex-direction:column;padding:14px 14px 12px}#draw .sheet>*{flex:none}
+@media(orientation:landscape){#draw{align-items:flex-end;justify-content:center;padding:70px 3vw 12px}#draw .sheet{height:min(100%,601px)}}
 .top2{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .coin{display:inline-flex;align-items:center;gap:7px;color:#f2d684;font-size:18px}.coin::before{content:"";flex:none;width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23231d22' d='M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM5 5h3v1h-3zM12 5h1v1h-1zM0 6h1v1h-1zM5 6h3v1h-3zM12 6h1v1h-1zM0 7h1v1h-1zM5 7h3v1h-3zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM9 11h2v1h-2zM4 12h5v1h-5z'/%3E%3Cpath fill='%23ffe79a' d='M4 1h5v1h-5zM2 2h2v1h-2zM2 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1z'/%3E%3Cpath fill='%23e9b13c' d='M4 2h2v1h-2zM7 2h4v1h-4zM3 3h2v1h-2zM8 3h2v1h-2zM2 4h9v1h-9zM2 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM8 6h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM2 8h9v1h-9zM2 9h2v1h-2zM2 10h7v1h-7z'/%3E%3Cpath fill='%23a86f1c' d='M6 2h1v1h-1zM5 3h3v1h-3zM3 5h1v1h-1zM9 5h1v1h-1zM2 6h2v1h-2zM9 6h2v1h-2zM3 7h1v1h-1zM9 7h1v1h-1zM4 9h5v1h-5z'/%3E%3Cpath fill='%23b97a22' d='M10 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM11 6h1v1h-1zM11 7h1v1h-1zM11 8h1v1h-1zM9 9h2v1h-2zM9 10h2v1h-2zM4 11h5v1h-5z'/%3E%3C/svg%3E")} /* 13칸 도트 엽전 */
 #draw #scroll{display:flex;justify-content:center;flex:1 1 92px;min-height:80px;max-height:190px;margin:14px 0 10px}
@@ -90,6 +90,7 @@ button.sub{background:var(--box);color:#fff;font-size:18px;padding:0 18px}
 #drawList .lock{background:#2c3456;color:#aeb3c8}#drawList .t1.lock{box-shadow:inset 0 -3px #6fa6cc}#drawList .t2.lock{box-shadow:inset 0 -3px #d9b04a}
 .lock::before{content:"";flex:none;display:inline-block;width:10px;height:12px;margin-right:5px;background:currentColor;clip-path:polygon(20% 0,80% 0,80% 42%,100% 42%,100% 100%,0 100%,0 42%,35% 42%,65% 42%,65% 15%,35% 15%,35% 42%,20% 42%)}
 .chips .lock{background:#2c3456;color:#aeb3c8}
+#dress .chips button{padding:0 7px}#dress .chips .gate{padding:0 6px}#dress .chips .gate::before{margin-right:3px}
 @media(max-height:700px){#draw #scroll{min-height:66px;flex-basis:66px;margin:10px 0 6px}#scroll b{font-size:24px}#draw #drawList{gap:4px;margin-top:4px}#drawList span{padding:1px 6px;font-size:13px}#drawNote{font-size:12px;line-height:1.35}}
 @media(orientation:landscape) and (min-height:700px){#draw #scroll{max-height:240px}#scroll b{font-size:38px}#scroll small{font-size:16px}#drawNote{font-size:14px}#draw #drawList{gap:9px}#drawList span{padding:6px 11px;font-size:16px}}
 #draw .row{margin-top:12px;flex-wrap:nowrap}#draw .row button{min-height:48px;font-size:17px;padding:0 13px;white-space:nowrap}@media(max-width:430px){#draw .row{gap:8px}#draw .row button{font-size:16px;padding:0 9px}}

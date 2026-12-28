@@ -593,15 +593,16 @@ const look=bagFit(catLook(saved));let worn=look; // worn: 지금 화면에서 �
 const wearLook=(l=look)=>{worn=l;paintCat(T3,C,[cat,...ghosts],l);SKILL[3]=tt(catClan(l.fur)+'난무')};
 function dressUI(){
   const own=bagRead().own;
-  for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const lock=!!CAT_DRAW[b.dataset.v]&&!own.includes(b.dataset.v);b.classList.toggle('lock',lock);lock?b.setAttribute('aria-label',tt('{0} (뽑기로 얻어요)',b.textContent)):CAT_DRAW[b.dataset.v]&&b.removeAttribute('aria-label')}
+  for(const b of $('opts').querySelectorAll('button[data-k]')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.hidden=!!CAT_DRAW[b.dataset.v]&&!own.includes(b.dataset.v)}
+  for(const b of $('opts').querySelectorAll('.gate')){const n=Object.keys(CAT_DRAW).filter(v=>CAT_DRAW[v][0]===b.dataset.gate&&!own.includes(v)).length;b.hidden=!n;b.textContent=n;b.setAttribute('aria-label',tt('뽑기로 얻는 아이템 {0}개',n))} // 아직 없는 건 자물쇠 한 칸으로 모아요
   for(const i of $('opts').querySelectorAll('input')){i.value=look[i.dataset.k];i.parentNode.classList.toggle('on',!LOOKS[i.dataset.k][1].includes(look[i.dataset.k]))}
 }
 let picked=''; // 방금 고른 자리. 무기는 손에 들고, 보따리는 등을 돌려 보여줘요
 function setLook(k,v){look[k]=v;picked=k;wearLook();dressUI();try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}}
 $('opts').innerHTML=Object.entries(LOOKS).map(([k,[n,o]])=>[k,tt(n),o]).map(([k,name,o])=>`<div class="opt" role="group" aria-label="${name}"><span>${name}</span>`+(Array.isArray(o)
   ?`<div class="sw">${o.map((v,i)=>`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${name} ${i+1}"></button>`).join('')}<label title="${tt('직접 고르기')}"><input type="color" id="pick-${k}" data-k="${k}" aria-label="${name} ${tt('직접 고르기')}"></label></div>`
-  :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${tt(t)}</button>`).join('')}</div>`)+'</div>').join('');
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.classList.contains('lock'))openDraw();else if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
+  :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${tt(t)}</button>`).join('')}<button class="gate lock" data-gate="${k}"></button></div>`)+'</div>').join('');
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.gate)openDraw();else if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
 $('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
 const tidy=()=>{B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0}; // 지난 판의 흔적 치우기
 // 뽑기 화면: 꾸미기와 같은 자리에 고양이를 세워두고, 나온 아이템을 바로 입혀 보여줘요
