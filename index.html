@@ -120,7 +120,8 @@ const BLAST=62;              // 폭탄 생선의 위험 반경 (빨간 원)
 const SKILL=['','일섬','월영참','백묘난무'].map(s=>tt(s)); // 단계별 기술 이름. 3단계는 털색에 따라 바뀌어요 (흑묘난무, 백묘난무...)
 const BONUS=[0,1,3,6];       // 단계별 일섬 점수 배수: 모을수록 크게 터져요
 const HUNT=5,REACH=30;        // 난무 뒤 사냥 시간(초)과 몸으로 베는 거리. 무적이고, 표창에 뛰어들면 베어요
-const MOON=4,MOON_SLOW=.5;   // 월영참 뒤 표창이 느려지는 시간(초)과 그때의 속도
+const MOON=5,MOON_R=120,MOON_SLOW=.2; // 월영참 뒤 달빛 시간(초), 고양이 둘레 달빛 원의 크기, 그 안에 든 표창의 속도
+const MOON_RUSH=1.6,MOON_X=1.5,MOON_FILL=.4; // 달빛 시간 동안: 원 밖 표창 속도, 스치는 점수, 게이지가 몇 배인지 (게이지를 다 주면 월영참이 끝없이 이어져요)
 const PAL=[[1.05,1.03,.995],[1.17,.98,.77],[1.2,.83,.75],[1.1,.84,1.13],[.79,.95,1.22]]; // 배율 단계마다 바뀌는 방 조명
 const SATURATION=.62;    // 채도: 1이면 원래 색, 낮출수록 바랜 느낌
 const PIXEL=1.5;         // 픽셀 크기: 키우면 더 거칠고 레트로해져요
@@ -150,7 +151,7 @@ let mode='start',B=[],parts=[],texts=[],wells=[],warns=[],rings=[];
 let t=0,score=0,mult=1,hold=0,storm=0,best=0,maxM=1,thin=0,closest=99;
 let slow=0,slowTo=1,ts=1,thinCd=0,shake=0,nextDrop=0,nextEvent=0,clock=0,deadAt=0,pop=0;
 let gauge=0,ult=null,halves=[],bombs=[],met=0,dust=0,shock=0,cheat=false,focus=0,focusCd=0,focusOn=null,zoom=1;
-let hunt=0,huntN=0,huntSum=0,cutT=0,moonT=0; // 사냥: 남은 초, 벤 수, 번 점수, 베는 동작 / 월영참 뒤 남은 초
+let hunt=0,huntN=0,huntSum=0,cutT=0,moonT=0,moonN=0,moonSum=0; // 사냥: 남은 초, 벤 수, 번 점수, 베는 동작 / 달빛 시간: 남은 초, 스친 수, 번 점수
 let pal=PAL[0].slice();
 try{best=+localStorage.getItem('paperthin-best')||0}catch{}
 
@@ -290,6 +291,19 @@ function huntStep(dt){
   hunt=0;for(const b of B)confetti(b.x,b.y,4,'#fff',120);B=[];nextDrop=.8;nextEvent=Math.max(nextEvent,1.5); // 남은 표창은 치우고 숨 돌릴 틈
   rings.push({x:P.x,y:P.y,r:10,v:700,l:.5,w:14});say(tt('사냥 끝! {0}개 +{1}',huntN,Math.floor(huntSum).toLocaleString()),W/2,H*.38,38,GOLD);tone(520,.4,.14,'triangle',130);
 }
+// 달빛 시간: 월영참 뒤에 표창이 몰려오지만 고양이 둘레에서는 느려져요. 무적은 아니에요. 느린 표창 사이를 누비며 스치는 시간
+function moonStart(){
+  moonT=MOON;moonN=moonSum=0;nextDrop=0;for(let i=0;i<8;i++)drop();
+  say(tt('달빛 시간! 마구 스쳐라!'),W/2,H*.22,38,'#a9d4ff');texts.at(-1).l=1.6;texts.at(-1).fix=1;
+}
+function moonStep(dt){
+  const old=moonT;moonT-=dt;
+  if(moonT>0){if(moonT<2&&Math.ceil(moonT*2)<Math.ceil(old*2))tone(660,.07,.08,'sine');return}
+  moonT=0;for(const b of B)confetti(b.x,b.y,4,'#a9d4ff',120);B=[];nextDrop=.8;nextEvent=Math.max(nextEvent,1.5); // 갑자기 빨라져서 억울하게 맞지 않게 남은 표창은 치워요
+  rings.push({x:P.x,y:P.y,r:MOON_R,v:500,l:.4,w:10});if(moonN)say(tt('달빛 끝! {0}번 스침 +{1}',moonN,Math.floor(moonSum).toLocaleString()),W/2,H*.38,34,GOLD);tone(780,.5,.12,'sine',260);
+}
+const moonPace=b=>{const k=clamp((Math.hypot(b.x-P.x,b.y-P.y)-MOON_R)/30,0,1);return MOON_SLOW+(MOON_RUSH-MOON_SLOW)*k}; // 원 가장자리에서 부드럽게 느려져요
+const grazePay=s=>{if(moonT>0){s*=MOON_X;moonSum+=s}score+=s;return s};
 function cutDown(b){
   b.cut=1;huntN++;cutT=.16;const s=30*mult;score+=s;huntSum+=s;split(b);gain(1);
   rings.push({x:b.x,y:b.y,r:6,v:260,l:.2,w:4});shake=Math.max(shake,4);tone(note(huntN),.12,.11,'square',note(huntN)*1.5);tone(1700,.08,.06,'sawtooth',300);
@@ -319,7 +333,7 @@ function strikeStep(dt){
   tone(70,.5,.25,'triangle',35);[0,4,7,12,16].forEach((c,i)=>setTimeout(()=>tone(440*2**(c/12),.4,.11,'square'),i*50));
   try{navigator.vibrate?.([50,30,90])}catch{}
   if(u.lv===3)huntStart();
-  if(u.lv===2){moonT=MOON;say(tt('표창이 느려진다!'),W/2,H*.22,38,'#a9d4ff');texts.at(-1).l=1.4;texts.at(-1).fix=1}
+  if(u.lv===2)moonStart();
 }
 function incoming(b){ // 곧 털끝 차이로 지나갈 탄이면 미리 집중 모드
   const v=Math.hypot(b.vx,b.vy)||1,dx=P.x-b.x,dy=P.y-b.y,along=(dx*b.vx+dy*b.vy)/v-b.len,side=Math.abs(dx*b.vy-dy*b.vx)/v-b.r-HIT;
@@ -328,22 +342,22 @@ function incoming(b){ // 곧 털끝 차이로 지나갈 탄이면 미리 집중 
   tone(420,.4,.13,'sine',70);tone(62,.16,.3,'triangle',45);setTimeout(()=>tone(62,.16,.26,'triangle',45),230); // 두근두근
 }
 function graze(b){
-  b.near=1;score+=10*mult;gain(1);charge(FILL);
+  b.near=1;grazePay(10*mult);if(moonT>0)moonN++;gain(1);charge(FILL*(moonT>0?MOON_FILL:1));
   confetti((P.x+b.x)/2,(P.y+b.y)/2,3,'#fff',110);
   tone(note(mult-2),.13,.1);
 }
 function paperThin(b){
   b.done=1;thin++;closest=Math.min(closest,b.min);
-  const s=50*mult;score+=s;
+  const s=grazePay(50*mult);
   texts=texts.filter(p=>!p.thin);say(tt('털끝 하나! +{0}',s.toLocaleString()),P.x,P.y-88,22);texts.at(-1).thin=1;
   rings.push({x:P.x,y:P.y,r:8,v:210,l:.4,w:5});
   confetti(P.x,P.y,9);shake=Math.max(shake,6);
   if(focus>0)slow=focus=.2;                 // 지나가는 순간을 잠깐 더 보여주고 풀기
-  else if(thinCd<=0&&focusCd<=0){slowmo(.32,.2);focus=.3}
+  else if(thinCd<=0&&focusCd<=0&&!(moonT>0)){slowmo(.32,.2);focus=.3}
   thinCd=.9;
   tone(note(mult+3),.3,.13,'square',note(mult+3)*1.5);
   try{navigator.vibrate?.(18)}catch{}
-  gain(3);charge(FILLTHIN);shock=.4;
+  gain(3);charge(FILLTHIN*(moonT>0?MOON_FILL:1));shock=.4;
 }
 
 // ---- 흐름 ----
@@ -420,8 +434,8 @@ function step(dt){
   if(ult){strikeStep(dt);return}
   shock-=dt;focus-=dt;focusCd-=dt;
   // 슬로모션은 탄에만 걸리고, 고양이는 원래 속도로 움직여요
-  if(hunt>0)huntStep(dt);moonT-=dt;const usual=moonT>0?MOON_SLOW:1;
-  slow-=dt;thinCd-=dt;ts+=((slow>0?Math.min(slowTo,usual):usual)-ts)*Math.min(1,dt*(slow>0?30:7));
+  if(hunt>0)huntStep(dt);if(moonT>0)moonStep(dt);
+  slow-=dt;thinCd-=dt;ts+=((slow>0?slowTo:1)-ts)*Math.min(1,dt*(slow>0?30:7));
   const d=dt*ts;
   let kx=0,ky=0;for(const k of held){kx+=DIR[k][0];ky+=DIR[k][1]}
   if(kx||ky){const n=Math.hypot(kx,ky);aim(P.tx+kx/n*330*dt,P.ty+ky/n*330*dt)}
@@ -434,7 +448,7 @@ function step(dt){
   if(gauge<100&&!(hunt>0)){const n=REST*d;charge(gauge+n<100?n:100.001-gauge)} // 2, 3단계는 스쳐야만 모을 수 있어요
   if(mult>1&&(hold-=d)<=0){mult=1;storm=0;tone(300,.25,.07,'triangle',150)}
   if((nextDrop-=d)<=0){drop();nextDrop=hunt>0?.09:Math.max(.15,.58-t*.0068)}
-  if(!(hunt>0)&&(nextEvent-=d)<=0){event();nextEvent=Math.max(2.3,5.2-t*.045)}
+  if(!(hunt>0||moonT>0)&&(nextEvent-=d)<=0){event();nextEvent=Math.max(2.3,5.2-t*.045)}
 
   for(const w of warns)if((w.t-=d)<=0){shot(w.x,w.y,w.a,speed()*2.5,5,20);w.dead=1}
   warns=warns.filter(w=>!w.dead);
@@ -451,11 +465,11 @@ function step(dt){
   const list=B;
   for(const b of list){
     if(b.boom)boomStep(b,d);
-    b.x+=b.vx*d;b.y+=b.vy*d;b.age+=d;
+    const m=moonT>0?d*moonPace(b):d;b.x+=b.vx*m;b.y+=b.vy*m;b.age+=m;
     const q=gapTo(b);
     if(hunt>0){if(q<REACH)cutDown(b);continue}
     if(q<=0){die();return}
-    if(focusCd<=0&&q<GRAZE*1.6&&!b.done)incoming(b);
+    if(focusCd<=0&&!(moonT>0)&&q<GRAZE*1.6&&!b.done)incoming(b);
     if(b===focusOn&&q>b.min+1.5){focusOn=null;slow=focus=Math.min(focus,.2)} // 지나갔거나 피했으면 풀기
     if(q<GRAZE&&!b.near)graze(b);
     if(q<b.min)b.min=q;
@@ -821,8 +835,9 @@ function draw(){
   if(ult&&ult.flash>.05&&!calm.matches){g.fillStyle=`rgba(255,255,255,${ult.flash*.6})`;g.fillRect(-W,-H,W*3,H*3)}
   if(alive&&!ult){
     if(gauge>=100){const n=Math.floor(gauge/100);g.fillStyle=GOLD;for(let i=0;i<n*3;i++){const a=(calm.matches?0:clock*4)+i*TAU/(n*3);g.fillRect(P.x+Math.cos(a)*48-3,P.y+Math.sin(a)*48-3,6,6)}}
-    for(const [left,all,c] of [[hunt,HUNT,'#ff5a3c'],[moonT,MOON,'#7fc4ff']])if(left>0&&(left>1||calm.matches||Math.floor(clock*10)%2)){ // 남은 시간: 끝나기 1초 전부터 깜빡여요
-      g.strokeStyle='#1a1526';g.lineWidth=9;g.beginPath();g.arc(P.x,P.y,REACH+22,0,TAU);g.stroke();g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.arc(P.x,P.y,REACH+22,-Math.PI/2,-Math.PI/2+TAU*left/all);g.stroke();
+    if(moonT>0){g.fillStyle='rgba(150,205,255,.16)';g.beginPath();g.arc(P.x,P.y,MOON_R,0,TAU);g.fill()}
+    for(const [left,all,c,R] of [[hunt,HUNT,'#ff5a3c',REACH+22],[moonT,MOON,'#bfe2ff',MOON_R]])if(left>0&&(left>1||calm.matches||Math.floor(clock*10)%2)){ // 남은 시간: 끝나기 1초 전부터 깜빡여요
+      g.strokeStyle='#1a1526';g.lineWidth=9;g.beginPath();g.arc(P.x,P.y,R,0,TAU);g.stroke();g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.arc(P.x,P.y,R,-Math.PI/2,-Math.PI/2+TAU*left/all);g.stroke();
     }
     if(mult>1&&!(hunt>0)){g.strokeStyle='#f2d684';g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,GRAZE+12,-Math.PI/2,-Math.PI/2+TAU*clamp(hold/HOLD,0,1));g.stroke()}
     g.fillStyle='#fff';g.beginPath();g.arc(P.x,P.y,HIT+1.5,0,TAU);g.fill();

@@ -21,7 +21,7 @@ const EN={
   '갈묘난무':'Brown Cat Frenzy','황묘난무':'Golden Cat Frenzy','녹묘난무':'Green Cat Frenzy','청묘난무':'Blue Cat Frenzy','자묘난무':'Purple Cat Frenzy',
   '되돌아온다!':'It comes back!','폭탄 생선!':'Bomb fish!','배율 {0} 돌파!':'Combo ×{0}!','{0} 준비!':'{0} ready!',
   '사냥 시간! 몸을 던져라!':'Hunt time! Ram them!','사냥 끝! {0}개 +{1}':'{0} hunted! +{1}','찍!':'Squeak!','회 떴다!':'Sashimi!',
-  '{0}개 베기 +{1}':'{0} cut +{1}','허공을 갈랐다…':'Only cut the air…','표창이 느려진다!':'Shuriken slowed!','털끝 하나!':'By a whisker!','털끝 하나! +{0}':'By a whisker! +{0}','{0}님 추월!':'You passed {0}!',
+  '{0}개 베기 +{1}':'{0} cut +{1}','허공을 갈랐다…':'Only cut the air…','달빛 시간! 마구 스쳐라!':'Moonlight! Graze away!','달빛 끝! {0}번 스침 +{1}':'{0} moonlit grazes! +{1}','털끝 하나!':'By a whisker!','털끝 하나! +{0}':'By a whisker! +{0}','{0}님 추월!':'You passed {0}!',
   '여기를 눌러 발동!':'Tap here to strike!','클릭해서 발동!':'Click to strike!','가득 찼어요! {0}':'Fully charged! {0}',
   '사냥 시간! {0}개':'Hunt time! {0} cut','{0} 최대!':'{0}!','{0} 발동!':'{0}!','참으면 {0} ×3 · {1}':'Save up: {0} ×3 · {1}','참으면 {0} ×6 + 사냥 · {1}':'Save up: Frenzy ×6 · {1}','점수 ×6 + 사냥 시간':'Score ×6 + Hunt time',
   // 결과
