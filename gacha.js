@@ -24,7 +24,7 @@ function bagRoll(b,rnd=Math.random){
 // 한 판에 받는 엽전. 5초도 안 버티면 없어요
 const drawPay=r=>r.secs<5?0:Math.min(100,5+r.thin+Math.floor(Math.sqrt(r.score)/20));
 
-function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equip(id),leave(),saved(),dev}
+function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equip(id),leave(),saved(),canSave(),login(),dev}
   const left=b=>b.got-b.used,can=b=>!b.pulls||left(b)>=DRAW_COST,num=n=>n.toLocaleString();
   const name=id=>tt(CAT_LOOKS[CAT_DRAW[id][0]][1][id]);
   let busy=false,won=null,seq=0;
@@ -35,6 +35,7 @@ function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equ
     $('drawCoin').textContent=num(left(b));
     $('drawGo').textContent=b.pulls?tt('뽑기 · 엽전 {0}개',DRAW_COST):tt('첫 뽑기는 공짜!');
     $('drawGo').disabled=busy||!ok;$('drawWear').hidden=!won||busy;$('drawClose').disabled=busy;$('drawTest').hidden=!ui.dev;
+    const keep=!busy&&won?.tier>0&&ui.canSave();$('drawSave').hidden=!keep;$('drawNote').hidden=keep; // 희귀나 전설이 나오면 확률 자리에 로그인 안내
     if(!busy)$('drawNote').textContent=tt('흔함 {0}% · 희귀 {1}% · 전설 {2}%',...DRAW_RATE)+'\n'+tt('전설까지 최대 {0}번',DRAW_SURE-b.dry);
     for(const s of $('drawList').children){const has=b.own.includes(s.dataset.id)&&!(busy&&won&&!won.again&&won.id===s.dataset.id);s.textContent=name(s.dataset.id);s.classList.toggle('lock',!has);has?s.removeAttribute('aria-label'):s.setAttribute('aria-label',tt('{0} (아직 없음)',name(s.dataset.id)))}
     if(!won&&!busy)say('',ok?tt('두루마리를 펼쳐보세요'):tt('엽전 {0}개를 더 모으면 뽑을 수 있어요',DRAW_COST-left(b)));
@@ -56,6 +57,7 @@ function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equ
   }
   $('drawGo').onclick=go;
   $('drawWear').onclick=()=>{ui.equip(won.id);won=null;ui.leave()};
+  $('drawSave').onclick=()=>ui.login();
   $('drawClose').onclick=()=>close();
   // 테스트 버튼: 내 컴퓨터에서만 보여요. 다 잠그면 엽전과 첫 공짜 뽑기까지 처음으로 돌아가요
   const test=f=>()=>{if(busy)return;const b=bagRead();bagSave(f(b)||b);won=null;ui.refit();ui.saved();refresh()};

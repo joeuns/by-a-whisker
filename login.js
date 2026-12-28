@@ -51,21 +51,21 @@ function gameLogin($,pack,rank,settings,apply){ // pack(): 저장할 꾸미기�
   }
 
   // 구글에서 돌아온 뒤: 이 브라우저의 기록을 합칠지 정하고 번호를 받아요
-  async function enter(merge,name){
+  async function enter(merge,name,items=merge!==false){ // items: 이 브라우저에서 뽑은 아이템도 계정에 넣을지
     busy=true;const run=rank.pending;if(name==null)put(note(tt('불러오는 중…')));
     try{
-      const r=await rank.call('account',{look:pack(merge!==false),carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name});
+      const r=await rank.call('account',{look:pack(items),carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name});
       if(r.ask)return ask(r);if(r.askName)return askName(r.score,merge);
       SS.set('paperthin-carry',null);
       if(merge===false&&!on()&&r.player!==LS.get(guest.player))LS.set('paperthin-guest',JSON.stringify(Object.fromEntries(Object.entries(guest).map(([k,v])=>[k,LS.get(v)])))); // 합치지 않은 기록은 로그아웃하면 돌아와요
-      const bag=merge===false&&r.player!==LS.get(guest.player)?bagClean(r.look?.bag):bagMerge(bagRead(),r.look?.bag); // 합치지 않으면 이 브라우저의 아이템도 두고 가요
+      const bag=!items&&r.player!==LS.get(guest.player)?bagClean(r.look?.bag):bagMerge(bagRead(),r.look?.bag); // 합치지 않으면 이 브라우저의 아이템도 두고 가요
       wear({bag:JSON.stringify(bag),player:r.player,name:r.name,best:Math.max(r.best,merge||r.player===LS.get(guest.player)?+LS.get(guest.best)||0:0)});
       if(r.look)LS.set('paperthin-look',JSON.stringify(r.look));
       LS.set('paperthin-login','1');reload(r.posted?'로그인하고 방금 기록도 순위판에 올렸어요!':'로그인했어요! 이제 다른 기기에서도 로그인하면 이어져요.');
     }catch(e){if(name!=null&&(e.code==='name'||e.code==='badname'))return rank.why(e);draw(tt(e.code==='login'?'로그인 시간이 지났어요. 다시 로그인해 주세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'))}
   }
   function askName(score,merge){
-    put(el('p','',tt('{0}점을 순위판에 남길 이름을 지어주세요.',num(score))),rank.nameForm(tt('올리기'),'',v=>enter(merge,v)),btn(tt('기록은 올리지 않고 로그인'),()=>enter(false),'link'));
+    put(el('p','',tt('{0}점을 순위판에 남길 이름을 지어주세요.',num(score))),rank.nameForm(tt('올리기'),'',v=>enter(merge,v)),btn(tt('기록은 올리지 않고 로그인'),()=>enter(false,undefined,true),'link'));
   }
   function ask(r){
     const row=(k,v)=>{const d=el('div');d.append(el('span','',k),el('em','',v?tt('{0} · {1}점',v.name,num(v.score)):tt('기록 없음')));return d},t=el('div','cmp');
@@ -118,6 +118,7 @@ function gameLogin($,pack,rank,settings,apply){ // pack(): 저장할 꾸미기�
       box.hidden=!ready;if(!ready||busy)return;
       if(from==='pause')put(el('p','',tt('로그인과 로그아웃은 이 판이 끝난 뒤에 할 수 있어요.')));else draw();
     },
-    get hint(){return ready&&!on()}
+    get hint(){return ready&&!on()},
+    get canSave(){return ready&&!on()&&!HOME&&!APP} // 여기서 바로 로그인할 수 있을 때만. itch.io와 앱 속 브라우저의 아이템은 못 옮겨요
   };
 }

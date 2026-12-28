@@ -37,7 +37,7 @@
 <section class="screen" id="draw" hidden aria-label="두루마리 뽑기"><div class="sheet">
   <div class="top2"><h2>두루마리 뽑기</h2><span class="coin" aria-label="모은 엽전"><b id="drawCoin"></b></span></div>
   <div id="scroll" role="status"><i></i><div><small id="drawTier"></small><b id="drawName"></b></div><i></i></div>
-  <small id="drawNote"></small>
+  <small id="drawNote"></small><button id="drawSave" class="link" hidden>로그인하면 아이템을 잃어버리지 않아요</button>
   <div id="drawList" role="group" aria-label="뽑기 아이템"></div>
   <div id="drawTest" role="group" aria-label="테스트" hidden><span>테스트</span><button id="testCoin">엽전 +500</button><button id="testOpen">다 열기</button><button id="testLock">다 잠그기</button></div>
   <div class="row"><button id="drawClose" class="sub">닫기</button><button id="drawWear" class="sub" hidden>입기</button><button id="drawGo"></button></div>
@@ -608,7 +608,7 @@ const tidy=()=>{B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=
 // 뽑기 화면: 꾸미기와 같은 자리에 고양이를 세워두고, 나온 아이템을 바로 입혀 보여줘요
 let drawFrom='dress',glow=0,night=0; // glow: 전설 금빛, night: 전설이 나오기 직전의 어둠
 function openDraw(){drawFrom=mode==='over'?'over':'dress';mode='dress';picked='';wearLook();tidy();parts=[];rings=[];show('draw');gacha.open()}
-const gacha=gameGacha($,{dev:DEV,tone:(...a)=>{audio();tone(...a)},saved:()=>login.save(),
+const gacha=gameGacha($,{dev:DEV,tone:(...a)=>{audio();tone(...a)},saved:()=>login.save(),canSave:()=>login.canSave,login(){settings.open('draw');$('account').scrollIntoView({block:'nearest'})},
   wear(id){picked=id?CAT_DRAW[id][0]:'';wearLook(id?{...look,[picked]:id}:look)},
   equip(id){setLook(CAT_DRAW[id][0],id)},
   refit(){bagFit(look);setLook('fur',look.fur);picked=''}, // 테스트로 다 잠갔을 때 벗기기

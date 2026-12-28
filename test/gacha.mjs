@@ -27,13 +27,14 @@ const go=async([name,width,height,lang],i)=>{
   is('열림',await b.open('/'));is('공짜 뽑기 알림 점',await b.run($('dressBtn')+".classList.contains('dot')"));
   await click('dressBtn');await b.run("document.querySelector('[data-gate=weapon]').click()");is('자물쇠를 누르면 뽑기로',await b.run('!'+$('draw')+".hidden&&Q.look.weapon==='sword'"));await wait(500);await see('뽑기 전');
   is('첫 뽑기 공짜로 나옴',await pull(.01,.99));is('전설: 바로 입혀 보여줌',await b.run("Q.worn.weapon==='bolt'&&Q.look.weapon==='sword'&&"+bag+".own.join()==='bolt'"));await see('전설');
+  is('전설이면 로그인 안내',await b.run('!'+$('drawSave')+'.hidden&&'+$('drawNote')+'.hidden'));await click('drawSave');is('누르면 로그인 버튼',await b.run('!'+$('settings')+".hidden&&!!document.querySelector('#account .google')"));await see('로그인 안내');await click('settingsClose');is('닫으면 뽑기로',await b.run('!'+$('draw')+".hidden&&Q.worn.weapon==='bolt'&&!"+$('drawWear')+'.hidden'));
   is('엽전이 없으면 못 뽑음',await b.run($('drawGo')+'.disabled'));await click('drawWear');is('입기',await b.run("Q.look.weapon==='bolt'&&!"+$('dress')+".hidden&&JSON.parse(localStorage.getItem('paperthin-look')).weapon==='bolt'"));
   await b.run("(()=>{const o={};for(let i=0;i<60;i++){document.getElementById('shuffle').click();for(const k in Q.look)o[Q.look[k]]=1}window.R=Object.keys(CAT_DRAW).filter(k=>k!=='bolt'&&o[k])})()");is('랜덤은 없는 아이템을 안 입힘',(await b.run('R.join()'))==='',await b.run('R'));
   await b.run("document.querySelector('[data-v=bolt]').click()");await click('dressed');
   for(const lv of [1,2,3])await b.run('Q.cut('+lv+')');is('번개 칼로 필살기',!b.errors.length,b.errors);
   await b.run('Q.over(9000)');await b.until('!'+$('over')+'.hidden');is('엽전 받음',await b.run(bag+'.got')===14,await b.run(bag));is('모자라면 버튼 숨김',await b.run($('drawBtn2')+'.hidden'));await see('결과');
   await b.run('Q.over(9000,3)');await wait(500);is('3초 만에 끝나면 없음',await b.run(bag+'.got')===14);await b.run('Q.over(9000,50,true)');await wait(500);is('테스트 판은 없음',await b.run(bag+'.got===14&&'+$('coins')+'.hidden'));
-  await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await see('결과에서 뽑기');await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');
+  await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await see('결과에서 뽑기');await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');is('흔함이면 안내 없음',await b.run($('drawSave')+'.hidden&&!'+$('drawNote')+'.hidden'));
   await click('drawClose');is('결과로 돌아옴, 안 입음',await b.run('!'+$('over')+".hidden&&Q.mode==='over'&&Q.worn.head!=='mikan'"));
   // 테스트 버튼 (내 컴퓨터에서만)
   await click('drawBtn2');const kept=await b.run("localStorage.getItem('paperthin-bag')");await click('testOpen');is('다 열기',await b.run(bag+'.own.length===Object.keys(CAT_DRAW).length&&!document.querySelector("#drawList .lock")'));
@@ -47,6 +48,12 @@ const go=async([name,width,height,lang],i)=>{
     is('로그인',await google());is('아이템이 계정에 따라감',await b.run(bag+'.own.sort().join()')===had.split(',').sort().join());await wait(700);await out();is('로그아웃하면 빈 주머니, 번개 칼도 벗음',await b.run('!'+bag+".own?.length&&Q.look.weapon!=='bolt'"));
     await b.run("localStorage.setItem('paperthin-bag',JSON.stringify({own:['baby'],got:10,used:0,pulls:1}))");is('다른 곳에서 뽑고 로그인',await google());const all=await b.run(bag+'.own.join()');is('둘이 합쳐짐',all.includes('baby')&&all.includes('bolt'),all);
     await wait(900);await b.run("localStorage.setItem('paperthin-bag','{}')");await b.open('/');is('새 기기에서도 계정 것이 내려옴',await b.until(bag+".own?.join()==='"+all+"'",5),await b.run(bag));
+  }
+  if(!i){ // 이름 없는 기록은 버리고 로그인해도 아이템은 따라가요
+    const p=t=>b.run("[...document.querySelectorAll('#account button')].find(b=>b.textContent==='"+t+"').click()");await click('gearBtn');await p('로그아웃');await p('로그아웃');await b.until("!!window.Q&&localStorage.getItem('paperthin-login')===null&&!!document.querySelector('#account .google')");await wait(400);
+    await b.run("localStorage.setItem('paperthin-bag',JSON.stringify({own:['oni'],got:10,used:0,pulls:1}));Q.over(300,.2)");await b.until("!!document.querySelector('#rank #nameIn')");await click('gearBtn');await b.run("document.querySelector('#account .google').click()");await b.until("!!document.getElementById('a0')");await b.run("document.getElementById('a0').click()");
+    is('기록 이름을 물음',await b.until("!!document.querySelector('#account #nameIn')"));await p('기록은 올리지 않고 로그인');is('기록은 버려도 아이템은 따라감',await b.until("!!window.Q&&localStorage.getItem('paperthin-login')==='1'&&!location.search&&"+bag+".own.includes('oni')&&"+bag+".own.includes('bolt')",10),await b.run(bag));
+    await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({own:['bolt'],got:500,used:0,pulls:1}));${$('settings')}.hidden||${$('settingsClose')}.click();${$('dressBtn')}.click();${$('drawBtn')}.click()`);await pull(.2,.0);is('로그인한 사람에게는 안내 없음',await b.run("document.getElementById('scroll').classList.contains('t1')&&"+$('drawSave')+'.hidden'));
   }
   is('오류 없음',!b.errors.length,b.errors);await b.close();
 };
