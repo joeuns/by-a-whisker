@@ -37,7 +37,7 @@ function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equ
     $('drawGo').textContent=top<0&&!busy?tt('다 모았어요!'):b.pulls?tt('뽑기 · 엽전 {0}개',DRAW_COST):tt('첫 뽑기는 공짜!');
     $('drawGo').disabled=busy||!ok;$('drawWear').hidden=!won||busy;$('drawClose').disabled=busy;$('drawTest').hidden=!ui.dev;
     const keep=!busy&&won?.tier>0&&ui.canSave();$('drawSave').hidden=!keep;$('drawNote').hidden=keep; // 희귀나 전설이 나오면 확률 자리에 로그인 안내
-    if(!busy)$('drawNote').textContent=top<0?tt('엽전은 계속 모여요.\n새 아이템이 나오면 쓸 수 있어요.'):tt('흔함 {0}% · 희귀 {1}% · 전설 {2}%',...DRAW_RATE)+'\n'+tt(top===2?'전설까지 최대 {0}번':'새 아이템까지 최대 {0}번',Math.max(1,DRAW_SURE-b.dry));
+    if(!busy)$('drawNote').textContent=top<0?tt('엽전은 계속 모여요.')+'\n'+tt('새 아이템이 나오면 쓸 수 있어요.'):tt('흔함 {0}% · 희귀 {1}% · 전설 {2}%',...DRAW_RATE)+'\n'+tt(top===2?'전설까지 최대 {0}번':'새 아이템까지 최대 {0}번',Math.max(1,DRAW_SURE-b.dry));
     for(const s of $('drawList').children){const has=b.own.includes(s.dataset.id)&&!(busy&&won&&!won.again&&won.id===s.dataset.id);s.textContent=name(s.dataset.id);s.classList.toggle('lock',!has);has?s.removeAttribute('aria-label'):s.setAttribute('aria-label',tt('{0} (아직 없음)',name(s.dataset.id)))}
     if(!won&&!busy)say('',top<0?tt('두루마리를 모두 펼쳤어요!'):ok?tt('두루마리를 펼쳐보세요'):tt('엽전 {0}개를 더 모으면 뽑을 수 있어요',DRAW_COST-left(b)));
     return b;

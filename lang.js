@@ -35,7 +35,7 @@ const EN={
   '귤':'Tangerine','식빵':'Bread','찻잔':'Teacup','반려돌':'Pet rock','달토끼':'Moon rabbit','볼터치':'Blush','도깨비 가면':'Oni mask','나비넥타이':'Bow tie','헤드폰':'Headphones','빗자루':'Broom','개구리':'Frog','콧물 방울':'Snot bubble','아기 고양이':'Baby cat','우산':'Umbrella','붕어빵':'Taiyaki','냥냥펀치':'Paw punch','번개 칼':'Thunder blade',
   // 두루마리 뽑기
   '뽑기':'Scrolls','테스트':'Test','엽전 +500':'+500 coins','다 열기':'Unlock all','다 잠그기':'Lock all','두루마리 뽑기':'Ninja scrolls','뽑기 아이템':'Scroll items','모은 엽전':'Your coins','입기':'Wear it','흔함':'Common','희귀':'Rare','전설':'Legendary',
-  '뽑기 · 엽전 {0}개':'Open · {0} coins','첫 뽑기는 공짜!':'First one is free!','흔함 {0}% · 희귀 {1}% · 전설 {2}%':'Common {0}% · Rare {1}% · Legendary {2}%','다 모았어요!':'All collected!','두루마리를 모두 펼쳤어요!':'You opened every scroll!','새 아이템까지 최대 {0}번':'A new item within {0} scrolls','엽전은 계속 모여요.\n새 아이템이 나오면 쓸 수 있어요.':'You still earn coins.\nSpend them when new items arrive.','전설까지 최대 {0}번':'A legendary within {0} scrolls',
+  '뽑기 · 엽전 {0}개':'Open · {0} coins','첫 뽑기는 공짜!':'First one is free!','흔함 {0}% · 희귀 {1}% · 전설 {2}%':'Common {0}% · Rare {1}% · Legendary {2}%','다 모았어요!':'All collected!','두루마리를 모두 펼쳤어요!':'You opened every scroll!','새 아이템까지 최대 {0}번':'A new item within {0} scrolls','엽전은 계속 모여요.':'You still earn coins.','새 아이템이 나오면 쓸 수 있어요.':'Spend them when new items arrive.','전설까지 최대 {0}번':'A legendary within {0} scrolls',
   '{0} (아직 없음)':'{0} (not found yet)','뽑기로 얻는 아이템 {0}개':'{0} more from scrolls','두루마리를 펼쳐보세요':'Open a scroll','엽전 {0}개를 더 모으면 뽑을 수 있어요':'{0} more coins to open one',
   '이미 있어서 엽전 {0}개를 돌려받았어요':'Already yours, {0} coins back','로그인하면 아이템을 잃어버리지 않아요':'Sign in so you never lose your items','엽전 +{0}':'+{0} coins','5초는 버텨야 엽전을 받아요':'Survive 5 seconds to earn coins','뽑기까지 {0}개':'{0} to the next scroll',
   // 순위
