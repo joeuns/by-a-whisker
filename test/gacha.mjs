@@ -9,7 +9,7 @@ const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';retur
   let worst=0,pulls=0,bad=0;for(let k=0;k<400;k++){const b=G.bagClean();let gap=0;while(b.own.length<ids.length){b.got+=100;const had=b.own.length,r=G.bagRoll(b);gap++;pulls++;if(r.tier===2){worst=Math.max(worst,gap);gap=0}if(r.again===(b.own.length>had)||new Set(b.own).size!==b.own.length)bad++}}
   ok('전설은 20번 안에 꼭',worst<=20,worst);ok('겹치지 않고 다 모임',!bad,bad);console.log('       다 모을 때까지 평균 '+(pulls/400).toFixed(1)+'번');
   const b=G.bagClean({got:250});G.bagRoll(b,()=>.99);ok('첫 뽑기는 공짜',b.used===0);G.bagRoll(b,()=>.99);ok('두 번째부터 100개',b.used===100);
-  ok('너무 짧은 판은 엽전 없음',G.drawPay({secs:4,thin:9,score:1e6})===0&&G.drawPay({secs:30,thin:4,score:3000})===23&&G.drawPay({secs:300,thin:200,score:2e6})===200);
+  ok('너무 짧은 판은 엽전 없음',G.drawPay({secs:4,thin:9,score:1e6})===0&&G.drawPay({secs:30,thin:4,score:3000})===11&&G.drawPay({secs:300,thin:200,score:2e6})===100);
   const x=G.bagMerge({own:['mikan'],got:300,used:200,pulls:3},{own:['bolt'],got:250,used:0});ok('합치면 아이템은 더하고 엽전은 안 불어남',x.own.join()==='mikan,bolt'&&x.got===300&&x.used===200&&JSON.stringify(G.bagMerge(x,x))===JSON.stringify(x),x);
   ok('이상한 값은 버림',JSON.stringify(G.bagClean({own:['mikan','mikan','x',3],got:-5,used:1e99,pulls:'1'}))===JSON.stringify(G.bagClean({own:['mikan']}))&&G.bagClean(null).got===0);
   ok('계정에 담기는 크기',JSON.stringify({...G.CAT_LOOK,bag:{own:ids,got:9e9,used:9e9,pulls:99999,dry:19}}).length<=600);
@@ -29,8 +29,8 @@ const go=async([name,width,height,lang],i)=>{
   await b.run("(()=>{const o={};for(let i=0;i<60;i++){document.getElementById('shuffle').click();for(const k in Q.look)o[Q.look[k]]=1}window.R=['mikan','snot','umbrella','frog','taiyaki','paw','baby'].filter(k=>o[k])})()");is('랜덤은 없는 아이템을 안 입힘',(await b.run('R.join()'))==='',await b.run('R'));
   await b.run("document.querySelector('[data-v=bolt]').click()");await click('dressed');
   for(const lv of [1,2,3])await b.run('Q.cut('+lv+')');is('번개 칼로 필살기',!b.errors.length,b.errors);
-  await b.run('Q.over(9000)');await b.until('!'+$('over')+'.hidden');is('엽전 받음',await b.run(bag+'.got')===29,await b.run(bag));is('모자라면 버튼 숨김',await b.run($('drawBtn2')+'.hidden'));await see('결과');
-  await b.run('Q.over(9000,3)');await wait(500);is('3초 만에 끝나면 없음',await b.run(bag+'.got')===29);await b.run('Q.over(9000,50,true)');await wait(500);is('테스트 판은 없음',await b.run(bag+'.got===29&&'+$('coins')+'.hidden'));
+  await b.run('Q.over(9000)');await b.until('!'+$('over')+'.hidden');is('엽전 받음',await b.run(bag+'.got')===14,await b.run(bag));is('모자라면 버튼 숨김',await b.run($('drawBtn2')+'.hidden'));await see('결과');
+  await b.run('Q.over(9000,3)');await wait(500);is('3초 만에 끝나면 없음',await b.run(bag+'.got')===14);await b.run('Q.over(9000,50,true)');await wait(500);is('테스트 판은 없음',await b.run(bag+'.got===14&&'+$('coins')+'.hidden'));
   await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');
   await click('drawClose');is('결과로 돌아옴, 안 입음',await b.run('!'+$('over')+".hidden&&Q.mode==='over'&&Q.worn.head!=='mikan'"));
   // 창을 닫아도 뽑은 건 남아요

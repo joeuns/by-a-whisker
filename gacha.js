@@ -22,7 +22,7 @@ function bagRoll(b,rnd=Math.random){
   return{id,tier,again:!fresh.length};
 }
 // 한 판에 받는 엽전. 5초도 안 버티면 없어요
-const drawPay=r=>r.secs<5?0:Math.min(200,10+2*r.thin+Math.floor(Math.sqrt(r.score)/10));
+const drawPay=r=>r.secs<5?0:Math.min(100,5+r.thin+Math.floor(Math.sqrt(r.score)/20));
 
 function gameGacha($,ui){ // ui: {calm,tone,wear(id),puff(tier),charge(tier),equip(id),leave(),saved(),dev}
   const left=b=>b.got-b.used,can=b=>!b.pulls||left(b)>=DRAW_COST,num=n=>n.toLocaleString();
