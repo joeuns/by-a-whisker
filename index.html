@@ -578,6 +578,11 @@ const moon=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({trans
   const o=(c,x,y,a)=>{q.fillStyle=c;q.beginPath();q.arc(x,y,a,0,TAU);q.fill()};
 o('#fff4c4',36,36,31);q.globalCompositeOperation='source-atop';o('#f3dc93',50,48,24);o('#fff4c4',32,30,26);for(const [x,y,a] of [[24,26,5],[40,20,3],[46,40,6],[28,46,4],[36,34,2.5]])o('#e6cb7e',x,y,a)})}));
 moon.renderOrder=-1.5;under.add(moon);
+const moonHare=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false,map:tex(72,72,q=>{ // 달토끼를 쓰면 달에 떡방아 찧는 토끼 그림자가 비쳐요
+  const o=(x,y,a,b,r=0)=>{q.beginPath();q.ellipse(x,y,a,b,r,0,TAU);q.fill()};q.fillStyle='#b58a3e';
+  o(20,47,8,9);o(23,35,6,5.5);o(19,25,2.2,7,-.3);o(24.5,25,2.2,7,.12);o(12.5,51,3,3);q.fillRect(26,41,9,3);
+  q.fillRect(34,24,3,24);q.fillRect(31,22,9,6);q.beginPath();q.moveTo(29,46);q.lineTo(45,46);q.lineTo(41,53);q.lineTo(43,58);q.lineTo(31,58);q.lineTo(33,53);q.fill()})}));
+moonHare.renderOrder=-1.4;moon.add(moonHare);
 // 분신: 진짜와 똑같이 생긴 복제본
 const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=false;o.j={};for(const n of ['armL','armR','legL','legR','head','sword','kat'])o.j[n]=o.getObjectByName(n);stage.add(o);return o});
 // ---- 꾸미기 ----
@@ -743,7 +748,7 @@ function draw(){
   const goal=PAL[start||dress?0:!alive?Math.min(storm,4):hunt>0?2:moonT>0?4:Math.min(storm,4)];pal=pal.map((v,i)=>v+(goal[i]-v)*.07);post.uniforms.tint.value.set(...pal);post.uniforms.time.value=calm.matches?0:clock%60;
   if(start)playDemo();
   lens();moveCam();poseCat();poseGhosts();cam.position.set(W/2+jx,-H/2+jy,FAR);cam.quaternion.set(0,0,0,1);swingAll();
-  {const on=ult&&ult.lv===2,e=on?1-(1-clamp(ult.t/.6,0,1))**3:1,z=Math.min(W*.95,H*.62);moon.material.opacity+=((on?1:0)-moon.material.opacity)*.22;moon.visible=moon.material.opacity>.02;
+  {const on=ult&&ult.lv===2,e=on?1-(1-clamp(ult.t/.6,0,1))**3:1,z=Math.min(W*.95,H*.62);moon.material.opacity+=((on?1:0)-moon.material.opacity)*.22;moon.visible=moon.material.opacity>.02;moonHare.visible=look.head==='rabbit';moonHare.material.opacity=moon.material.opacity*.85;
     moon.scale.set(z,z,1);if(on)moon.position.set(P.x,-P.y+75-(1-e)*160,0)}
 
   let ns=0,nk=0,nd=0,nb=0;

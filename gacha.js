@@ -12,7 +12,7 @@ function bagSave(b){try{localStorage.setItem('paperthin-bag',JSON.stringify(b))}
 // 두 기기의 주머니 합치기. 받은 것과 쓴 것을 따로 세서, 여러 번 합쳐도 엽전이 불어나지 않아요
 function bagMerge(a,b){a=bagClean(a);b=bagClean(b);const m=k=>Math.max(a[k],b[k]);return bagClean({own:[...a.own,...b.own],got:m('got'),used:m('used'),pulls:m('pulls'),dry:m('dry')})}
 // 안 가진 뽑기 아이템을 걸치고 있으면 벗겨요 (로그아웃하면 주머니도 바뀌니까요)
-function bagFit(look){const own=bagRead().own;for(const k in look)if(CAT_DRAW[look[k]]&&!own.includes(look[k]))look[k]=k==='weapon'?'sword':'none';return look}
+function bagFit(look){const own=bagRead().own;for(const k in look)if(CAT_DRAW[look[k]]&&!own.includes(look[k]))look[k]={weapon:'sword',neck:'scarf'}[k]||'none';return look}
 // 한 번 뽑기. 등급을 먼저 정하고, 그 등급에서 아직 없는 것부터 나와요
 function bagRoll(b,rnd=Math.random){
   const r=rnd()*100,tier=b.dry>=DRAW_SURE-1||r<DRAW_RATE[2]?2:r<DRAW_RATE[2]+DRAW_RATE[1]?1:0;

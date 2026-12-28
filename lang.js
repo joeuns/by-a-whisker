@@ -32,7 +32,7 @@ const EN={
   '머리띠':'Headband','삿갓':'Straw hat','왕관':'Crown','리본':'Bow','생선':'Fish','주먹밥':'Rice ball','벚꽃':'Blossom','병아리':'Chick',
   '선글라스':'Shades','동글 안경':'Glasses','안대':'Eyepatch','복면':'Mask','여우 가면':'Fox mask','반창고':'Bandage','풀잎':'Leaf',
   '목도리':'Scarf','방울':'Bell','망토':'Cape','염주':'Beads','보따리':'Bundle','칼':'Sword','대파':'Leek','뒤집개':'Spatula','낚싯대':'Fishing rod','붓':'Brush',
-  '귤':'Tangerine','개구리':'Frog','콧물 방울':'Snot bubble','아기 고양이':'Baby cat','우산':'Umbrella','붕어빵':'Taiyaki','냥냥펀치':'Paw punch','번개 칼':'Thunder blade',
+  '귤':'Tangerine','식빵':'Bread','찻잔':'Teacup','달토끼':'Moon rabbit','볼터치':'Blush','도깨비 가면':'Oni mask','나비넥타이':'Bow tie','헤드폰':'Headphones','빗자루':'Broom','개구리':'Frog','콧물 방울':'Snot bubble','아기 고양이':'Baby cat','우산':'Umbrella','붕어빵':'Taiyaki','냥냥펀치':'Paw punch','번개 칼':'Thunder blade',
   // 두루마리 뽑기
   '뽑기':'Scrolls','두루마리 뽑기':'Ninja scrolls','뽑기 아이템':'Scroll items','모은 엽전':'Your coins','입기':'Wear it','흔함':'Common','희귀':'Rare','전설':'Legendary',
   '뽑기 · 엽전 {0}개':'Open · {0} coins','첫 뽑기는 공짜!':'First one is free!','흔함 {0}% · 희귀 {1}% · 전설 {2}%':'Common {0}% · Rare {1}% · Legendary {2}%','전설까지 최대 {0}번':'A legendary within {0} scrolls',

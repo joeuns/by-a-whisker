@@ -23,12 +23,13 @@ const CAT_LOOKS={
   eye:['눈 색',['#f4f0fa','#17131f','#6e0c04','#ffcf1f','#3fd07a','#359dff','#8f68ff']],
   suit:['옷 색',['#e6e0ee','#2b2733','#e8794a','#efc04a','#3f8a5a','#39428f','#7a4fc0']],
   band:['띠 색',['#f4f0fa','#2b2733','#dc3a30','#f2c230','#2fa565','#2f6fe0','#f26fa6']],
-  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',mikan:'귤',frog:'개구리',none:'없음'}],
-  face:['얼굴',{shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎',snot:'콧물 방울',none:'없음'}],
-  neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',beads:'염주',bundle:'보따리',baby:'아기 고양이',none:'없음'}],
-  weapon:['무기',{sword:'칼',leek:'대파',spatula:'뒤집개',rod:'낚싯대',brush:'붓',umbrella:'우산',taiyaki:'붕어빵',paw:'냥냥펀치',bolt:'번개 칼'}]}; // 도발장 링크에 순서대로 들어가니 새 자리는 맨 뒤에만 추가해요
+  head:['머리',{band:'머리띠',hat:'삿갓',crown:'왕관',bow:'리본',fish:'생선',onigiri:'주먹밥',sakura:'벚꽃',chick:'병아리',mikan:'귤',bread:'식빵',frog:'개구리',teacup:'찻잔',rabbit:'달토끼',none:'없음'}],
+  face:['얼굴',{shades:'선글라스',round:'동글 안경',patch:'안대',mask:'복면',fox:'여우 가면',bandage:'반창고',leaf:'풀잎',snot:'콧물 방울',blush:'볼터치',oni:'도깨비 가면',none:'없음'}],
+  neck:['목',{scarf:'목도리',bell:'방울',cape:'망토',beads:'염주',bundle:'보따리',bowtie:'나비넥타이',phones:'헤드폰',baby:'아기 고양이'}],
+  weapon:['무기',{sword:'칼',leek:'대파',spatula:'뒤집개',rod:'낚싯대',brush:'붓',umbrella:'우산',broom:'빗자루',taiyaki:'붕어빵',paw:'냥냥펀치',bolt:'번개 칼'}]}; // 도발장 링크에 순서대로 들어가니 새 자리는 맨 뒤에만 추가해요
 // 두루마리 뽑기(gacha.js)로만 얻는 아이템: 종류 이름 → [자리, 등급]. 등급은 0 흔함, 1 희귀, 2 전설. 여기 없는 아이템은 처음부터 열려 있어요
-const CAT_DRAW={mikan:['head',0],snot:['face',0],umbrella:['weapon',0],frog:['head',1],taiyaki:['weapon',1],paw:['weapon',1],baby:['neck',2],bolt:['weapon',2]};
+const CAT_DRAW={mikan:['head',0],bread:['head',0],snot:['face',0],blush:['face',0],bowtie:['neck',0],umbrella:['weapon',0],broom:['weapon',0],
+  frog:['head',1],teacup:['head',1],oni:['face',1],phones:['neck',1],taiyaki:['weapon',1],paw:['weapon',1],rabbit:['head',2],baby:['neck',2],bolt:['weapon',2]};
 const CAT_LOOK={fur:'#ffffff',eye:'#6e0c04',suit:'#39428f',band:'#2b2733',head:'band',face:'leaf',neck:'scarf',weapon:'sword'};
 // 저장된 차림 불러오기. 한 번도 안 바꾼 예전 기본 차림이면 새 기본 차림으로
 function catLook(saved){
@@ -244,7 +245,21 @@ function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,
   {const w=onHead('head:frog');w.position.set(0,1.8,.05);w.scale.setScalar(.82);const G='#5fae4b';
     ball(w,G,0,0,0,.62,.4,.5,10,7);ball(w,'#e6efc0',0,-.1,.16,.46,.26,.38,8,6);box(w,INK,0,.09,.485,.5,.035,.05);
     for(const q of [-1,1]){ball(w,G,q*.3,.36,.12,.2,.2,.2,7,6);ball(w,flat('#fff'),q*.3,.39,.24,.13,.13,.11,7,5);ball(w,INK,q*.3,.39,.33,.065,.075,.05,6,4);ball(w,G,q*.52,-.24,.24,.2,.14,.24,6,4);ball(w,'#f0a3bd',q*.42,.06,.36,.08,.05,.05,5,4)}}
+  {const w=onHead('head:bread'),c=new T3.Shape(),e=[[-1.28,-.98],[1.28,-.98],[1.3,.5],[1.5,.72],[1.46,1.05],[1.12,1.24],[-1.12,1.24],[-1.46,1.05],[-1.5,.72],[-1.3,.5]]; // 식빵 가운데에 얼굴을 쏙
+    w.position.set(0,HY-.02,-.2);const ring=(k,m,d,z)=>{const s=new T3.Shape(e.map(([x,y])=>new T3.Vector2(x*k,y*k)));s.holes.push(new T3.Path([...Array(18)].map((_,i)=>new T3.Vector2(Math.cos(-i/18*TAU)*.99,Math.sin(-i/18*TAU)*.79))));mesh(w,new T3.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m,0,0,z)};
+    ring(1,'#b9712f',.26,-.13);ring(.91,'#f6dfae',.3,-.15)}
+  {const w=onHead('head:teacup');w.position.set(.05,1.72,.05);w.rotation.z=-.12;tube(w,'#dfe6dc',0,-.03,0,.6,.42,.08,10);tube(w,'#f3f0e4',0,.27,0,.46,.32,.54,9);tube(w,'#4a6fa8',0,.33,0,.468,.42,.1,9);tube(w,flat('#8fae4a'),0,.545,0,.39,.39,.02,9);
+    box(w,'#5f7a34',.1,.6,.05,.05,.18,.05);const st=flat('#fff',{transparent:true,opacity:.55,depthWrite:false});for(const [x,y,r] of [[-.1,.78,.1],[.04,.98,.13],[-.08,1.2,.09]])ball(w,st,x,y,0,r,r*1.2,r,6,5)}
+  {const w=onHead('head:rabbit');w.position.set(0,1.62,.05);w.scale.setScalar(.82); // 초승달에 앉은 달토끼
+    const a=[...Array(13)].map((_,i)=>Math.PI*(1.02+i/12*.96)),o=[...a.map(t=>[Math.cos(t)*.92,Math.sin(t)*.62+.42]),...a.reverse().map(t=>[Math.cos(t)*.78,Math.sin(t)*.34+.46])];plate(w,flat('#ffd95a'),o,.3);
+    const r=group(w,0,.2,.03),F='#fdfaf4';ball(r,F,0,.16,0,.33,.32,.3,8,6);ball(r,F,0,.56,.06,.29,.26,.26,8,6);ball(r,F,.0,.05,-.3,.12,.12,.12,5,4);
+    for(const q of [-1,1]){const e=ball(r,F,q*.14,.96,0,.085,.3,.07,6,5);e.rotation.z=-q*.16;const i=ball(r,'#f5a3b5',q*.145,.96,.05,.045,.2,.04,5,4);i.rotation.z=-q*.16;ball(r,flat('#c0283a'),q*.12,.58,.295,.04,.05,.03,6,4);ball(r,'#f5a3b5',q*.2,.49,.26,.05,.03,.03,5,4);ball(r,F,q*.14,.2,.27,.08,.08,.09,5,4)}
+    box(r,INK,0,.51,.32,.05,.03,.02)}
   // ---- 얼굴
+  {const w=wear(head,'face:blush'),m=flat('#f4778f'),l=flat('#c9405f');for(const q of [-1,1]){const x=q*.66,y=S.eyeY-.3,o=group(w,x,y,skin(x,y)+.015,.12,q*.62,0);ball(o,m,0,0,0,.2,.12,.035,10,5);for(const i of [-1,0,1])box(o,l,i*.09,0,.035,.028,.1,.015).rotation.z=-.45}}
+  {const x=-.8*S.headW,y=1.3,w=group(wear(head,'face:oni'),x,y,skin(x,y)+.22,-.2,-.62,.3),R='#c8352c',Y='#f2c230';
+    plate(w,R,[[-.2,-.52],[.2,-.52],[.44,-.24],[.5,.12],[.36,.44],[0,.52],[-.36,.44],[-.5,.12],[-.44,-.24]],.18);ball(w,'#a92820',0,-.02,.14,.13,.1,.12,6,4);
+    box(w,'#2b1a1a',0,-.3,.1,.5,.14,.04);for(const q of [-1,1]){mesh(w,new T3.ConeGeometry(.11,.42,5),Y,q*.24,.62,0).rotation.z=-q*.22;ball(w,flat('#fff4c4'),q*.21,.12,.1,.12,.09,.05,6,4);ball(w,INK,q*.19,.11,.145,.045,.05,.03,5,4);box(w,'#2b1a1a',q*.22,.27,.1,.28,.08,.06).rotation.z=q*.4;mesh(w,new T3.ConeGeometry(.05,.2,4),'#fff',q*.17,-.25,.14)}}
   {const x=.3,y=S.mouthY+.03,w=group(wear(head,'face:snot'),x-.1,y,skin(x-.1,y));C.bubble=group(w,.02,-.02,0); // 숨 쉴 때마다 부풀어요 (poseCat)
     ball(C.bubble,flat('#a9dcf5',{transparent:true,opacity:.72,depthWrite:false}),.2,-.12,.16,.25,.25,.22,10,8);ball(C.bubble,flat('#fff'),.27,-.02,.35,.05,.065,.03,5,4)}
   {const x=-.8*S.headW,y=1.3,w=group(wear(head,'face:fox'),x,y,skin(x,y)+.2,-.2,-.62,.34),W='#fbf6ea',R='#d8362c';
@@ -263,6 +278,10 @@ function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,
       for(const [x,y,d] of [[8,7,0],[24,16,1],[40,7,0],[8,20,1],[40,20,1]]){q.beginPath();for(let i=0;i<=22;i++){const a=i*.42+d*3,r=.6+i*.21;q.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}q.stroke()}},2,1)}),G='#3f8a55';
     ball(w,cloth,0,-.42,-.86,.74,.6,.5,10,7);for(const q of [-1,1])mesh(w,new T3.ConeGeometry(.17,.42,4),G,q*.2,.12,-.92).rotation.z=-q*.75;
     mesh(w,new T3.CylinderGeometry(.44,.5,.17,8),G,0,-.06,0);for(const q of [-1,1])box(w,G,q*.17,-.24,.5,.13,.32,.07).rotation.z=q*.55;ball(w,'#357548',0,-.11,.52,.13,.11,.1,6,4)}
+  {const w=wear(body,'neck:bowtie');mesh(w,new T3.CylinderGeometry(.42,.46,.16,8),'#f3efe4',0,-.05,0);const o=group(w,0,-.15,.56);for(const q of [-1,1])mesh(o,new T3.ConeGeometry(.2,.36,4),'#d8362c',q*.2,0,0,1,1,.5).rotation.z=q*PI/2;ball(o,'#a92820',0,0,.05,.1,.1,.09,6,4)}
+  {const w=wear(body,'neck:phones'),B='#2b2733',M='#3fc1c9';mesh(w,new T3.CylinderGeometry(.42,.47,.16,8),K.suit,0,-.05,0);
+    const r=mesh(w,new T3.TorusGeometry(.58,.075,5,12,PI*1.25),B,0,-.05,-.02);r.rotation.set(PI/2,0,PI*.875);
+    for(const q of [-1,1]){const o=group(w,q*.44,-.14,.46,PI/2,0,-q*.55);tube(o,B,0,0,0,.24,.24,.16,9);tube(o,M,0,.1,0,.17,.2,.07,9);tube(o,'#4a4555',0,-.1,0,.2,.17,.07,9)}}
   {const w=wear(body,'neck:baby'),o=group(w,-.86,-.2,-.46,0,-.3,.18),F=K.fur;o.scale.setScalar(1.02); // 등에 업혀서 옆으로 얼굴을 내민 아기 고양이
     ball(o,'#e6c24a',0,-.5,-.12,.5,.5,.4,9,6);ball(o,F,0,.12,.04,.5,.42,.4,10,7);
     for(const q of [-1,1]){const e=mesh(o,new T3.ConeGeometry(.17,.32,4),F,q*.3,.5,0);e.rotation.z=-q*.3;const i=mesh(o,new T3.ConeGeometry(.09,.19,4),'#f08a9c',q*.295,.48,.09);i.rotation.z=-q*.3;
@@ -273,6 +292,7 @@ function catItems({T3,mat,flat,mesh,box,ball,tube,tex},S,C,HY,{wear,onHead,head,
   const WEAPON={
     umbrella(w){box(w,'#7a4a2c',0,.05,0,.13,.7,.13);tube(w,'#2b2733',0,.42,0,.13,.1,.1,8); // 접은 종이우산
       tube(w,'#c4382f',0,1.15,0,.1,.33,1.4,8);tube(w,'#f4ead0',0,.86,0,.285,.325,.24,8);tube(w,'#2b2733',0,1.88,0,.07,.11,.12,8);box(w,'#7a4a2c',0,2.03,0,.07,.22,.07)},
+    broom(w){tube(w,'#c9a05a',0,.7,0,.06,.065,1.9,6);for(const y of [.25,.85,1.4])tube(w,'#a87f3c',0,y,0,.075,.075,.05,6);tube(w,'#d8b45a',0,2.02,0,.44,.13,.78,8);tube(w,'#b98d3c',0,2.44,0,.4,.45,.08,8);tube(w,'#c8352c',0,1.72,0,.19,.16,.1,8);tube(w,'#c8352c',0,1.92,0,.28,.24,.07,8)},
     taiyaki(w){const A='#d08a3c',D='#a8642a';plate(w,A,[[0,.1],[.34,-.12],[.4,.16],[.2,.5],[.42,.85],[.46,1.25],[.3,1.62],[0,1.82],[-.3,1.62],[-.46,1.25],[-.42,.85],[-.2,.5],[-.4,.16],[-.34,-.12]],.3);
       for(const z of [-.17,.17]){for(const [x,y] of [[-.2,.8],[0,.8],[.2,.8],[-.1,1.02],[.1,1.02],[-.25,1.02],[.25,1.02]])ball(w,D,x,y,z,.085,.06,.02,6,3);box(w,D,0,1.24,z,.72,.05,.04);ball(w,INK,.16,1.45,z,.055,.055,.03,6,4);for(const x of [-.17,0,.17])box(w,D,x,.14,z,.04,.32,.04)}},
     paw(w){box(w,'#8a5230',0,.05,0,.14,.7,.14);for(let i=0;i<5;i++){const c=mesh(w,new T3.TorusGeometry(.13,.035,4,8),'#c9d0de',0,.5+i*.12,0);c.rotation.x=PI/2+(i%2?.25:-.25)} // 용수철 끝에 달린 큰 앞발

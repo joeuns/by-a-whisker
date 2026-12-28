@@ -2,7 +2,7 @@
 import fs from'node:fs';import path from'node:path';
 import{ROOT,server,browser,ok,finish,wait}from'./lib.mjs';
 const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
-const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';return{CAT_DRAW,CAT_LOOKS,CAT_LOOK,bagClean,bagMerge,bagRoll,drawPay,DRAW_BACK,DRAW_COST}')({getItem:()=>null},s=>s);
+const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';return{CAT_DRAW,CAT_LOOKS,CAT_LOOK,catLook,bagClean,bagMerge,bagRoll,drawPay,DRAW_BACK,DRAW_COST}')({getItem:()=>null},s=>s);
 { // 규칙
   const ids=Object.keys(G.CAT_DRAW);ok('뽑기 아이템이 모두 꾸미기에 있음',ids.every(k=>G.CAT_LOOKS[G.CAT_DRAW[k][0]][1][k]));ok('기본 차림에는 뽑기 아이템이 없음',!Object.values(G.CAT_LOOK).some(v=>G.CAT_DRAW[v]));
   const n=[0,0,0];for(let i=0;i<60000;i++)n[G.bagRoll({own:[],got:0,used:0,pulls:0,dry:0}).tier]++;const p=n.map(x=>x/600);ok('확률 70, 25, 5',Math.abs(p[0]-70)<1&&Math.abs(p[1]-25)<1&&Math.abs(p[2]-5)<.5,p);
@@ -11,6 +11,7 @@ const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';retur
   const b=G.bagClean({got:250});G.bagRoll(b,()=>.99);ok('첫 뽑기는 공짜',b.used===0);G.bagRoll(b,()=>.99);ok('두 번째부터 100개',b.used===100);
   ok('너무 짧은 판은 엽전 없음',G.drawPay({secs:4,thin:9,score:1e6})===0&&G.drawPay({secs:30,thin:4,score:3000})===11&&G.drawPay({secs:300,thin:200,score:2e6})===100);
   const x=G.bagMerge({own:['mikan'],got:300,used:200,pulls:3},{own:['bolt'],got:250,used:0});ok('합치면 아이템은 더하고 엽전은 안 불어남',x.own.join()==='mikan,bolt'&&x.got===300&&x.used===200&&JSON.stringify(G.bagMerge(x,x))===JSON.stringify(x),x);
+  ok('목은 비울 수 없고 기본은 목도리',!('none' in G.CAT_LOOKS.neck[1])&&G.catLook({...G.CAT_LOOK,neck:'none'}).neck==='scarf');
   ok('이상한 값은 버림',JSON.stringify(G.bagClean({own:['mikan','mikan','x',3],got:-5,used:1e99,pulls:'1'}))===JSON.stringify(G.bagClean({own:['mikan']}))&&G.bagClean(null).got===0);
   ok('계정에 담기는 크기',JSON.stringify({...G.CAT_LOOK,bag:{own:ids,got:9e9,used:9e9,pulls:99999,dry:19}}).length<=600);
 }
@@ -21,12 +22,13 @@ const go=async([name,width,height,lang],i)=>{
   const b=await browser(8870+i,base,{width,height,lang,hook:HOOK}),is=(n,x,d)=>ok(name+': '+n,x,d),click=x=>b.run($(x)+'.click()');
   const see=async n=>{const r=JSON.parse(await b.run(`JSON.stringify([...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&!['SCRIPT','CANVAS','I'].includes(e.tagName)).flatMap(e=>{const o=[],q=e.getBoundingClientRect(),t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('')+(e.getAttribute('aria-label')||'');
     if(q.right>innerWidth+1||q.left<-1)o.push('넘침 '+e.tagName+'#'+e.id);if(${lang!=='ko-KR'}&&/[가-힣]/.test(t)&&!e.closest('[lang=ko]'))o.push('한국어 '+t.slice(0,30));return o}))`));is(n+' 화면',!r.length,r);await b.shot('draw-'+i+'-'+n)};
-  const pull=async(...rolls)=>{await b.run(`(()=>{const q=${JSON.stringify(rolls)};const m=Math.random;Math.random=()=>q.length?q.shift():m()})()`);await click('drawGo');is('뽑는 중에는 못 닫음',await b.run($('drawClose')+'.disabled&&'+$('drawGo')+'.disabled'));return b.until("document.getElementById('scroll').classList.contains('open')&&!"+$('drawClose')+'.disabled',6)};
+  const pull=async(...rolls)=>{await b.run(`(()=>{const q=${JSON.stringify(rolls)},m=Math.random;Math.random=()=>q.shift()??m();${$('drawGo')}.click();Math.random=m})()`); // 누르는 순간에만 난수를 바꿔요
+    is('뽑는 중에는 못 닫음',await b.run($('drawClose')+'.disabled&&'+$('drawGo')+'.disabled'));return b.until("document.getElementById('scroll').classList.contains('open')&&!"+$('drawClose')+'.disabled',6)};
   is('열림',await b.open('/'));is('공짜 뽑기 알림 점',await b.run($('dressBtn')+".classList.contains('dot')"));
   await click('dressBtn');await b.run("document.querySelector('[data-v=bolt]').click()");is('잠긴 아이템을 누르면 뽑기로',await b.run('!'+$('draw')+".hidden&&Q.look.weapon==='sword'"));await wait(500);await see('뽑기 전');
   is('첫 뽑기 공짜로 나옴',await pull(.01,.99));is('전설: 바로 입혀 보여줌',await b.run("Q.worn.weapon==='bolt'&&Q.look.weapon==='sword'&&"+bag+".own.join()==='bolt'"));await see('전설');
   is('엽전이 없으면 못 뽑음',await b.run($('drawGo')+'.disabled'));await click('drawWear');is('입기',await b.run("Q.look.weapon==='bolt'&&!"+$('dress')+".hidden&&JSON.parse(localStorage.getItem('paperthin-look')).weapon==='bolt'"));
-  await b.run("(()=>{const o={};for(let i=0;i<60;i++){document.getElementById('shuffle').click();for(const k in Q.look)o[Q.look[k]]=1}window.R=['mikan','snot','umbrella','frog','taiyaki','paw','baby'].filter(k=>o[k])})()");is('랜덤은 없는 아이템을 안 입힘',(await b.run('R.join()'))==='',await b.run('R'));
+  await b.run("(()=>{const o={};for(let i=0;i<60;i++){document.getElementById('shuffle').click();for(const k in Q.look)o[Q.look[k]]=1}window.R=Object.keys(CAT_DRAW).filter(k=>k!=='bolt'&&o[k])})()");is('랜덤은 없는 아이템을 안 입힘',(await b.run('R.join()'))==='',await b.run('R'));
   await b.run("document.querySelector('[data-v=bolt]').click()");await click('dressed');
   for(const lv of [1,2,3])await b.run('Q.cut('+lv+')');is('번개 칼로 필살기',!b.errors.length,b.errors);
   await b.run('Q.over(9000)');await b.until('!'+$('over')+'.hidden');is('엽전 받음',await b.run(bag+'.got')===14,await b.run(bag));is('모자라면 버튼 숨김',await b.run($('drawBtn2')+'.hidden'));await see('결과');
@@ -34,7 +36,7 @@ const go=async([name,width,height,lang],i)=>{
   await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({...${bag},got:200}));Q.over(9000)`);await wait(500);is('모이면 버튼 보임',await b.run('!'+$('drawBtn2')+'.hidden'));await click('drawBtn2');is('결과에서 뽑기',await pull(.9,.0));is('흔함',await b.run("Q.worn.head==='mikan'"));await see('흔함');
   await click('drawClose');is('결과로 돌아옴, 안 입음',await b.run('!'+$('over')+".hidden&&Q.mode==='over'&&Q.worn.head!=='mikan'"));
   // 창을 닫아도 뽑은 건 남아요
-  await click('drawBtn2');await b.run('Math.random=()=>.2');await click('drawGo');const had=await b.run(bag+'.own.join()');await b.open('/');is('도중에 새로고침해도 남음',await b.run(bag+'.own.join()')===had&&had.includes('frog'),had);
+  await click('drawBtn2');await b.run(`(()=>{const m=Math.random;Math.random=()=>.2;${$('drawGo')}.click();Math.random=m})()`);const had=await b.run(bag+'.own.join()');await b.open('/');is('도중에 새로고침해도 남음',await b.run(bag+'.own.join()')===had&&had.includes('teacup'),had);
   if(!i){ // 로그인하면 계정에, 로그아웃하면 두고 가기
     const google=async()=>{await click('gearBtn');await b.run("document.querySelector('#account .google').click()");await b.until("!!document.getElementById('a0')");await b.run("document.getElementById('a0').click()");return b.until("!!window.Q&&localStorage.getItem('paperthin-login')==='1'&&!location.search&&!document.querySelector('#account .google')")};
     const out=async()=>{const p="[...document.querySelectorAll('#account button')].find(b=>b.textContent==='로그아웃').click()";await b.run(p);await b.run(p);await b.until("!!window.Q&&localStorage.getItem('paperthin-login')===null&&!!document.querySelector('#account .google')");await wait(400)};
