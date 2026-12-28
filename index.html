@@ -33,7 +33,14 @@
   <p class="talk" id="help"><b>피하지 말고, 스쳐라!</b>표창이 가까이 스칠수록 점수가 폭등해요.<br><small>이동: 마우스, 드래그, 방향키 / 필살기: 클릭</small></p>
   <div class="row"><button id="go">시작하기</button><button id="dressBtn" class="sub">꾸미기</button><button id="rankBtn" class="sub" hidden aria-label="순위판" title="순위판"><svg viewBox="0 0 13 12" width="26" height="24" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 0h9v1h-9zM0 1h13v1h-13zM0 2h1v1h-1zM2 2h9v1h-9zM12 2h1v1h-1zM0 3h1v1h-1zM2 3h9v1h-9zM12 3h1v1h-1zM0 4h1v1h-1zM2 4h9v1h-9zM12 4h1v1h-1zM1 5h11v1h-11zM3 6h7v1h-7zM4 7h5v1h-5zM6 8h1v1h-1zM6 9h1v1h-1zM4 10h5v1h-5zM3 11h7v1h-7z"/></svg></button></div>
 </section>
-<section class="screen" id="dress" hidden aria-label="고양이 꾸미기"><div class="sheet"><div id="opts"></div><div class="row"><button id="shuffle" class="sub">랜덤</button><button id="dressed">완료</button></div></div></section>
+<section class="screen" id="dress" hidden aria-label="고양이 꾸미기"><div class="sheet"><div id="opts"></div><div class="row"><button id="shuffle" class="sub">랜덤</button><button id="drawBtn" class="sub">뽑기</button><button id="dressed">완료</button></div></div></section>
+<section class="screen" id="draw" hidden aria-label="두루마리 뽑기"><div class="sheet">
+  <div class="top2"><h2>두루마리 뽑기</h2><button id="drawTest" class="sub" hidden>+500</button><span class="coin" aria-label="모은 엽전"><b id="drawCoin"></b></span></div>
+  <div id="scroll" role="status"><i></i><div><small id="drawTier"></small><b id="drawName"></b></div><i></i></div>
+  <small id="drawNote"></small>
+  <div id="drawList" role="group" aria-label="뽑기 아이템"></div>
+  <div class="row"><button id="drawClose" class="sub">닫기</button><button id="drawWear" class="sub" hidden>입기</button><button id="drawGo"></button></div>
+</div></section>
 <button id="test">테스트: 기술 충전 (T)</button>
 <section class="screen" id="pause" hidden><div class="sheet"><h2>잠깐 멈췄어요</h2><br><div class="row"><button id="resume">계속하기</button><button id="gearBtn2" class="sub" aria-label="설정" title="설정"><svg viewBox="0 0 13 13" width="26" height="26" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M5 0h3v1h-3zM1 1h2v1h-2zM5 1h3v1h-3zM10 1h2v1h-2zM1 2h11v1h-11zM2 3h9v1h-9zM2 4h3v1h-3zM8 4h3v1h-3zM0 5h4v1h-4zM9 5h4v1h-4zM0 6h4v1h-4zM9 6h4v1h-4zM0 7h4v1h-4zM9 7h4v1h-4zM2 8h3v1h-3zM8 8h3v1h-3zM2 9h9v1h-9zM1 10h11v1h-11zM1 11h2v1h-2zM5 11h3v1h-3zM10 11h2v1h-2zM5 12h3v1h-3z"/></svg></button></div></div></section>
 <section class="screen" id="settings" hidden aria-label="설정">
@@ -63,6 +70,7 @@
       <button id="tauntBtn" class="sub">친구에게 도발장 보내기</button>
       <div id="tauntCard" hidden><p id="tauntSay" aria-live="polite"></p><div class="row"><button id="tauntNext" class="sub">다른 말로</button><button id="tauntSend">보내기</button></div><small id="tauntNote" role="status"></small></div>
     </div>
+    <div id="coins" hidden><span class="coin" id="coinSay"></span><button id="drawBtn2">두루마리 뽑기</button></div>
     <div class="row"><button id="again">다시 하기</button><button id="homeBtn" class="sub" aria-label="홈으로" title="홈으로"><svg viewBox="0 0 14 12" width="28" height="24" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M6 0h2v1h-2zM5 1h4v1h-4zM10 1h2v1h-2zM4 2h8v1h-8zM3 3h9v1h-9zM2 4h10v1h-10zM1 5h12v1h-12zM0 6h14v1h-14zM2 7h10v1h-10zM2 8h3v1h-3zM9 8h3v1h-3zM2 9h3v1h-3zM9 9h3v1h-3zM2 10h3v1h-3zM9 10h3v1h-3zM2 11h3v1h-3zM9 11h3v1h-3z"/></svg></button><button id="rankBtn2" class="sub" hidden aria-label="순위판" title="순위판"><svg viewBox="0 0 13 12" width="26" height="24" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 0h9v1h-9zM0 1h13v1h-13zM0 2h1v1h-1zM2 2h9v1h-9zM12 2h1v1h-1zM0 3h1v1h-1zM2 3h9v1h-9zM12 3h1v1h-1zM0 4h1v1h-1zM2 4h9v1h-9zM12 4h1v1h-1zM1 5h11v1h-11zM3 6h7v1h-7zM4 7h5v1h-5zM6 8h1v1h-1zM6 9h1v1h-1zM4 10h5v1h-5zM3 11h7v1h-7z"/></svg></button></div>
   </div>
 </section>
@@ -85,6 +93,7 @@
 <script src="rank.js"></script>
 <script src="taunt.js"></script>
 <script src="settings.js"></script>
+<script src="gacha.js"></script>
 <script src="login.js"></script>
 <script>
 {
@@ -337,7 +346,7 @@ function paperThin(b){
 }
 
 // ---- 흐름 ----
-const show=id=>{for(const i of ['start','pause','over','dress','board','settings'])$(i).hidden=i!==id;$('test').hidden=!DEV||id==='board'||id==='settings'||mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';$('gearBtn').hidden=id!=='start'&&id!=='over';cv.style.cursor=mode==='play'?'none':'default'};
+const show=id=>{for(const i of ['start','pause','over','dress','draw','board','settings'])$(i).hidden=i!==id;$('test').hidden=!DEV||id==='board'||id==='settings'||mode==='pause'||mode==='dead'||mode==='dress';$('pauseBtn').hidden=$('ult').hidden=mode!=='play';$('gearBtn').hidden=id!=='start'&&id!=='over';cv.style.cursor=mode==='play'?'none':'default'};
 function begin(){
   nextSong();B=[];parts=[];texts=[];wells=[];warns=[];rings=[];
   hunt=huntN=huntSum=cutT=moonT=0;halves=[];bombs=[];met=0;ult=null;cheat=false;zoom=1;focus=focusCd=gauge=shock=t=score=storm=thin=slow=thinCd=shake=hold=0;mult=maxM=ts=1;closest=99;nextDrop=.3;nextEvent=4;
@@ -361,7 +370,7 @@ function results(){
   $('final').textContent=s.toLocaleString();
   $('gapline').textContent=tt(thin?'가장 아슬아슬했던 틈 {0}mm':'더 가까이 스쳐야 점수가 터져요',Math.max(.01,closest*.1).toFixed(2));
   $('rMult').textContent='×'+maxM;$('rThin').textContent=tt('{0}번',thin);$('rTime').textContent=tt('{0}초',t.toFixed(1));
-  show('over');rank.finish(cheat?null:{score:s,mult:maxM,secs:t,thin});
+  show('over');gacha.earn(cheat?null:{score:s,secs:t,thin});rank.finish(cheat?null:{score:s,mult:maxM,secs:t,thin});
 }
 
 // ---- 입력 ----
@@ -382,7 +391,7 @@ addEventListener('keydown',e=>{
   if(!$('board').hidden){if(e.code==='Escape')rank.close();return}
   if(!$('settings').hidden){if(e.code==='Escape')settings.close();return}
   if(e.code==='KeyT')testCharge();
-  if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='dress')closeDress()}
+  if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='dress'){if($('draw').hidden)closeDress();else gacha.close()}}
   if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){
     if((mode==='start'||mode==='over')&&e.target.tagName!=='INPUT'){e.preventDefault();begin()}else if(mode==='pause'){e.preventDefault();resume()}
   }
@@ -574,10 +583,11 @@ const ghosts=[...Array(PAIRS*2)].map(()=>{const o=cat.clone(true);o.visible=fals
 // ---- 꾸미기 ----
 const LOOKS=CAT_LOOKS;
 let saved;try{saved=JSON.parse(localStorage.getItem('paperthin-look'))}catch{}
-const look=catLook(saved);
-const wearLook=(l=look)=>{paintCat(T3,C,[cat,...ghosts],l);SKILL[3]=tt(catClan(l.fur)+'난무')};
+const look=bagFit(catLook(saved));let worn=look; // worn: 지금 화면에서 입고 있는 차림 (도전장을 보낸 고양이, 뽑기에서 입어보는 중일 수 있어요)
+const wearLook=(l=look)=>{worn=l;paintCat(T3,C,[cat,...ghosts],l);SKILL[3]=tt(catClan(l.fur)+'난무')};
 function dressUI(){
-  for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  const own=bagRead().own;
+  for(const b of $('opts').querySelectorAll('button')){const on=look[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const lock=!!CAT_DRAW[b.dataset.v]&&!own.includes(b.dataset.v);b.classList.toggle('lock',lock);lock?b.setAttribute('aria-label',tt('{0} (뽑기로 얻어요)',b.textContent)):CAT_DRAW[b.dataset.v]&&b.removeAttribute('aria-label')}
   for(const i of $('opts').querySelectorAll('input')){i.value=look[i.dataset.k];i.parentNode.classList.toggle('on',!LOOKS[i.dataset.k][1].includes(look[i.dataset.k]))}
 }
 let picked=''; // 방금 고른 자리. 무기는 손에 들고, 보따리는 등을 돌려 보여줘요
@@ -585,26 +595,49 @@ function setLook(k,v){look[k]=v;picked=k;wearLook();dressUI();try{localStorage.s
 $('opts').innerHTML=Object.entries(LOOKS).map(([k,[n,o]])=>[k,tt(n),o]).map(([k,name,o])=>`<div class="opt" role="group" aria-label="${name}"><span>${name}</span>`+(Array.isArray(o)
   ?`<div class="sw">${o.map((v,i)=>`<button data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${name} ${i+1}"></button>`).join('')}<label title="${tt('직접 고르기')}"><input type="color" id="pick-${k}" data-k="${k}" aria-label="${name} ${tt('직접 고르기')}"></label></div>`
   :`<div class="chips">${Object.entries(o).map(([v,t])=>`<button data-k="${k}" data-v="${v}">${tt(t)}</button>`).join('')}</div>`)+'</div>').join('');
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.classList.contains('lock'))openDraw();else if(b){setLook(b.dataset.k,b.dataset.v);audio();tone(700,.08,.08,'square')}});
 $('opts').addEventListener('input',e=>setLook(e.target.dataset.k,e.target.value));
 const tidy=()=>{B=[];warns=[];wells=[];bombs=[];halves=[];texts=[];storm=0;mult=1;P.a=0}; // 지난 판의 흔적 치우기
+// 뽑기 화면: 꾸미기와 같은 자리에 고양이를 세워두고, 나온 아이템을 바로 입혀 보여줘요
+let drawFrom='dress',glow=0,night=0; // glow: 전설 금빛, night: 전설이 나오기 직전의 어둠
+function openDraw(){drawFrom=mode==='over'?'over':'dress';mode='dress';picked='';wearLook();tidy();parts=[];rings=[];show('draw');gacha.open()}
+const gacha=gameGacha($,{dev:DEV,tone:(...a)=>{audio();tone(...a)},saved:()=>login.save(),
+  wear(id){picked=id?CAT_DRAW[id][0]:'';wearLook(id?{...look,[picked]:id}:look)},
+  equip(id){setLook(CAT_DRAW[id][0],id)},
+  leave(){glow=night=0;dressUI();if(drawFrom==='over'){mode='over';picked='';wearLook();show('over');gacha.tell()}else show('dress')},
+  charge(tier){const d=dressSpot();if(tier===2)night=1;rings.push({x:d.x,y:d.y,r:d.z*3.4,v:-d.z*(tier===2?3:6),l:tier===2?1:.42,w:6})},
+  puff(tier){const d=dressSpot(),y=d.y-d.z*.3;night=0;confetti(d.x,y,calm.matches?14:46,'#fff',230);if(tier)confetti(d.x,y,calm.matches?8:tier*26,tier===2?GOLD:'#8fd0ff',300);
+    rings.push({x:d.x,y,r:20,v:600,l:.45,w:12});if(tier===2){glow=1;if(!calm.matches)shake=14}try{navigator.vibrate?.(tier===2?[40,30,120]:30)}catch{}}
+}); // gacha.js
+function drawGlow(dt){ // 고양이 둘레의 연기와 빛
+  const d=dressSpot(),y=d.y-d.z*.3,R=Math.hypot(W,H);
+  if(night){g.fillStyle='rgba(12,8,20,.72)';g.fillRect(-W,-H,W*3,H*3);g.fillStyle=GOLD;for(let i=0;i<10;i++){const a=i/10*TAU+(calm.matches?0:clock*3),r=d.z*2.2*(calm.matches?1:1-clock*1.4%1*.7);g.fillRect(d.x+Math.cos(a)*r-3,y+Math.sin(a)*r-3,6,6)}}
+  if(glow>0){glow=Math.max(0,glow-dt*.28);g.globalAlpha=Math.min(1,glow*2)*.55;g.fillStyle=GOLD;for(let i=0;i<14;i++){const a=i/14*TAU+(calm.matches?0:clock*.4),o=d.z*2.7;g.beginPath();g.moveTo(d.x+Math.cos(a)*o,y+Math.sin(a)*o);g.lineTo(d.x+Math.cos(a-.09)*R,y+Math.sin(a-.09)*R);g.lineTo(d.x+Math.cos(a+.09)*R,y+Math.sin(a+.09)*R);g.fill()}g.globalAlpha=1}
+  drawBits();
+}
+function drawBits(){
+  for(const r of rings){g.globalAlpha=clamp(r.l*2.5,0,1);g.strokeStyle='#fff';g.lineWidth=r.w;g.beginPath();g.arc(r.x,r.y,Math.max(0,r.r),0,TAU);g.stroke()}
+  for(const p of parts){g.globalAlpha=Math.min(1,p.l*3);g.fillStyle=p.c;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
+  g.globalAlpha=1;
+}
 function openDress(){mode='dress';picked='';wearLook();tidy();show('dress')}
 function goHome(){mode='start';wearLook(taunt.vs?.look);tidy();show('start')}
 function closeDress(){mode='start';show('start')}
 const rank=gameRank($,look,show); // 순위판: rank.js
 const taunt=gameTaunt($,look,()=>rank.name); // 도발장: taunt.js
 const settings=gameSettings($,show,{...sound,setVolume(k,v){audio();sound.setVolume(k,v)}},rank,()=>'mode='+mode+' t='+t.toFixed(1)+' score='+Math.floor(score)); // 설정: settings.js
-const login=gameLogin($,look,rank,settings,r=>{ // 구글 로그인: login.js
+const login=gameLogin($,(bag=true)=>({...look,...bag&&{bag:bagRead()}}),rank,settings,r=>{ // 구글 로그인: login.js
   if(r.best>best){best=r.best;try{localStorage.setItem('paperthin-best',best)}catch{}}
-  if(r.look&&mode!=='dress'){Object.assign(look,catLook(r.look));try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}wearLook(mode==='start'?taunt.vs?.look:undefined);dressUI()}
+  if(r.look&&mode!=='dress'){Object.assign(look,bagFit(catLook(r.look)));try{localStorage.setItem('paperthin-look',JSON.stringify(look))}catch{}wearLook(mode==='start'?taunt.vs?.look:undefined)}
+  dressUI();gacha.refresh();
 });
 settings.onOpen=from=>login.show(from);
 rank.hint=()=>{if(!login.hint)return;const b=document.createElement('button');b.className='link';b.textContent=tt('다른 기기에서도 이 기록 이어하기');b.onclick=()=>settings.open('over');return[b]};
-$('dressBtn').onclick=openDress;$('homeBtn').onclick=goHome;$('dressed').onclick=closeDress;
-$('shuffle').onclick=()=>{const any=a=>a[Math.random()*a.length|0];for(const k in LOOKS){const o=LOOKS[k][1];look[k]=any(Array.isArray(o)?o:Object.keys(o))}setLook('fur',look.fur);audio();[0,4,7].forEach((k,i)=>setTimeout(()=>tone(520*2**(k/12),.1,.08,'square'),i*50))};
+$('dressBtn').onclick=openDress;$('homeBtn').onclick=goHome;$('dressed').onclick=closeDress;$('drawBtn').onclick=$('drawBtn2').onclick=openDraw;
+$('shuffle').onclick=()=>{const own=bagRead().own,any=a=>a[Math.random()*a.length|0];for(const k in LOOKS){const o=LOOKS[k][1];look[k]=any(Array.isArray(o)?o:Object.keys(o).filter(v=>!CAT_DRAW[v]||own.includes(v)))}setLook('fur',look.fur);audio();[0,4,7].forEach((k,i)=>setTimeout(()=>tone(520*2**(k/12),.1,.08,'square'),i*50))};
 // 꾸미기 화면에서 고양이가 설 자리: 가로 화면은 왼쪽, 세로 화면은 설정 창 위
 const dressSpot=()=>W>H?{x:W*.27,y:H*.62,z:Math.min(H*.15,W*.1)}:{x:W/2,y:H*.255,z:Math.min(H*.07,W*.2)};
-wearLook(taunt.vs?.look);dressUI(); // 도전장을 열면 보낸 사람의 고양이가 맞아줘요
+wearLook(taunt.vs?.look);dressUI();gacha.refresh(); // 도전장을 열면 보낸 사람의 고양이가 맞아줘요
 
 function poseGhosts(){
   ghosts.forEach(o=>o.visible=false);if(!ult||ult.lv!==3)return;
@@ -662,7 +695,7 @@ function poseCat(){
   cat.position.set(sx+(P.x-sx)*view,-(sy+(P.y-s*.6-sy)*view),0);cat.scale.setScalar(s);C.air=0;
   cat.rotation.set(.12+.3*view,(1-view)*Math.sin(q*.9)*.3,-P.a*.12);
   C.dress=(C.dress||0)+((mode==='dress'?1:0)-(C.dress||0))*(calm.matches?1:ease(9));
-  if(C.dress>.002&&mode!=='play'){const d=dressSpot(),k=C.dress;cat.position.x+=(d.x-cat.position.x)*k;cat.position.y+=(-d.y-cat.position.y)*k;cat.scale.setScalar(s+(d.z-s)*k);const back=mode==='dress'&&picked==='neck'&&look.neck==='bundle'?2.5:0;C.spin=(C.spin||0)+(back-(C.spin||0))*(calm.matches?1:ease(8));cat.rotation.y+=(Math.sin(q*1.1)*.55+C.spin)*k}
+  if(C.dress>.002&&mode!=='play'){const d=dressSpot(),k=C.dress;cat.position.x+=(d.x-cat.position.x)*k;cat.position.y+=(-d.y-cat.position.y)*k;cat.scale.setScalar(s+(d.z-s)*k);const back=mode==='dress'&&picked==='neck'&&worn.neck==='bundle'?2.5:mode==='dress'&&worn.neck==='baby'?.6:0;C.spin=(C.spin||0)+(back-(C.spin||0))*(calm.matches?1:ease(8));cat.rotation.y+=(Math.sin(q*1.1)*.55+C.spin)*k}
   runner.rotation.set(lean,C.yaw,Math.sin(q*27)*go*.05);runner.position.y=-.6+Math.abs(Math.sin(q*27))*go*.16;
   C.head.rotation.z=Math.sin(q*2.2)*.05;C.head.position.y=C.headY+Math.sin(q*3.4)*.03;
   const flap=Math.sin(q*40)*.07*go; // 두 팔은 뒤로 쭉
@@ -693,7 +726,8 @@ function poseCat(){
   C.knot.rotation.z=Math.sin(q*7)*.25-P.a*.5;C.knot.rotation.y=.4+go*1.1+Math.sin(q*(5+go*12))*.2;
   if(clock>blink+.12)blink=clock+rnd(1.5,4);
   const wide=mode==='start'?demo.near>.35:shock>0&&run&&!ult; // 스치는 순간에만 눈이 번쩍
-  catFace(C,look,wide,clock>blink);
+  C.bubble.scale.setScalar(.85+Math.sin(q*2.2)*.3);
+  catFace(C,worn,wide,clock>blink);
 }
 // 2D 덧그림은 게임 좌표를 쓰되, 글자는 픽셀 폰트가 깨지지 않게 저해상도 좌표로 그려요
 function text(s,x,y,z,c,fix){
@@ -745,7 +779,7 @@ function draw(){
 
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,LW,LH);g.setTransform(L*zoom,0,0,L*zoom,(F.x*(1-zoom)-jx*zoom)*L,(F.y*(1-zoom)+jy*zoom)*L);
   if(start){drawDemo();return}
-  if(dress)return;
+  if(dress){drawGlow(clamp(clock-(drawGlow.t??clock),0,.05));drawGlow.t=clock;return}
   if((zoom>1.03||fanIn()>0)&&alive&&(!ult||ult.t<ult.draw)){ // 만화 집중선
     const k=fanIn()||(zoom-1)/(ZOOM-1||1),R=Math.hypot(W,H),n=26,tick=Math.floor(clock*14);g.fillStyle=`rgba(255,255,255,${.5*k})`;
     for(let i=0;i<n;i++){const j=Math.abs(Math.sin(i*91.7+tick*13.1)),a=(i+j*.7)/n*TAU,q=.008+j*.02,o=Math.min(W,H)*(.36+j*.2);
@@ -757,14 +791,13 @@ function draw(){
     g.strokeStyle='#ff4a3d';g.lineWidth=2.5;g.stroke();g.strokeStyle='#fff';g.beginPath();g.arc(f.x,f.y,BLAST*(1-u)+4,0,TAU);g.stroke();
   }
   if(!ult)for(const w of wells)if(w.t<.9){g.strokeStyle='#ff4a3d';g.lineWidth=3;g.beginPath();g.arc(w.x,w.y,64-34*w.t/.9,0,TAU);g.stroke()}
-  for(const r of rings){g.globalAlpha=clamp(r.l*2.5,0,1);g.strokeStyle='#fff';g.lineWidth=r.w;g.beginPath();g.arc(r.x,r.y,r.r,0,TAU);g.stroke()}
-  for(const p of parts){g.globalAlpha=Math.min(1,p.l*3);g.fillStyle=p.c;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
-  g.globalAlpha=1;
+  drawBits();
+  const bolt=look.weapon==='bolt'; // 번개 칼: 칼자국이 노란 번개로 (모양만 달라요)
   if(ult)for(const c of ult.cuts.slice(0,ult.hit)){ // 칼자국
     const age=ult.t-c.t;
     if(c.moon){ // 바깥으로 퍼지는 초승달
       const u=clamp(age/.42,0,1);if(u>=1)continue;const R=50+(W+H)*.62*u,th=R*.2+14,m=1.15;
-      for(const [col,x] of [['#5aa8ff',1.35],['#f4fbff',1]]){g.fillStyle=col;g.beginPath();
+      for(const [col,x] of bolt?[['#ffb300',1.35],['#fff6c2',1]]:[['#5aa8ff',1.35],['#f4fbff',1]]){g.fillStyle=col;g.beginPath();
         for(let i=0;i<=20;i++){const j=(i/10-1)*m;g.lineTo(P.x+Math.cos(c.a+j)*R,P.y-40+Math.sin(c.a+j)*R)}
         for(let i=20;i>=0;i--){const j=(i/10-1)*m,q=R-th*x*Math.cos(j/m*Math.PI/2);g.lineTo(P.x+Math.cos(c.a+j)*q,P.y-40+Math.sin(c.a+j)*q)}
         g.fill()}
@@ -772,7 +805,9 @@ function draw(){
     }
     const u=clamp(age/.07,0,1),w=c.w*(.22+.78*(1-clamp(age/.35,0,1))),R=(W+H)*.75;
     g.save();g.translate(c.x,c.y);g.rotate(c.a);
-    for(const [col,z] of [[c.w<20?'#8a5cff':'#ff5a3c',w*1.6],['#fff',w]]){g.fillStyle=col;g.beginPath();g.moveTo(-R,0);g.lineTo(-R+R*u,-z);g.lineTo(-R+2*R*u,0);g.lineTo(-R+R*u,z);g.fill()}
+    if(bolt){const n=34,m=Math.ceil(n*u),tick=calm.matches?0:Math.floor(age*24),z=i=>i%n?(i%2?1:-1)*(.35+Math.abs(Math.sin(i*91.7+c.t*57+tick*13.1)))*(12+c.w*1.5):0; // 지그재그
+      for(const [col,q] of [['#ffb300',w*.75+4],['#fff6c2',w*.3+1.5]]){g.fillStyle=col;g.beginPath();for(let i=0;i<=m;i++)g.lineTo(-R+2*R*i/n,z(i)-q*(i%n?1:0));for(let i=m;i>=0;i--)g.lineTo(-R+2*R*i/n,z(i)+q*(i%n?1:0));g.fill()}}
+    else for(const [col,z] of [[c.w<20?'#8a5cff':'#ff5a3c',w*1.6],['#fff',w]]){g.fillStyle=col;g.beginPath();g.moveTo(-R,0);g.lineTo(-R+R*u,-z);g.lineTo(-R+2*R*u,0);g.lineTo(-R+R*u,z);g.fill()}
     g.restore();
   }
   if(ult&&ult.flash>.05&&!calm.matches){g.fillStyle=`rgba(255,255,255,${ult.flash*.6})`;g.fillRect(-W,-H,W*3,H*3)}

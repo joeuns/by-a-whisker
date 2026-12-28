@@ -7,7 +7,7 @@ for(const [,f] of html.matchAll(/(?:src|href)="([\w-]+\.(?:js|css|png|ico))"/g))
 ok('테스트 자리표',html.includes('/*TEST*/'));
 // 코드에 나오는 한국어 문구가 모두 영어 사전에 있는지
 const EN=new Function('localStorage','location','navigator','document',read('lang.js').replace(/if\(LANG==='en'\)[\s\S]*/,'')+';return EN')({getItem(){}},{pathname:'/'},{language:'ko'},{});
-const miss=[];for(const f of ['index.html','login.js','rank.js','settings.js','taunt.js','cat.js'])for(const m of read(f).matchAll(/\btt\('([^'\n]*[가-힣][^'\n]*)'/g))if(!EN[m[1]])miss.push(f+': '+m[1]);
+const miss=[];for(const f of ['index.html','login.js','rank.js','settings.js','taunt.js','cat.js','gacha.js'])for(const m of read(f).matchAll(/\btt\('([^'\n]*[가-힣][^'\n]*)'/g))if(!EN[m[1]])miss.push(f+': '+m[1]);
 ok('영어 번역이 빠진 문구 없음',!miss.length,miss);
 const slots=(s,re)=>[...new Set(s.match(re)||[])].sort().join();
 ok('번역의 빈칸 수가 같음',Object.entries(EN).every(([k,v])=>slots(v,/\{\d\}/g).split(',').every(x=>!x||k.includes(x))));

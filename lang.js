@@ -32,6 +32,12 @@ const EN={
   '머리띠':'Headband','삿갓':'Straw hat','왕관':'Crown','리본':'Bow','생선':'Fish','주먹밥':'Rice ball','벚꽃':'Blossom','병아리':'Chick',
   '선글라스':'Shades','동글 안경':'Glasses','안대':'Eyepatch','복면':'Mask','여우 가면':'Fox mask','반창고':'Bandage','풀잎':'Leaf',
   '목도리':'Scarf','방울':'Bell','망토':'Cape','염주':'Beads','보따리':'Bundle','칼':'Sword','대파':'Leek','뒤집개':'Spatula','낚싯대':'Fishing rod','붓':'Brush',
+  '귤':'Tangerine','개구리':'Frog','콧물 방울':'Snot bubble','아기 고양이':'Baby cat','우산':'Umbrella','붕어빵':'Taiyaki','냥냥펀치':'Paw punch','번개 칼':'Thunder blade',
+  // 두루마리 뽑기
+  '뽑기':'Scrolls','두루마리 뽑기':'Ninja scrolls','뽑기 아이템':'Scroll items','모은 엽전':'Your coins','입기':'Wear it','흔함':'Common','희귀':'Rare','전설':'Legendary',
+  '뽑기 · 엽전 {0}개':'Open · {0} coins','첫 뽑기는 공짜!':'First one is free!','흔함 {0}% · 희귀 {1}% · 전설 {2}%':'Common {0}% · Rare {1}% · Legendary {2}%','전설까지 최대 {0}번':'A legendary within {0} scrolls',
+  '{0} (아직 없음)':'{0} (not found yet)','{0} (뽑기로 얻어요)':'{0} (from scrolls)','두루마리를 펼쳐보세요':'Open a scroll','엽전 {0}개를 더 모으면 뽑을 수 있어요':'{0} more coins to open one',
+  '이미 있어서 엽전 {0}개를 돌려받았어요':'Already yours, {0} coins back','엽전 +{0}':'+{0} coins','5초는 버텨야 엽전을 받아요':'Survive 5 seconds to earn coins','뽑기까지 {0}개':'{0} to the next scroll',
   // 순위
   '이름은 2~10자, 글자와 숫자로 지어주세요.':'Use 2–10 letters or numbers.','이 이름은 쓸 수 없어요. 다른 이름으로 해주세요.':"That name isn't allowed. Try another.",'요청이 너무 많아요. 잠시 뒤에 다시 해주세요.':'Too many requests. Try again in a moment.',
   '이 기록은 순위에 올릴 수 없어요.':"This score can't be ranked.",'너무 오래된 판이라 순위에 올릴 수 없어요.':"This run is too old to be ranked.",'순위 서버에 연결하지 못했어요. 게임은 계속할 수 있어요.':"Couldn't reach the leaderboard. You can keep playing.",

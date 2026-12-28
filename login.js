@@ -1,6 +1,6 @@
 // 구글 로그인(선택): 설정 화면의 "기록 이어하기". 로그인 없이도 게임은 그대로 돼요.
 // 로그인하면 서버(server/login.js)가 준 번호를 paperthin-player에 넣어서, 다른 기기에서도 한 사람으로 이어져요
-function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에 있던 최고점수와 꾸미기를 게임에 넣기
+function gameLogin($,pack,rank,settings,apply){ // pack(): 저장할 꾸미기와 뽑기 주머니 // apply({best,look}): 서버에 있던 최고점수와 꾸미기를 게임에 넣기
   const LS={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
   const SS={get:k=>{try{return sessionStorage.getItem(k)}catch{}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}};
   const ua=navigator.userAgent,HERE=HOME||location.origin;
@@ -12,7 +12,7 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
   const pair=(...x)=>{const d=el('div','pair');d.append(...x);return d};
   const note=text=>{const s=el('small','note',text);s.setAttribute('role','status');return s};
   const put=(...x)=>box.replaceChildren(el('b','',tt('기록 이어하기')),...x);
-  const guest={player:'paperthin-player',name:'paperthin-name',best:'paperthin-best'};
+  const guest={player:'paperthin-player',name:'paperthin-name',best:'paperthin-best',bag:'paperthin-bag'};
   const wear=v=>{for(const k in guest)LS.set(guest[k],v?.[k]??null)}; // 이 브라우저의 주인 바꾸기. 없으면 새 사람으로 시작해요
   const reload=said=>{SS.set('paperthin-said',said);location.replace('/')};
 
@@ -54,11 +54,12 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
   async function enter(merge,name){
     busy=true;const run=rank.pending;if(name==null)put(note(tt('불러오는 중…')));
     try{
-      const r=await rank.call('account',{look:{...look},carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name});
+      const r=await rank.call('account',{look:pack(merge!==false),carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name});
       if(r.ask)return ask(r);if(r.askName)return askName(r.score,merge);
       SS.set('paperthin-carry',null);
       if(merge===false&&!on()&&r.player!==LS.get(guest.player))LS.set('paperthin-guest',JSON.stringify(Object.fromEntries(Object.entries(guest).map(([k,v])=>[k,LS.get(v)])))); // 합치지 않은 기록은 로그아웃하면 돌아와요
-      wear({player:r.player,name:r.name,best:Math.max(r.best,merge||r.player===LS.get(guest.player)?+LS.get(guest.best)||0:0)});
+      const bag=merge===false&&r.player!==LS.get(guest.player)?bagClean(r.look?.bag):bagMerge(bagRead(),r.look?.bag); // 합치지 않으면 이 브라우저의 아이템도 두고 가요
+      wear({bag:JSON.stringify(bag),player:r.player,name:r.name,best:Math.max(r.best,merge||r.player===LS.get(guest.player)?+LS.get(guest.best)||0:0)});
       if(r.look)LS.set('paperthin-look',JSON.stringify(r.look));
       LS.set('paperthin-login','1');reload(r.posted?'로그인하고 방금 기록도 순위판에 올렸어요!':'로그인했어요! 이제 다른 기기에서도 로그인하면 이어져요.');
     }catch(e){if(name!=null&&(e.code==='name'||e.code==='badname'))return rank.why(e);draw(tt(e.code==='login'?'로그인 시간이 지났어요. 다시 로그인해 주세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'))}
@@ -105,11 +106,13 @@ function gameLogin($,look,rank,settings,apply){ // apply({best,look}): 서버에
     if(on())rank.call('sync').then(r=>{
       if(!r.linked){wear(null);LS.set('paperthin-login',null);return reload('이 계정은 다른 기기에서 삭제됐어요.')}
       if(r.name){rank.name=r.name;LS.set(guest.name,r.name)}
-      apply(r);if($('settings').hidden)draw();
+      const mine=bagRead(),all=bagMerge(mine,r.look?.bag);bagSave(all);apply(r);if(JSON.stringify(all)!==JSON.stringify(bagClean(r.look?.bag)))save(); // 다른 기기에서 뽑은 아이템 맞추기
+      if($('settings').hidden)draw();
     }).catch(()=>{});
   });
-  $('dressed').addEventListener('click',()=>{if(ready&&on())rank.call('sync',{look:{...look}}).catch(()=>{})});
-  return{
+  function save(){if(ready&&on())rank.call('sync',{look:pack()}).catch(()=>{})}
+  $('dressed').addEventListener('click',save);$('drawWear').addEventListener('click',save);
+  return{save,
     // 하던 판이 사라지지 않게, 멈춤 화면에서는 안내만 보여요
     show(from){
       box.hidden=!ready;if(!ready||busy)return;
