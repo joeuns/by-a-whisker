@@ -110,7 +110,8 @@ h2{font-size:24px;margin:0;line-height:1.25;word-break:keep-all}
 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 22px;gap:8px}
 dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 /* 순위 */
-#rank{margin:-6px 0 18px;padding:12px;background:#2c3456;font-size:14px;line-height:1.5;word-break:keep-all}
+#rank{display:flex;flex-direction:column;justify-content:center;height:232px;overflow-y:auto;margin:-6px 0 18px;padding:12px;background:#2c3456;font-size:14px;line-height:1.5;word-break:keep-all}
+#rank>*{flex:none}#rank ol{flex:0 1 auto;min-height:0;overflow:hidden} /* 높이를 고정해서, 순위를 불러와도 다시 하기 버튼이 밀리지 않아요 */
 #rank strong{display:block;font:700 20px/1.35 Galmuri11,"Apple SD Gothic Neo",sans-serif;color:#f2d684}
 #rank p,#board p{margin:0}#rank small{color:#c5c6c4}
 #rank ol,#board ol{list-style:none;margin:8px 0 0;padding:0;text-align:left}
@@ -141,7 +142,8 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 .name input:focus-visible{outline:3px solid #f2d684}
 .name button{min-height:48px;font-size:16px}.name small{grid-column:1/-1;color:#ffc9b8!important}.name small:empty{display:none}
 #over{overflow-y:auto;justify-content:flex-start}#over .sheet{margin-block:auto;pointer-events:auto} /* 빈 곳은 통과시켜야 위쪽 버튼이 눌려요 */
-#over .row button{padding:0 16px;font-size:18px;min-height:54px}
+#over .row button{padding:0 16px;font-size:18px;min-height:54px;white-space:nowrap}
+#over .sheet>.row{position:sticky;bottom:-20px;z-index:2;margin-block:-8px -26px;padding-block:8px 26px;background:#3a446b} /* 화면이 작아도 다시 하기는 늘 보여요 */
 #board{justify-content:center;padding-block:20px}
 #board .sheet{pointer-events:auto;display:flex;flex-direction:column;max-height:100%;gap:8px;padding:20px 16px}
 #board .chips{justify-content:center}#board .chips button{min-height:44px;padding:0 16px}
@@ -194,6 +196,6 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 #account .red{background:#b8413a;color:#fff}
 #account .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;box-shadow:none}
 .link,#account button.link{min-height:44px;padding:0 2px;border:0;background:none;box-shadow:none;color:#c5c6c4;font:13px/44px Galmuri14,"Apple SD Gothic Neo",sans-serif;text-decoration:underline;text-underline-offset:4px;pointer-events:auto}
-#rank .link{display:block;margin:4px auto -8px}
+#rank .link{display:block;margin:4px auto -8px;line-height:18px}
 #account input{width:100%;height:44px;padding:0 10px;font:16px Galmuri14,"Apple SD Gothic Neo",sans-serif;background:#f3ead3;color:var(--ink);border:3px solid var(--ink);border-radius:0;user-select:text;-webkit-user-select:text}
 #account .cmp{padding:8px 10px;background:#2c3456;font-size:14px}#account .cmp div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#account .cmp em{font-style:normal;color:#f2d684;text-align:right}

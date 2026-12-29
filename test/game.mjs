@@ -25,7 +25,8 @@ for(const [name,width,height,lang,acc] of CASES){
   await b.run($('go')+'.click()');await wait(700);is('한 판 시작',await b.run('Q.mode')==='play');
   await b.run($('pauseBtn')+'.click()');is('멈춤',await b.run('Q.mode')==='pause');await see('멈춤');await b.run($('gearBtn2')+'.click()');is('멈춤에서는 로그인 대신 안내',await b.run(`!${G}&&!${$('account')}.hidden`));await b.run($('settingsClose')+'.click()');await b.run($('resume')+'.click()');await wait(300);is('다시 하기',await b.run('Q.mode')==='play');
   // 이름을 안 정한 기록을 들고 로그인
-  await b.run('Q.over(3000)');is('이름 묻기',await b.until("!!document.querySelector('#rank #nameIn')"));await see('결과');
+  await b.run('Q.over(3000)');const spot=()=>b.run(`(()=>{const r=${$('again')}.getBoundingClientRect(),k=${$('rank')};return[Math.round(r.top),k.offsetHeight,k.scrollHeight<=k.clientHeight+1,r.bottom<=innerHeight].join()})()`);
+  await b.until('!'+$('over')+'.hidden');const at=await spot();is('이름 묻기',await b.until("!!document.querySelector('#rank #nameIn')"));await wait(200);const then=await spot();ok(name+': 순위가 떠도 다시 하기 버튼은 그대로',at===then&&at.endsWith('true,true'),[at,then]);await see('결과');
   await b.run($('gearBtn')+'.click()');is('결과 화면에서도 로그인 버튼',await b.run(`!!${G}&&!${$('account')}.hidden`));await see('설정');
   await google(acc);is('로그인 뒤 이름 묻기',await b.until("!!document.querySelector('#account #nameIn')"));
   await b.run(`(()=>{const i=document.querySelector('#account #nameIn');i.value='${ko?'시험냥'+acc:'Mochi'}';i.form.requestSubmit()})()`);
