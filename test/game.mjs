@@ -3,7 +3,7 @@ import{server,browser,ok,finish,wait}from'./lib.mjs';
 const HOOK=`window.Q={get mode(){return mode},over(n){begin();nextDrop=nextEvent=99;setTimeout(()=>{score=n;maxM=20;t=.5;thin=3;cheat=false;results()},900)},
  rules(){begin();const o={},still=n=>{for(let i=0;i<n*60;i++){B=[];warns=[];wells=[];bombs=[];step(1/60)}};
   still(10);o.rest=gauge;still(30);o.cap=gauge;o.mult=mult;charge(9);const g=gauge;still(5);o.over=gauge===g;
-  strike();o.used=gauge;while(ult)step(1/60);o.afterOne=hunt>0;charge(200);strike();while(ult)step(1/60);o.moon=moonT>0;charge(300);strike();while(ult)step(1/60);o.hunt=hunt;let h=0;while(hunt>0){step(1/60);if(hunt>0)h=Math.max(h,gauge)}o.huntGauge=h;
+  strike();o.used=gauge;while(ult)step(1/60);o.afterOne=hunt>0;charge(200);strike();while(ult)step(1/60);o.moon=moonT>4&&B.length>=8;for(let i=0;i<60;i++){B=[];step(1/60)}{const at=x=>{const b={x:P.x+x,y:P.y-200*(x>200),vx:0,vy:100,a:0,r:5,len:0,age:0,min:99,near:1,done:1};B=[b];const y=b.y;step(1/60);return(b.y-y)*60};o.slowIn=at(60);o.fastOut=at(260);let n=0;while(moonT>0&&n++<400){B=B.slice(0,0);step(1/60)}o.moonEnd=B.length===0&&mode==='play'&&n<250}charge(300);strike();while(ult)step(1/60);o.hunt=hunt;let h=0;while(hunt>0){step(1/60);if(hunt>0)h=Math.max(h,gauge)}o.huntGauge=h;
   B=[];gauge=0;mult=1;const b={x:P.x+HIT+15,y:P.y,vx:0,vy:0,r:5,age:0,min:99};o.alive=mode;for(let i=0;i<1200&&mode==='play';i++){P.x=P.tx=W/2;P.y=P.ty=H*.6;step(1/60)}o.dies=mode;return o}};`;
 const base=await server(8830),L=k=>`localStorage.getItem('paperthin-${k}')`,$=i=>`document.getElementById('${i}')`;
 const G="document.querySelector('#account .google')",CASES=[['폰',360,740,'ko-KR',0],['컴퓨터',1100,740,'ko-KR',1],['영어 폰',360,740,'en-US',2]];
@@ -19,7 +19,7 @@ for(const [name,width,height,lang,acc] of CASES){
   is('게임이 열림',await b.open('/'));await see('시작');
   if(acc===0){
     const r=await b.run('Q.rules()');
-    ok('저절로 차는 게이지',Math.abs(r.rest-30)<.5&&r.cap>=100&&r.cap<100.1&&r.over&&r.mult===1,r);ok('필살기를 쓰면 게이지를 다 씀',r.used===0&&!r.afterOne,r);ok('월영참과 사냥 시간',r.moon&&r.hunt>4&&r.huntGauge===0,r);ok('가만히 있으면 언젠가 맞음',r.dies==='dead',r);await b.open('/');
+    ok('저절로 차는 게이지',Math.abs(r.rest-30)<.5&&r.cap>=100&&r.cap<100.1&&r.over&&r.mult===1,r);ok('필살기를 쓰면 게이지를 다 씀',r.used===0&&!r.afterOne,r);ok('달빛 원 안에서만 느려짐',r.slowIn>15&&r.slowIn<30&&r.fastOut>140&&r.moonEnd,r);ok('월영참과 사냥 시간',r.moon&&r.hunt>4&&r.huntGauge===0,r);ok('가만히 있으면 언젠가 맞음',r.dies==='dead',r);await b.open('/');
   }
   await b.run($('dressBtn')+'.click()');await see('꾸미기');await b.run($('dressed')+'.click()');
   await b.run($('go')+'.click()');await wait(700);is('한 판 시작',await b.run('Q.mode')==='play');
