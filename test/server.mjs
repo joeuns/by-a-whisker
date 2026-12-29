@@ -25,5 +25,6 @@ ok('unknown path',(await post('constructor',{})).s===404&&(await post('toString'
 r=await post('name',{player:id(2),name:'새치즈'});const w=await post('board',{tab:'week',player:id(2)}),al=await post('board',{tab:'all'});ok('rename both boards',w.top[0].name==='새치즈'&&al.top[0].name==='새치즈'&&al.me===null,{w,al});
 ok('no player numbers leak',!JSON.stringify([w,al]).includes(id(2)));
 r=await Promise.all([6000,8000,7000].map(async s=>post('score',{player:id(4),...R(await t(4),s),name:'동시'})));const f=await post('board',{tab:'week',player:id(4)});ok('simultaneous saves keep the best',f.me.score===8000&&f.total===3,f.me);
-let codes=[];for(let i=0;i<130;i++)codes.push((await post('board',{tab:'week'})).s);ok('rate limit kicks in',codes.includes(429),codes.at(-1));
+let codes=[];for(let i=0;i<260&&!codes.includes(429);i++)codes.push((await post('board',{tab:'week'})).s); // 도중에 분이 바뀌면 횟수가 0부터라 두 배까지 보내요
+ok('rate limit kicks in',codes.includes(429),codes.at(-1));
 await finish();
