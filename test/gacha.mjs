@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
 const G=new Function('localStorage','tt',read('cat.js')+read('gacha.js')+';return{CAT_DRAW,CAT_LOOKS,CAT_LOOK,catLook,bagClean,bagMerge,bagRoll,bagTop,drawPay,DRAW_BACK,DRAW_COST}')({getItem:()=>null},s=>s);
 { // 규칙
   const ids=Object.keys(G.CAT_DRAW);ok('뽑기 아이템이 모두 꾸미기에 있음',ids.every(k=>G.CAT_LOOKS[G.CAT_DRAW[k][0]][1][k]));ok('기본 차림에는 뽑기 아이템이 없음',!Object.values(G.CAT_LOOK).some(v=>G.CAT_DRAW[v]));
-  const n=[0,0,0];for(let i=0;i<60000;i++)n[G.bagRoll({own:[],got:0,used:0,pulls:0,dry:0}).tier]++;const p=n.map(x=>x/600);ok('확률 70, 25, 5',Math.abs(p[0]-70)<1&&Math.abs(p[1]-25)<1&&Math.abs(p[2]-5)<.5,p);
+  const n=[0,0,0];for(let i=0;i<60000;i++)n[G.bagRoll({own:[],got:0,used:0,pulls:0,dry:0}).tier]++;const p=n.map(x=>x/600);ok('확률 82, 15, 3',Math.abs(p[0]-82)<1&&Math.abs(p[1]-15)<1&&Math.abs(p[2]-3)<.5,p);
   let worst=0,pulls=0,bad=0;for(let k=0;k<400;k++){const b=G.bagClean();let gap=0;while(b.own.length<ids.length){b.got+=100;const had=b.own.length,top=G.bagTop(b),r=G.bagRoll(b);gap++;pulls++;if(top===2?r.tier===2:!r.again){worst=Math.max(worst,gap);gap=0}if(r.again===(b.own.length>had)||new Set(b.own).size!==b.own.length)bad++}}
   ok('20번 안에 전설, 전설을 다 모았으면 새 아이템',worst<=20,worst);
   {const some=(...miss)=>G.bagClean({own:ids.filter(k=>!miss.includes(k)),got:9e5,pulls:50,dry:19}),one=(b,v)=>G.bagRoll(b,()=>v);let b=some('rock');ok('희귀 하나만 남으면 20번째에 그 희귀',one(b,.99).id==='rock'&&b.dry===0&&G.bagTop(b)===-1,b);
@@ -50,7 +50,7 @@ const go=async([name,width,height,lang],i)=>{
   await click('homeBtn');await click('dressBtn');await click('drawBtn');await see('다 모은 뒤');await click('drawGo');is('더 못 뽑음',await b.run(bag+'.pulls')===61);await click('drawClose');await click('dressed');
   await b.run(`localStorage.setItem('paperthin-bag',${JSON.stringify(kept)});Q.over(9000)`);await wait(500);
   // 창을 닫아도 뽑은 건 남아요
-  await click('drawBtn2');await b.run(`(()=>{const m=Math.random;Math.random=()=>.2;${$('drawGo')}.click();Math.random=m})()`);const had=await b.run(bag+'.own.join()');await b.open('/');is('도중에 새로고침해도 남음',await b.run(bag+'.own.join()')===had&&had.includes('teacup'),had);
+  await click('drawBtn2');await b.run(`(()=>{const q=[.1],m=Math.random;Math.random=()=>q.shift()??.2;${$('drawGo')}.click();Math.random=m})()`);const had=await b.run(bag+'.own.join()');await b.open('/');is('도중에 새로고침해도 남음',await b.run(bag+'.own.join()')===had&&had.includes('teacup'),had);
   if(!i){ // 로그인하면 계정에, 로그아웃하면 두고 가기
     const google=async()=>{await click('gearBtn');await b.run("document.querySelector('#account .google').click()");await b.until("!!document.getElementById('a0')");await b.run("document.getElementById('a0').click()");return b.until("!!window.Q&&localStorage.getItem('paperthin-login')==='1'&&!location.search&&[...document.querySelectorAll('#account button')].some(b=>b.textContent==='로그아웃')")}; // 로그아웃 버튼은 새로고침까지 끝나야 보여요. 느린 컴퓨터에서 미리 누르지 않게 기다려요
     const out=async()=>{const p="[...document.querySelectorAll('#account button')].find(b=>b.textContent==='로그아웃').click()";await b.run(p);await b.run(p);await b.until("!!window.Q&&localStorage.getItem('paperthin-login')===null&&!!document.querySelector('#account .google')");await wait(400)};
@@ -62,7 +62,7 @@ const go=async([name,width,height,lang],i)=>{
     const p=t=>b.run("[...document.querySelectorAll('#account button')].find(b=>b.textContent==='"+t+"').click()");await click('gearBtn');await p('로그아웃');await p('로그아웃');await b.until("!!window.Q&&localStorage.getItem('paperthin-login')===null&&!!document.querySelector('#account .google')");await wait(400);
     await b.run("localStorage.setItem('paperthin-bag',JSON.stringify({own:['oni'],got:10,used:0,pulls:1}));Q.over(300,.2)");await b.until("/5초/.test(document.getElementById('rank').textContent)");await click('gearBtn');await b.run("document.querySelector('#account .google').click()");await b.until("!!document.getElementById('a0')");await b.run("document.getElementById('a0').click()");
     is('기록은 없어도 아이템은 따라감',await b.until("!!window.Q&&localStorage.getItem('paperthin-login')==='1'&&!location.search&&"+bag+".own.includes('oni')&&"+bag+".own.includes('bolt')&&[...document.querySelectorAll('#account button')].some(b=>b.textContent==='로그아웃')",20),await b.run(bag));
-    await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({own:['bolt'],got:500,used:0,pulls:1}));${$('settings')}.hidden||${$('settingsClose')}.click();${$('dressBtn')}.click();${$('drawBtn')}.click()`);await pull(.2,.0);is('로그인한 사람에게는 안내 없음',await b.run("document.getElementById('scroll').classList.contains('t1')&&"+$('drawSave')+'.hidden'));
+    await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({own:['bolt'],got:500,used:0,pulls:1}));${$('settings')}.hidden||${$('settingsClose')}.click();${$('dressBtn')}.click();${$('drawBtn')}.click()`);await pull(.1,.0);is('로그인한 사람에게는 안내 없음',await b.run("document.getElementById('scroll').classList.contains('t1')&&"+$('drawSave')+'.hidden'));
   }
   is('오류 없음',!b.errors.length,b.errors);await b.close();
 };
