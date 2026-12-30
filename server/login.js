@@ -61,11 +61,11 @@ export function login({stamp,Bad,playerOf,cleanName,tempOf,forget,check,post}){
       const here=mine?null:await best(env,me),from=carried&&carried!==me&&carried!==acc?.player&&!await linked(env,carried)?await best(env,carried):null;
       const there=acc&&await best(env,acc.player);
       if((here||from)&&typeof b.merge!=='boolean')return{ask:true,here:show(here),from:show(from),there:show(there),fresh:!acc};
-      // run: 아직 못 올린 방금 한 판. 지은 이름이 없으면 물어보고, keep이면 임시 이름 그대로 써요
+      // run: 아직 못 올린 방금 한 판. 새로 저장할 기록이 있는데 지은 이름이 없으면 물어보고, keep이면 임시 이름 그대로 써요
       let run=null;if(b.run&&b.merge!==false)try{run=await check(env,me,b.run,now)}catch(e){if(!(e instanceof Bad))throw e}
       const rows=[there,...(b.merge?[here,from]:[])].filter(Boolean),named=rows.map(real).find(Boolean)||'';
       const name=named||(b.name!=null&&(run||rows.length)?cleanName(b.name):'');
-      if(!name&&(run||rows.length)&&b.keep!==true)return{askName:true,...show([...rows,...run?[{name:tempOf(me),fur:b.look?.fur||'#ffffff',score:run.score}]:[]].reduce((x,y)=>y.score>x.score?{...y,name:x.name}:x))};
+      if(!name&&(run||b.merge&&(here||from))&&b.keep!==true)return{askName:true,...show([...rows,...run?[{name:tempOf(me),fur:b.look?.fur||'#ffffff',score:run.score}]:[]].reduce((x,y)=>y.score>x.score?{...y,name:x.name}:x))};
       if(!acc){
         await env.DB.prepare('INSERT INTO accounts VALUES(?,?,?,?) ON CONFLICT(g) DO NOTHING').bind(g,mine||here&&!b.merge?hex():me,lookOf(b.look),now).run();
         acc=await byG(env,g);

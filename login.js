@@ -66,8 +66,8 @@ function gameLogin($,pack,rank,settings,apply){ // pack(): 저장할 꾸미기�
     }catch(e){if(name!=null&&(e.code==='name'||e.code==='badname'))return rank.why(e);draw(tt(e.code==='login'?'로그인 시간이 지났어요. 다시 로그인해 주세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'))}
   }
   function askName(r,merge,fresh){ // 임시 이름으로 올라간 기록을 계정에 저장하기 전에 이름을 지을 기회를 줘요. fresh: 새 계정이라 저장할지도 같이 물어요
-    put(el('p','',tt('{0}점 기록을 계정에 저장해요. 순위판에 보일 이름을 지어주세요.',num(r.score))),rank.nameForm(tt('저장하기'),'',v=>enter(merge,v)),
-      btn(tt('‘{0}’ 그대로 쓰기',nameOf(r)),()=>enter(merge,undefined,true)),...(fresh?[btn(tt('내 기록이 아니에요. 새로 시작'),()=>enter(false),'link')]:[]));
+    const temp=nameOf(r),f=rank.nameForm(tt('저장하기'),temp,v=>v===temp?enter(merge,undefined,true):enter(merge,v)),i=f.querySelector('input');i.onfocus=()=>i.select(); // 임시 이름을 미리 써두고, 안 고치면 그대로 써요
+    put(el('p','',tt('{0}점 기록을 계정에 저장해요. 순위판에 보일 이름을 지어주세요.',num(r.score))),f,...(fresh?[btn(tt('내 기록이 아니에요. 새로 시작'),()=>enter(false),'link')]:[]));
   }
   function ask(r){
     const row=(k,v)=>{const d=el('div');d.append(el('span','',k),el('em','',v?tt('{0} · {1}점',nameOf(v),num(v.score)):tt('기록 없음')));return d},t=el('div','cmp');

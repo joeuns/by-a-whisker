@@ -93,7 +93,7 @@ const EN={
   '합치기':'Merge',
   '새로 시작':'Start fresh',
   '합치지 않기':"Don't merge",
-  '내 기록이 아니라면 합치지 마세요.':"If this record isn't yours, don't merge.",'로그인과 로그아웃은 이 판이 끝난 뒤에 할 수 있어요.':'You can sign in or out after this run ends.','{0}점 기록을 계정에 저장해요. 순위판에 보일 이름을 지어주세요.':'Saving your {0}-point record. Pick a name for the leaderboard.','‘{0}’ 그대로 쓰기':'Stay “{0}”','내 기록이 아니에요. 새로 시작':'Not my record. Start fresh','로그인하고 방금 기록도 순위판에 올렸어요!':'Signed in, and your last run is on the leaderboard!',
+  '내 기록이 아니라면 합치지 마세요.':"If this record isn't yours, don't merge.",'로그인과 로그아웃은 이 판이 끝난 뒤에 할 수 있어요.':'You can sign in or out after this run ends.','{0}점 기록을 계정에 저장해요. 순위판에 보일 이름을 지어주세요.':'Saving your {0}-point record. Pick a name for the leaderboard.','내 기록이 아니에요. 새로 시작':'Not my record. Start fresh','로그인하고 방금 기록도 순위판에 올렸어요!':'Signed in, and your last run is on the leaderboard!',
   '로그아웃하면 이 브라우저는 새로 시작해요. 지금 기록은 계정에 남아 있고, 다시 로그인하면 돌아와요.':'This browser will start fresh. Your record stays in your account and comes back when you sign in again.',
   '로그아웃하면 이 브라우저는 로그인 전 기록으로 돌아가요. 지금 기록은 계정에 남아 있고, 다시 로그인하면 돌아와요.':'This browser will go back to the record it had before. Your account record stays safe and comes back when you sign in again.',
   '내 기록이 아니라면 새로 시작을 눌러주세요.':"If this record isn't yours, choose Start fresh.",

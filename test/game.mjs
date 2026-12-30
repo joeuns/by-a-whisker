@@ -29,15 +29,15 @@ for(const [name,width,height,lang,acc] of CASES){
   await b.until('!'+$('over')+'.hidden');const at=await spot();is('임시 이름으로 자동으로 올라감',await b.until("!!document.querySelector('#rank .me .temp')&&!!document.querySelector('#rank .link')"));await wait(200);const then=await spot();ok(name+': 순위가 떠도 다시 하기 버튼은 그대로',at===then&&at.endsWith('true,true'),[at,then]);await see('결과');await b.shot('result'+acc);
   await b.run("document.querySelector('#rank .link').click()");is('이름 짓기 칸',await b.run("!!document.querySelector('#rank #nameIn')")&&await spot()===at);await see('이름 짓기');await b.shot('name'+acc);await b.run("document.querySelector('#rank .link').click()");is('나중에 짓기',await b.run("!!document.querySelector('#rank .me .temp')"));
   await b.run($('gearBtn')+'.click()');is('결과 화면에서도 로그인 버튼',await b.run(`!!${G}&&!${$('account')}.hidden`));await see('설정');await b.shot('set'+acc);
-  await google(acc);is('로그인 뒤 이름 묻기',await b.until("!!document.querySelector('#account #nameIn')"));await see('로그인 이름 짓기');await b.shot('login'+acc);
-  await b.run(`(()=>{const i=document.querySelector('#account #nameIn');i.value='${ko?'시험냥'+acc:'Mochi'}';i.form.requestSubmit()})()`);
-  is('로그인하고 기록 올림',await signed()&&await b.run(L('best'))==='3000');await wait(800);
+  await google(acc);is('로그인 뒤 이름 묻기',await b.until("!!document.querySelector('#account #nameIn')"));await see('로그인 이름 짓기');is('이름 칸에 임시 이름이 적혀 있음',await b.run("document.querySelector('#account #nameIn').value.length>3"));await b.shot('login'+acc);
+  await b.run(`(()=>{const i=document.querySelector('#account #nameIn');if(${acc!==1})i.value='${ko?'시험냥'+acc:'Mochi'}';i.form.requestSubmit()})()`);
+  is('로그인하고 기록 올림',await signed()&&await b.run(L('best'))==='3000');if(acc===1)is('그대로 저장하면 임시 이름 그대로',!await b.run(L('name')));await wait(800);
   await press(click.out);await see('로그아웃 확인');await press(click.cancel);is('로그아웃 취소',await b.run(L('login'))==='1');
   await press(click.out);await press(click.out);is('로그아웃하면 새로 시작',await b.until(`!!window.Q&&${L('login')}===null&&!!${G}`)&&await b.run(L('name'))===null);await wait(500);
   await google(acc);is('다시 로그인하면 돌아옴',await signed()&&await b.run(L('best'))==='3000');await wait(800);
   await b.run($('settingsClose')+'.click()');await b.run($('rankBtn')+'.click()');await b.until("!!document.querySelector('#boardList .line')");await b.run("document.querySelector('#boardList .line').click()");
   is('순위판에서 기록 펼치기',await b.run("!document.querySelector('#boardList .more').hidden&&!!document.querySelector('#boardList .r1 .face')"));if(ko)await see('순위판');
-  await b.run($('boardClose')+'.click()');await b.run($('gearBtn')+'.click()');await b.run($('rankOn')+'.click()');await b.run($('settingsClose')+'.click()');await b.run('Q.over(9999)');await b.until('Q.mode==="play"');await b.until('!'+$('over')+'.hidden');await wait(500);is('끄면 순위에 안 올림',await b.run(L('norank'))==='1'&&!await b.run("document.querySelector('#rank li')"));await see('순위 끔');
+  await b.run($('boardClose')+'.click()');await b.run($('gearBtn')+'.click()');await b.run($('rankOn')+'.click()');await b.shot('off'+acc);await b.run($('settingsClose')+'.click()');await b.run('Q.over(9999)');await b.until('Q.mode==="play"');await b.until('!'+$('over')+'.hidden');await wait(500);is('끄면 순위에 안 올림',await b.run(L('norank'))==='1'&&!await b.run("document.querySelector('#rank li')"));await see('순위 끔');
   ok(name+': 오류 없음',!b.errors.length,b.errors);await b.shot(String(acc));await b.close();
 }
 await finish();
