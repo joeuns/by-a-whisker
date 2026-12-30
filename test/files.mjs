@@ -9,6 +9,8 @@ ok('테스트 자리표',html.includes('/*TEST*/'));
 const EN=new Function('localStorage','location','navigator','document',read('lang.js').replace(/if\(LANG==='en'\)[\s\S]*/,'')+';return EN')({getItem(){}},{pathname:'/'},{language:'ko'},{});
 const miss=[];for(const f of ['index.html','login.js','rank.js','settings.js','taunt.js','cat.js','gacha.js'])for(const m of read(f).matchAll(/\btt\('([^'\n]*[가-힣][^'\n]*)'/g))if(!EN[m[1]])miss.push(f+': '+m[1]);
 ok('영어 번역이 빠진 문구 없음',!miss.length,miss);
+{const list=(s,re)=>[...s.match(re)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]),r=read('rank.js'),moods=list(r,/const MOODS=\[([\s\S]*?)\]/),n=+read('server/worker.js').match(/MOODS=(\d+)/)[1];
+ok('임시 이름: 서버와 개수가 같고 번역이 있음',moods.length===n&&new Set(moods).size===n&&[...moods,...[...r.match(/const FURS=\{(.*?)\}/)[1].matchAll(/:'([^']+)'/g)].map(m=>m[1])].every(k=>EN[k]),moods.length)}
 const slots=(s,re)=>[...new Set(s.match(re)||[])].sort().join();
 ok('번역의 빈칸 수가 같음',Object.entries(EN).every(([k,v])=>slots(v,/\{\d\}/g).split(',').every(x=>!x||k.includes(x))));
 const zip=path.join(os.tmpdir(),'whisker-itch-'+process.pid+'.zip');execFileSync('sh',[path.join(ROOT,'tools/itch.sh'),zip]);

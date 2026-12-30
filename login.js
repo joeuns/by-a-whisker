@@ -51,11 +51,12 @@ function gameLogin($,pack,rank,settings,apply){ // pack(): 저장할 꾸미기�
   }
 
   // 구글에서 돌아온 뒤: 이 브라우저의 기록을 합칠지 정하고 번호를 받아요
-  async function enter(merge,name,items=merge!==false){ // items: 이 브라우저에서 뽑은 아이템도 계정에 넣을지
+  async function enter(merge,name,keep){ // keep: 임시 이름 그대로 쓰기
+    const items=merge!==false; // 이 브라우저에서 뽑은 아이템도 계정에 넣을지
     busy=true;const run=rank.pending;if(name==null)put(note(tt('불러오는 중…')));
     try{
-      const r=await rank.call('account',{look:pack(items),carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name});
-      if(r.ask)return ask(r);if(r.askName)return askName(r.score,merge);
+      const r=await rank.call('account',{look:pack(items),carry:SS.get('paperthin-carry')||undefined,merge,run:run||undefined,name,keep});
+      if(r.ask)return r.fresh&&!r.from&&r.here.temp!=null?askName(r.here,true,true):ask(r);if(r.askName)return askName(r,merge);
       SS.set('paperthin-carry',null);
       if(merge===false&&!on()&&r.player!==LS.get(guest.player))LS.set('paperthin-guest',JSON.stringify(Object.fromEntries(Object.entries(guest).map(([k,v])=>[k,LS.get(v)])))); // 합치지 않은 기록은 로그아웃하면 돌아와요
       const bag=!items&&r.player!==LS.get(guest.player)?bagClean(r.look?.bag):bagMerge(bagRead(),r.look?.bag); // 합치지 않으면 이 브라우저의 아이템도 두고 가요
@@ -64,11 +65,12 @@ function gameLogin($,pack,rank,settings,apply){ // pack(): 저장할 꾸미기�
       LS.set('paperthin-login','1');reload(r.posted?'로그인하고 방금 기록도 순위판에 올렸어요!':'로그인했어요! 이제 다른 기기에서도 로그인하면 이어져요.');
     }catch(e){if(name!=null&&(e.code==='name'||e.code==='badname'))return rank.why(e);draw(tt(e.code==='login'?'로그인 시간이 지났어요. 다시 로그인해 주세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해주세요.'))}
   }
-  function askName(score,merge){
-    put(el('p','',tt('{0}점을 순위판에 남길 이름을 지어주세요.',num(score))),rank.nameForm(tt('올리기'),'',v=>enter(merge,v)),btn(tt('기록은 올리지 않고 로그인'),()=>enter(false,undefined,true),'link'));
+  function askName(r,merge,fresh){ // 임시 이름으로 올라간 기록을 계정에 저장하기 전에 이름을 지을 기회를 줘요. fresh: 새 계정이라 저장할지도 같이 물어요
+    put(el('p','',tt('{0}점 기록을 계정에 저장해요. 순위판에 보일 이름을 지어주세요.',num(r.score))),rank.nameForm(tt('저장하기'),'',v=>enter(merge,v)),
+      btn(tt('‘{0}’ 그대로 쓰기',nameOf(r)),()=>enter(merge,undefined,true)),...(fresh?[btn(tt('내 기록이 아니에요. 새로 시작'),()=>enter(false),'link')]:[]));
   }
   function ask(r){
-    const row=(k,v)=>{const d=el('div');d.append(el('span','',k),el('em','',v?tt('{0} · {1}점',v.name,num(v.score)):tt('기록 없음')));return d},t=el('div','cmp');
+    const row=(k,v)=>{const d=el('div');d.append(el('span','',k),el('em','',v?tt('{0} · {1}점',nameOf(v),num(v.score)):tt('기록 없음')));return d},t=el('div','cmp');
     if(r.here)t.append(row(tt('이 브라우저'),r.here));if(r.from)t.append(row(tt('가져온 기록'),r.from));if(!r.fresh)t.append(row(tt('내 계정'),r.there));
     put(el('p','',tt(r.fresh?'이 기록을 내 계정에 저장할까요?':'기록을 하나로 합칠까요? 더 높은 점수가 남아요.')),t,
       pair(btn(tt(r.fresh?'저장하기':'합치기'),()=>enter(true),'gold'),btn(tt(r.fresh?'새로 시작':'합치지 않기'),()=>enter(false))),note(tt(r.fresh?'내 기록이 아니라면 새로 시작을 눌러주세요.':'내 기록이 아니라면 합치지 마세요.')));

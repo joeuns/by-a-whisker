@@ -118,6 +118,8 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 #rank li,#board li{display:grid;grid-template-columns:2.6em 22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 8px}
 #rank li span,#board li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rank li b,#board li b{text-align:right;color:#c5c6c4}
+#rank li:not(.me) .temp,#board li:not(.me) .temp{color:#aeb2bd} /* 임시 이름은 흐리게 */
+:lang(en) .temp{font-size:12px}
 #rank li em,#board li em{font-style:normal;font-variant-numeric:tabular-nums}
 #rank .me,#board .me{background:#f2d684;color:var(--ink)}#rank .me b,#board .me b{color:inherit}
 /* 순위판에서 줄을 누르면 펼쳐지는 자세한 기록 */
@@ -185,6 +187,8 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 #report button:active svg{scale:.8}#report button:disabled{opacity:.6}
 #report #reportNote{margin-top:6px;font-size:14px;color:#f2d684}#reportNote:empty{display:none}
 #settings .row button{min-height:50px;font-size:18px}
+.check{display:flex;align-items:center;justify-content:space-between;min-height:48px;text-align:left;cursor:pointer}
+.check[hidden]{display:none}.check input{width:24px;height:24px;margin:0;accent-color:var(--gold);cursor:pointer}
 #langRow{display:grid;grid-template-columns:4.6em minmax(0,1fr);align-items:center;gap:10px;min-height:48px;text-align:left}
 #langRow button{min-height:44px;min-width:64px;font-size:16px}
 /* 기록 이어하기 (구글 로그인) */
@@ -196,6 +200,7 @@ dt{font-size:13px}dd{margin:0;font-size:24px;line-height:1.3}
 #account .red{background:#b8413a;color:#fff}
 #account .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;box-shadow:none}
 .link,#account button.link{min-height:44px;padding:0 2px;border:0;background:none;box-shadow:none;color:#c5c6c4;font:13px/44px Galmuri14,"Apple SD Gothic Neo",sans-serif;text-decoration:underline;text-underline-offset:4px;pointer-events:auto}
+#account .name+button{margin-top:10px}
 #rank .link{display:block;margin:4px auto -8px;line-height:18px}
 #account input{width:100%;height:44px;padding:0 10px;font:16px Galmuri14,"Apple SD Gothic Neo",sans-serif;background:#f3ead3;color:var(--ink);border:3px solid var(--ink);border-radius:0;user-select:text;-webkit-user-select:text}
 #account .cmp{padding:8px 10px;background:#2c3456;font-size:14px}#account .cmp div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#account .cmp em{font-style:normal;color:#f2d684;text-align:right}

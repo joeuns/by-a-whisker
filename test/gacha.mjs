@@ -58,10 +58,10 @@ const go=async([name,width,height,lang],i)=>{
     await b.run("localStorage.setItem('paperthin-bag',JSON.stringify({own:['baby'],got:10,used:0,pulls:1}))");is('다른 곳에서 뽑고 로그인',await google());const all=await b.run(bag+'.own.join()');is('둘이 합쳐짐',all.includes('baby')&&all.includes('bolt'),all);
     await wait(900);await b.run("localStorage.setItem('paperthin-bag','{}')");await b.open('/');is('새 기기에서도 계정 것이 내려옴',await b.until(bag+".own?.join()==='"+all+"'",5),await b.run(bag));
   }
-  if(!i){ // 이름 없는 기록은 버리고 로그인해도 아이템은 따라가요
+  if(!i){ // 너무 짧아서 안 올라간 판 뒤에 로그인해도 아이템은 따라가요
     const p=t=>b.run("[...document.querySelectorAll('#account button')].find(b=>b.textContent==='"+t+"').click()");await click('gearBtn');await p('로그아웃');await p('로그아웃');await b.until("!!window.Q&&localStorage.getItem('paperthin-login')===null&&!!document.querySelector('#account .google')");await wait(400);
-    await b.run("localStorage.setItem('paperthin-bag',JSON.stringify({own:['oni'],got:10,used:0,pulls:1}));Q.over(300,.2)");await b.until("!!document.querySelector('#rank #nameIn')");await click('gearBtn');await b.run("document.querySelector('#account .google').click()");await b.until("!!document.getElementById('a0')");await b.run("document.getElementById('a0').click()");
-    is('기록 이름을 물음',await b.until("!!document.querySelector('#account #nameIn')"));await p('기록은 올리지 않고 로그인');is('기록은 버려도 아이템은 따라감',await b.until("!!window.Q&&localStorage.getItem('paperthin-login')==='1'&&!location.search&&"+bag+".own.includes('oni')&&"+bag+".own.includes('bolt')",10),await b.run(bag));
+    await b.run("localStorage.setItem('paperthin-bag',JSON.stringify({own:['oni'],got:10,used:0,pulls:1}));Q.over(300,.2)");await b.until("/5초/.test(document.getElementById('rank').textContent)");await click('gearBtn');await b.run("document.querySelector('#account .google').click()");await b.until("!!document.getElementById('a0')");await b.run("document.getElementById('a0').click()");
+    is('기록은 없어도 아이템은 따라감',await b.until("!!window.Q&&localStorage.getItem('paperthin-login')==='1'&&!location.search&&"+bag+".own.includes('oni')&&"+bag+".own.includes('bolt')&&[...document.querySelectorAll('#account button')].some(b=>b.textContent==='로그아웃')",20),await b.run(bag));
     await b.run(`localStorage.setItem('paperthin-bag',JSON.stringify({own:['bolt'],got:500,used:0,pulls:1}));${$('settings')}.hidden||${$('settingsClose')}.click();${$('dressBtn')}.click();${$('drawBtn')}.click()`);await pull(.2,.0);is('로그인한 사람에게는 안내 없음',await b.run("document.getElementById('scroll').classList.contains('t1')&&"+$('drawSave')+'.hidden'));
   }
   is('오류 없음',!b.errors.length,b.errors);await b.close();

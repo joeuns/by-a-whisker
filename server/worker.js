@@ -2,6 +2,7 @@
 // 저장하는 것: 이름, 최고점수와 그 판의 기록, 고양이 색, 브라우저마다 만든 임의의 번호, 오류 문의, 날짜별 이용 숫자, (로그인한 사람만) 섞은 구글 계정 번호와 꾸미기
 import{login}from'./login.js';
 const HOUR=3600e3,TOP=50,MAXROWS=5000;
+const AUTO_SECS=5,MOODS=40;                // 자동으로 올릴 가장 짧은 판(초), 임시 이름의 기분 가짓수 (rank.js의 MOODS와 같아야 해요)
 const RUN_LIFE=3*HOUR;                    // 시작 표의 유효 시간
 const PER_SEC={mult:20,score:600};        // 조작 판별 기준. 테스트 봇의 최고치는 6.8과 189 (index.html의 점수 규칙을 바꾸면 같이 확인)
 const BAD=/시발|씨발|씨빨|시빨|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|좆|존나|개새|새끼|느금|니애미|니미|보지|자지|섹스|창녀|걸레년|한남충|김치녀|노무현|일베|fuck|shit|bitch|cunt|nigg|faggot|penis|vagina|porn|hitler/i;
@@ -18,6 +19,8 @@ export function cleanName(v){
   if(BAD.test(s.replace(/[ _.\-\d]/g,'')))throw new Bad('badname');
   return s;
 }
+// 임시 이름: 이름을 안 지은 사람은 '~기분번호'로 저장하고, 화면(rank.js)이 털색과 합쳐 '졸린 치즈냥'처럼 보여줘요. 사람이 지은 이름에는 ~를 못 써서 안 섞여요
+export const tempOf=player=>'~'+parseInt(player.slice(0,6),16)%MOODS;
 const playerOf=v=>{if(!/^[0-9a-f]{32}$/.test(v))throw new Bad('player');return v};
 const color=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 
@@ -50,7 +53,7 @@ async function board(env,week,now){
 }
 const order=(a,b)=>b.score-a.score||a.at-b.at;
 function put(b,row){if(b.rows.some(r=>r.player===row.player&&r.score>=row.score))return;b.rows=b.rows.filter(r=>r.player!==row.player);b.rows.push(row);b.rows.sort(order)} // 방금 올린 내 기록은 바로 보이게
-const pub=(r,i,player)=>({rank:i+1,name:r.name,fur:r.fur,band:r.band,score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,...(r.player===player&&{me:true})});
+const pub=(r,i,player)=>({rank:i+1,...(r.name[0]==='~'?{name:'이름 없는 냥',temp:+r.name.slice(1)}:{name:r.name}),fur:r.fur,band:r.band,score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,...(r.player===player&&{me:true})});
 const mine=(env,week,player)=>env.DB.prepare('SELECT player,name,fur,band,score,mult,secs,thin,at FROM scores WHERE week=? AND player=?').bind(week,player).first();
 function standing(b,player){
   const i=b.rows.findIndex(r=>r.player===player);if(i<0)return null;
@@ -78,7 +81,7 @@ function save(env,r,week){
     score=excluded.score,mult=excluded.mult,secs=excluded.secs,thin=excluded.thin,at=excluded.at WHERE excluded.score>scores.score`);
   return env.DB.batch([week,'all'].map(w=>q.bind(w,r.player,r.name,r.fur,r.band,r.score,r.mult,r.secs,r.thin,r.at)));
 }
-const google=login({stamp,Bad,playerOf,cleanName,forget:()=>boards.clear(),
+const google=login({stamp,Bad,playerOf,cleanName,tempOf,forget:()=>boards.clear(),
   check:(env,player,b,now)=>checkRun(env,player,b,now),
   post:(env,r,b,now)=>save(env,{...r,fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),at:now},weekOf(now))});
 const api={
@@ -89,17 +92,20 @@ const api={
     count(env,ctx,now,['play',b.first===true&&'people',b.fresh===true&&'new']);
     return{run};
   },
-  // 이름 없이 보내면 저장하지 않고 몇 위가 될지만 알려줘요
+  // auto: 이름을 안 지은 사람의 기록도 임시 이름으로 올려요. 너무 짧은 판은 빼요
+  // 이름도 auto도 없으면 저장하지 않고 몇 위가 될지만 알려줘요 (예전 itch.io판이 써요)
   async score(env,b,now){
     const player=playerOf(b.player),r=await checkRun(env,player,b,now),week=weekOf(now),bd=await board(env,week,now);
-    if(b.name==null)return{saved:false,rank:bd.rows.filter(x=>x.player!==player&&x.score>=r.score).length+1};
-    const row={player,name:cleanName(b.name),fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,at:now};
+    if(b.name==null&&b.auto!==true)return{saved:false,rank:bd.rows.filter(x=>x.player!==player&&x.score>=r.score).length+1};
     const old=await mine(env,week,player);
-    if(!old||r.score>old.score){
+    if(b.name==null&&r.secs<AUTO_SECS&&!old)return{saved:false,short:true};
+    const name=b.name!=null?cleanName(b.name):old?.name||(await mine(env,'all',player))?.name||tempOf(player); // 다른 기기에서 이름을 지었으면 그 이름으로
+    const row={player,name,fur:color(b.fur,'#ffffff'),band:color(b.band,'#dc3a30'),score:r.score,mult:r.mult,secs:r.secs,thin:r.thin,at:now};
+    if(!old||r.score>old.score&&(b.name!=null||r.secs>=AUTO_SECS)){
       await save(env,row,week);
       for(const w of [week,'all'])if(boards.has(w))put(boards.get(w),row);
     }else put(bd,old);
-    return{saved:true,better:!old||r.score>old.score,...standing(bd,player)};
+    return{saved:true,better:!old||r.score>old.score&&(b.name!=null||r.secs>=AUTO_SECS),...standing(bd,player)};
   },
   async name(env,b,now){
     const player=playerOf(b.player),name=cleanName(b.name);

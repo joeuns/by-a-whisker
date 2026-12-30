@@ -41,7 +41,11 @@ const EN={
   // 순위
   '이름은 2~10자, 글자와 숫자로 지어주세요.':'Use 2–10 letters or numbers.','이 이름은 쓸 수 없어요. 다른 이름으로 해주세요.':"That name isn't allowed. Try another.",'요청이 너무 많아요. 잠시 뒤에 다시 해주세요.':'Too many requests. Try again in a moment.',
   '이 기록은 순위에 올릴 수 없어요.':"This score can't be ranked.",'너무 오래된 판이라 순위에 올릴 수 없어요.':"This run is too old to be ranked.",'순위 서버에 연결하지 못했어요. 게임은 계속할 수 있어요.':"Couldn't reach the leaderboard. You can keep playing.",
-  '순위 확인 중…':'Checking your rank…','올리기':'Submit','이번 주 {0}위 기록이에요!':"That's #{0} this week!",'{0}점을 순위판에 남길 이름을 지어주세요.':'Pick a name to post your {0} points.',
+  '순위 확인 중…':'Checking your rank…','5초는 버텨야 순위에 올라가요.':'Survive 5 seconds to get on the leaderboard.','지금은 순위에 올리지 않아요. 설정에서 바꿀 수 있어요.':'Your runs stay off the leaderboard. Change this in Settings.','순위에 내 기록 올리기':'Post my runs to the leaderboard',
+  '임시 이름이에요 · 이름 짓기':'Temporary name · Pick yours','이름을 지어주세요':'Pick your name','지금은 ‘{0}’으로 올라가 있어요.':'You are “{0}” for now.','정하기':'Set','나중에 짓기':'Maybe later','이름 짓기':'Pick a name',
+  // 임시 이름 (rank.js의 MOODS, FURS)
+  '졸린':'Sleepy','배고픈':'Hungry','심심한':'Bored','신난':'Excited','수줍은':'Shy','용감한':'Brave','엉뚱한':'Goofy','느긋한':'Laid-back','재빠른':'Speedy','새침한':'Snooty','삐진':'Sulky','궁금한':'Curious','씩씩한':'Perky','나른한':'Drowsy','도도한':'Haughty','통통한':'Chubby','조용한':'Quiet','수상한':'Shady','억울한':'Wronged','행복한':'Happy','까칠한':'Grumpy','엄숙한':'Solemn','당황한':'Flustered','진지한':'Serious','얌전한':'Polite','시무룩한':'Gloomy','똑똑한':'Clever','덤벙대는':'Clumsy','꼬질한':'Scruffy','우아한':'Elegant','능청맞은':'Sly','겁 많은':'Timid','눈치 없는':'Clueless','욕심 많은':'Greedy','고독한':'Lonely','의젓한':'Dignified','뻔뻔한':'Shameless','간지러운':'Ticklish','비장한':'Resolute','하품하는':'Yawning',
+  '흰냥':'Snow','깜냥':'Soot','잿빛냥':'Ash','치즈냥':'Cheese','밤톨냥':'Chestnut','복숭아냥':'Peach','홍시냥':'Ginger','쑥냥':'Matcha','하늘냥':'Sky','포도냥':'Grape',
   '이름 (2~10자)':'Name (2–10)','순위판에 남길 이름':'Name for the leaderboard','이번 주 1위예요!':"You're #1 this week!",'이번 주 {0}위':'#{0} this week','이번 주 {0}위 (상위 {1}%)':'#{0} this week (top {1}%)',
   '바로 위 ‘{0}’ 기록까지 딱 {1}점!':'Just {1} points to pass “{0}”!','이 자리를 지켜보세요.':'Now defend your throne.','불러오는 중…':'Loading…',
   '매주 월요일 0시에 새로 시작해요.':'Resets every Monday, 00:00 Korea time.','지금까지의 모든 기록이에요.':'Every record so far.','아직 기록이 없어요. 첫 번째 주인공이 되어보세요!':'No records yet. Be the first!','바꾸기':'Change',
@@ -89,7 +93,7 @@ const EN={
   '합치기':'Merge',
   '새로 시작':'Start fresh',
   '합치지 않기':"Don't merge",
-  '내 기록이 아니라면 합치지 마세요.':"If this record isn't yours, don't merge.",'로그인과 로그아웃은 이 판이 끝난 뒤에 할 수 있어요.':'You can sign in or out after this run ends.','기록은 올리지 않고 로그인':"Sign in without posting",'로그인하고 방금 기록도 순위판에 올렸어요!':'Signed in, and your last run is on the leaderboard!',
+  '내 기록이 아니라면 합치지 마세요.':"If this record isn't yours, don't merge.",'로그인과 로그아웃은 이 판이 끝난 뒤에 할 수 있어요.':'You can sign in or out after this run ends.','{0}점 기록을 계정에 저장해요. 순위판에 보일 이름을 지어주세요.':'Saving your {0}-point record. Pick a name for the leaderboard.','‘{0}’ 그대로 쓰기':'Stay “{0}”','내 기록이 아니에요. 새로 시작':'Not my record. Start fresh','로그인하고 방금 기록도 순위판에 올렸어요!':'Signed in, and your last run is on the leaderboard!',
   '로그아웃하면 이 브라우저는 새로 시작해요. 지금 기록은 계정에 남아 있고, 다시 로그인하면 돌아와요.':'This browser will start fresh. Your record stays in your account and comes back when you sign in again.',
   '로그아웃하면 이 브라우저는 로그인 전 기록으로 돌아가요. 지금 기록은 계정에 남아 있고, 다시 로그인하면 돌아와요.':'This browser will go back to the record it had before. Your account record stays safe and comes back when you sign in again.',
   '내 기록이 아니라면 새로 시작을 눌러주세요.':"If this record isn't yours, choose Start fresh.",
