@@ -6,7 +6,7 @@ const hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(
 const cookieOf=(req,name)=>(req.headers.get('cookie')||'').split(/;\s*/).find(c=>c.startsWith(name+'='))?.slice(name.length+1)||'';
 const lookOf=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return'';const s=JSON.stringify(v);return s.length<=600?s:''}; // 내용은 게임(catLook)이 다시 검사해요
 
-export function login({stamp,Bad,playerOf,cleanName,forget,check,post}){
+export function login({stamp,Bad,playerOf,cleanName,tempOf,forget,check,post}){
   const baseOf=(env,url)=>env.ORIGIN||url.origin; // ORIGIN, GOOGLE_AUTH, GOOGLE_TOKEN은 내 컴퓨터에서 시험할 때만 써요
   const ready=env=>!!(env.GOOGLE_ID&&env.GOOGLE_SECRET);
   const cookie=(env,url,name,v,age)=>`${name}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${baseOf(env,url).startsWith('https:')?'; Secure':''}`;
@@ -39,7 +39,9 @@ export function login({stamp,Bad,playerOf,cleanName,forget,check,post}){
     }catch(e){console.error('login',e);return go('/?login=fail',done)}
   }
 
-  const best=(env,p)=>env.DB.prepare("SELECT name,score FROM scores WHERE week='all' AND player=?").bind(p).first();
+  const best=(env,p)=>env.DB.prepare("SELECT name,score,fur FROM scores WHERE week='all' AND player=?").bind(p).first();
+  const real=r=>r&&r.name[0]!=='~'?r.name:''; // 직접 지은 이름만. 임시 이름은 '~기분번호'예요
+  const show=r=>r&&{name:real(r),score:r.score,...(!real(r)&&{temp:+r.name.slice(1),fur:r.fur})};
   const linked=(env,p)=>env.DB.prepare('SELECT g,player,look FROM accounts WHERE player=?').bind(p).first();
   const byG=(env,g)=>env.DB.prepare('SELECT g,player,look FROM accounts WHERE g=?').bind(g).first();
   // from의 기록을 to로 옮겨요. 주마다 더 높은 점수만 남아요
@@ -58,31 +60,32 @@ export function login({stamp,Bad,playerOf,cleanName,forget,check,post}){
       let acc=mine?.g===g?mine:await byG(env,g);
       const here=mine?null:await best(env,me),from=carried&&carried!==me&&carried!==acc?.player&&!await linked(env,carried)?await best(env,carried):null;
       const there=acc&&await best(env,acc.player);
-      if((here||from)&&typeof b.merge!=='boolean')return{ask:true,here,from,there,fresh:!acc};
-      // 이름을 안 정하고 로그인하러 온 방금 한 판의 기록. 계정 이름으로 올리고, 이름이 없으면 물어봐요
+      if((here||from)&&typeof b.merge!=='boolean')return{ask:true,here:show(here),from:show(from),there:show(there),fresh:!acc};
+      // run: 아직 못 올린 방금 한 판. 새로 저장할 기록이 있는데 지은 이름이 없으면 물어보고, keep이면 임시 이름 그대로 써요
       let run=null;if(b.run&&b.merge!==false)try{run=await check(env,me,b.run,now)}catch(e){if(!(e instanceof Bad))throw e}
-      const name=there?.name||(b.merge&&(here?.name||from?.name))||(run&&b.name!=null?cleanName(b.name):'');
-      if(run&&!name)return{askName:true,score:run.score};
+      const rows=[there,...(b.merge?[here,from]:[])].filter(Boolean),named=rows.map(real).find(Boolean)||'';
+      const name=named||(b.name!=null&&(run||rows.length)?cleanName(b.name):'');
+      if(!name&&(run||b.merge&&(here||from))&&b.keep!==true)return{askName:true,...show([...rows,...run?[{name:tempOf(me),fur:b.look?.fur||'#ffffff',score:run.score}]:[]].reduce((x,y)=>y.score>x.score?{...y,name:x.name}:x))};
       if(!acc){
         await env.DB.prepare('INSERT INTO accounts VALUES(?,?,?,?) ON CONFLICT(g) DO NOTHING').bind(g,mine||here&&!b.merge?hex():me,lookOf(b.look),now).run();
         acc=await byG(env,g);
       }
-      const to=acc.player,q=[];
+      const to=acc.player,q=[],as=name||rows[0]?.name||tempOf(to);
       if(b.merge)for(const p of [here&&me,from&&carried])if(p&&p!==to)q.push(...move(env,p,to));
-      if(q.length&&name)q.push(env.DB.prepare('UPDATE scores SET name=? WHERE player=?').bind(name,to));
+      if(rows.length&&(q.length||as!==there?.name))q.push(env.DB.prepare('UPDATE scores SET name=? WHERE player=?').bind(as,to));
       if(carried)q.push(env.DB.prepare('DELETE FROM carry WHERE id=?').bind(b.carry));
       if(q.length)await env.DB.batch(q);
-      if(run)await post(env,{...run,player:to,name},b.look||{},now);
+      if(run)await post(env,{...run,player:to,name:as},b.look||{},now);
       if(q.length||run)forget();
       const top=await best(env,to);
-      return{body:{posted:run?.score||0,player:to,name:top?.name||'',best:top?.score||0,look:acc.look?JSON.parse(acc.look):null},cookie:cookie(env,url,'bw_who','',0)};
+      return{body:{posted:run?.score||0,player:to,name:real(top),best:top?.score||0,look:acc.look?JSON.parse(acc.look):null},cookie:cookie(env,url,'bw_who','',0)};
     },
     // 게임을 열 때와 꾸미기를 마쳤을 때: 다른 기기에서 바꾼 이름, 최고점수, 꾸미기를 맞춰요
     async sync(env,b){
       const player=playerOf(b.player),acc=await linked(env,player);if(!acc)return{linked:false};
       const look=lookOf(b.look);if(look)await env.DB.prepare('UPDATE accounts SET look=? WHERE player=?').bind(look,player).run();
       const top=await best(env,player);
-      return{linked:true,name:top?.name||'',best:top?.score||0,look:look?b.look:acc.look?JSON.parse(acc.look):null};
+      return{linked:true,name:real(top),best:top?.score||0,look:look?b.look:acc.look?JSON.parse(acc.look):null};
     },
     // 계정과 순위 기록을 모두 지워요. 보낸 문의는 누구인지만 지워요
     async leave(env,b){

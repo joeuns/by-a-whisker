@@ -9,7 +9,7 @@ export async function finish(){for(const f of ends.reverse())await f();console.l
 process.on('unhandledRejection',async e=>{ok('예상 못 한 오류',false,String(e?.stack||e));await finish()});
 const stop=p=>{try{process.kill(-p.pid,'SIGTERM')}catch{}};
 
-// 가짜 구글: 계정 네 개 중에 골라요. HTML 주석에는 잘못된 로그인 표를 넣어둬요
+// 가짜 구글: 계정 다섯 개 중에 골라요. HTML 주석에는 잘못된 로그인 표를 넣어둬요
 export function fakeGoogle(port){
   const codes=new Map(),b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');let n=0;
   const s=http.createServer(async(q,r)=>{
@@ -18,7 +18,7 @@ export function fakeGoogle(port){
       const p=u.searchParams,to=p.get('redirect_uri')+'?state='+p.get('state');
       const code=(sub,o={})=>{const c='c'+n++;codes.set(c,{iss:'https://accounts.google.com',aud:p.get('client_id'),exp:Date.now()/1e3+3600,nonce:p.get('nonce'),sub,...o});return to+'&code='+c};
       r.writeHead(200,{'content-type':'text/html; charset=utf-8'});
-      return r.end([0,1,2,3].map(i=>`<a id=a${i} href="${code('10'+i)}">시험 계정 ${i}</a> `).join('')+`<a id=no href="${to}&error=access_denied">취소</a><!--${JSON.stringify({aud:code('100',{aud:'other'}),nonce:code('100',{nonce:'x'}),exp:code('100',{exp:1}),iss:code('100',{iss:'https://evil.example'})})}-->`);
+      return r.end([0,1,2,3,4].map(i=>`<a id=a${i} href="${code('10'+i)}">시험 계정 ${i}</a> `).join('')+`<a id=no href="${to}&error=access_denied">취소</a><!--${JSON.stringify({aud:code('100',{aud:'other'}),nonce:code('100',{nonce:'x'}),exp:code('100',{exp:1}),iss:code('100',{iss:'https://evil.example'})})}-->`);
     }
     let t='';for await(const c of q)t+=c;const p=new URLSearchParams(t),c=codes.get(p.get('code'));codes.delete(p.get('code'));
     const good=c&&p.get('client_secret')==='s';r.writeHead(good?200:400,{'content-type':'application/json'});r.end(JSON.stringify(good?{id_token:'h.'+b64(c)+'.s'}:{error:'invalid_grant'}));

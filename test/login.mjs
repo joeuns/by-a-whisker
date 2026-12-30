@@ -1,9 +1,9 @@
 // 구글 로그인: 합치기, 옮기기, 삭제, 남의 계정 침입 막기 (가짜 구글 사용)
-import{server,ok,finish}from'./lib.mjs';
+import{server,ok,finish,wait}from'./lib.mjs';
 const U=await server(8820);
 class B{jar={};constructor(id){this.id=id.padStart(32,'0')}
  ck(r){for(const c of r.headers.getSetCookie()){const [k,v]=c.split(';')[0].split('=');if(/Max-Age=0/.test(c))delete this.jar[k];else this.jar[k]=v;this.last=c}return r}
- h(){return{cookie:Object.entries(this.jar).map(x=>x.join('=')).join('; ')}}
+ h(){return{'cf-connecting-ip':'10.0.0.'+(parseInt(this.id.slice(-2),16)||1),cookie:Object.entries(this.jar).map(x=>x.join('=')).join('; ')}}
  async get(u){return this.ck(await fetch(u.startsWith('http')?u:U+u,{redirect:'manual',headers:this.h()}))}
  async p(a,b={}){const r=this.ck(await fetch(U+'/api/'+a,{method:'POST',headers:{'content-type':'application/json',...this.h()},body:JSON.stringify({player:this.id,...b})}));return{s:r.status,...await r.json()}}
  async score(score,name){const{run}=await this.p('start');return this.p('score',{run,score,mult:20,secs:.5,thin:3,name,fur:'#ffffff',band:'#2b2733'})}
@@ -36,6 +36,14 @@ const m=new B('aa4');rn=await run(m,2000);await m.login(3);r=await m.p('account'
 const o=new B('aa5');rn=await run(o,7000);await o.login(3);r=await o.p('account',{run:rn,merge:false});ok('skip posting',!r.posted&&r.best===3000,r);
 const u=new B('aa6');rn=await run(u,99999999);await u.login(3);r=await u.p('account',{run:rn});ok('cheated run ignored',r.posted===0&&r.best===3000,r);
 const u2=new B('aa7');rn=await run(k,9999);await u2.login(3);r=await u2.p('account',{run:rn});ok("someone else's run ignored",r.posted===0,r)}
+// 임시 이름으로 올라간 기록을 들고 로그인
+{const auto=async(q,score)=>{const{run}=await q.p('start');await wait(3300);return q.p('score',{run,score,mult:20,secs:5,thin:3,auto:true,fur:'#e79a45'})},row=async s=>(await all()).find(x=>x.score===s);
+const s1=new B('ab1'),s2=new B('ab2'),s3=new B('ab3');await Promise.all([auto(s1,4100),auto(s2,4200),auto(s3,4300)]);const T=(await row(4100)).temp;
+await s1.login(4);r=await s1.p('account');ok('temp name: asks, shows temp',r.ask&&r.fresh&&r.here.name===''&&r.here.temp===T&&r.here.fur==='#e79a45',r);
+r=await s1.p('account',{merge:true});ok('then asks for a name',r.askName&&r.score===4100&&r.temp===T&&!!s1.jar.bw_who,r);
+r=await s1.p('account',{merge:true,keep:true});ok('keep temp name',r.player===s1.id&&r.name===''&&r.best===4100&&(await row(4100)).temp===T,r);ok('sync hides temp name',(await s1.p('sync')).name==='');
+await s2.login(4);r=await s2.p('account',{merge:true});ok('second device: asks again',r.askName&&r.score===4200&&r.temp===T,r);r=await s2.p('account',{merge:true,name:'졸업'});ok('named at login',r.name==='졸업'&&r.best===4200&&(await row(4200)).name==='졸업'&&!await row(4100),r);
+await s3.login(4);r=await s3.p('account',{merge:true});ok('named account: no question',r.name==='졸업'&&r.best===4300&&(await row(4300)).name==='졸업',r);await s3.p('leave',{player:r.player});r=await s1.p('leave')}
 // 공격
 const v=new B('f1'),p1=await v.page(),bads=JSON.parse(p1.t.match(/<!--(.*)-->/)[1]),jar={...v.jar};for(const k in bads){v.jar={...jar};ok('reject wrong '+k,(await v.get(bads[k])).headers.get('location')==='/?login=fail'&&!v.jar.bw_who)}
 const at=await new B('f2').page(),vic=new B('f3');await vic.page();const link=at.t.match(/id=a0 href="([^"]+)/)[1];ok("someone else's login link",(await vic.get(link)).headers.get('location')==='/?login=fail'&&!vic.jar.bw_who);
